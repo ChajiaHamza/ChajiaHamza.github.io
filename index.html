@@ -125,11 +125,6 @@
   .hero-panel ul{list-style:none;display:grid;gap:12px}
   .hero-panel li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.7;color:var(--body)}
   .hero-panel li svg{width:18px;height:18px;flex-shrink:0;stroke:var(--accent);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;margin-top:4px}
-  .eyebrow{
-    display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;
-    color:var(--accent);letter-spacing:.3px;
-  }
-  .eyebrow::before{content:"";width:22px;height:2px;background:var(--accent);border-radius:2px}
   .hero h1{
     color:var(--ink);font-weight:800;font-size:29px;line-height:1.45;
     margin-top:14px;letter-spacing:-.2px;text-wrap:balance;
@@ -259,10 +254,29 @@
   .card.sel .ico{background:var(--snow);border-color:var(--snow)}
   .card.sel .ico svg{stroke:#0a1530}
 
+  /* steps behave like the service cards */
+  .step{
+    cursor:pointer;
+    transition:transform .28s cubic-bezier(.2,.7,.3,1), border-color .28s ease,
+               box-shadow .28s ease, background .28s ease;
+  }
+  .step .n{
+    background:var(--snow-soft);color:var(--snow);border:1px solid transparent;
+    transition:background .28s ease, color .28s ease, border-color .28s ease;
+  }
+  .step:focus-visible{outline:2px solid var(--snow);outline-offset:3px}
+  .step.sel{
+    transform:translateY(-6px);
+    background:var(--surface-2);
+    border-color:var(--snow);
+    box-shadow:0 16px 34px rgba(0,0,0,.45);
+  }
+  .step.sel .n{background:var(--snow);color:#0a1530;border-color:var(--snow)}
+
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .card,.card .ico,.card .ico svg{transition:none}
-    .card.sel{transform:none}
+    .card,.card .ico,.card .ico svg,.step,.step .n{transition:none}
+    .card.sel,.step.sel{transform:none}
   }
 
   @media (min-width:720px){
@@ -311,7 +325,6 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-main">
-      <p class="eyebrow">مواقع بالعربية · المغرب</p>
       <h1>عندك متجر ومحتاج موقع ليه؟</h1>
       <p class="lead">
         كنصاوب مواقع للمتاجر والمشاريع الصغيرة: الموقع بالعربية، كيتفتح على التليفون قبل كلشي، والعميل كيطلب من داخل الصفحة بلا ما يحتاج تطبيق. الطلبية كتوصلك على واتساب وفيها الاسم والهاتف والعنوان والمنتجات.
@@ -417,17 +430,17 @@
         <p>ثلاثة خطوات، من أول هضرة حتى الطلبات اللي كتبدا كتوصل.</p>
       </div>
       <div class="steps">
-        <article class="step">
+        <article class="step" tabindex="0" role="button" aria-pressed="false">
           <span class="n">01</span>
           <h3>كنهضر معاك</h3>
           <p>كنفهم شنو كتبيع وشنو محتاج، وشنو بغيتي يبان فالصفحة الأولى.</p>
         </article>
-        <article class="step">
+        <article class="step" tabindex="0" role="button" aria-pressed="false">
           <span class="n">02</span>
           <h3>كنصاوب الموقع</h3>
           <p>كنصاوب ليك الموقع ونجربو مزيان قبل التسليم، باش تمشي نتا تقاد المنتجات والأثمنة ديالك براحتك.</p>
         </article>
-        <article class="step">
+        <article class="step" tabindex="0" role="button" aria-pressed="false">
           <span class="n">03</span>
           <h3>كتاخد الرابط</h3>
           <p>كتشارك الرابط مع الناس، والطلبات كتبدا كتوصل على واتساب.</p>
@@ -462,7 +475,6 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-main">
-      <p class="eyebrow">Sites web en arabe · Maroc</p>
       <h1>Vous avez une boutique et besoin d'un site ?</h1>
       <p class="lead">
         Je crée des sites pour les boutiques et les petits commerces : en arabe, pensés d'abord pour le téléphone, et le client commande depuis la page sans installer d'application. La commande vous arrive sur WhatsApp avec le nom, le téléphone, l'adresse et les produits.
@@ -568,17 +580,17 @@
         <p>Trois étapes, de la première discussion aux commandes qui commencent à arriver.</p>
       </div>
       <div class="steps">
-        <article class="step">
+        <article class="step" tabindex="0" role="button" aria-pressed="false">
           <span class="n">01</span>
           <h3>On parle</h3>
           <p>Je comprends ce que vous vendez, ce dont vous avez besoin, et ce que vous voulez montrer en premier.</p>
         </article>
-        <article class="step">
+        <article class="step" tabindex="0" role="button" aria-pressed="false">
           <span class="n">02</span>
           <h3>Je construis le site</h3>
           <p>Je construis le site et je le teste bien avant la livraison, pour que vous puissiez ensuite gérer vos produits et vos prix tranquillement.</p>
         </article>
-        <article class="step">
+        <article class="step" tabindex="0" role="button" aria-pressed="false">
           <span class="n">03</span>
           <h3>Vous recevez le lien</h3>
           <p>Vous le partagez avec vos clients, et les commandes commencent à arriver sur WhatsApp.</p>
@@ -664,7 +676,7 @@
     markActive(document.documentElement.lang === 'fr' ? 'fr' : 'ar');
 
     /* service cards: click or tap lifts the card and highlights it, scrolling clears it */
-    var cards = document.querySelectorAll('.card');
+    var cards = document.querySelectorAll('.card, .step');
     var picked = null, pickedAt = 0;
 
     function scrollY(){ return window.pageYOffset || document.documentElement.scrollTop || 0; }
