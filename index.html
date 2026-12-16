@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1530">
 <title>حمزة — مواقع للمتاجر والمشاريع الصغيرة</title>
 <meta name="description" id="metaDesc" content="مواقع بالعربية للمتاجر والمشاريع الصغيرة: كتخدم على التليفون، والطلبات كتوصل مباشرة على واتساب.">
 <meta property="og:type" content="website">
@@ -13,7 +14,7 @@
 <meta property="og:locale" content="ar_MA">
 <meta property="og:locale:alternate" content="fr_FR">
 <meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230051ff'/%3E%3Crect x='14' y='17' width='36' height='30' rx='6' stroke='%23fff' stroke-width='4' fill='none'/%3E%3Cpath d='M14 27h36' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23cfe0ff'/%3E%3Crect x='14' y='17' width='36' height='30' rx='6' stroke='%230a1530' stroke-width='4' fill='none'/%3E%3Cpath d='M14 27h36' stroke='%230a1530' stroke-width='4'/%3E%3C/svg%3E">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfessionalService",
  "name":"حمزة",
@@ -38,18 +39,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#faf9f6;
-    --surface:#ffffff;
-    --ink:#1f2733;
-    --body:#4a5464;
-    --muted:#8a919c;
-    --line:#e7e4de;
-    --line-strong:#d6d2c9;
-    --accent:#0051ff;
-    --accent-deep:#0033cc;
-    --accent-soft:#eef3ff;
-    --navy:#0a1530;
-    --wa:#25d366;
+    --bg:#0a1530;
+    --surface:#0f1f42;
+    --surface-2:#14294f;
+    --ink:#ffffff;
+    --body:#e4ecfa;
+    --muted:#9db1d6;
+    --line:#1e3763;
+    --line-strong:#2b4a7f;
+    --accent:#cfe0ff;
+    --accent-deep:#eaf2ff;
+    --accent-soft:rgba(207,224,255,.10);
+    --snow:#cfe0ff;
+    --snow-bright:#eaf2ff;
+    --snow-line:rgba(207,224,255,.24);
+    --snow-soft:rgba(207,224,255,.10);
+    --navy:#122550;
     --max:1060px;
     --pad:20px;
   }
@@ -86,11 +91,11 @@
   /* language switch */
   .lang-switch{
     display:inline-flex;align-items:center;gap:2px;padding:3px;
-    background:var(--accent-soft);border:1px solid #dbe4ff;border-radius:999px;flex-shrink:0;
+    background:var(--accent-soft);border:1px solid var(--snow-line);border-radius:999px;flex-shrink:0;
   }
   .lang-switch button{
     font-family:inherit;font-size:11.5px;font-weight:700;line-height:1;
-    padding:7px 9px;border-radius:999px;border:0;background:transparent;color:#5a6b8c;
+    padding:7px 9px;border-radius:999px;border:0;background:transparent;color:#a9c0e6;
     cursor:pointer;transition:background .15s ease,color .15s ease;
   }
   .lang-switch button.on{background:var(--accent);color:#fff}
@@ -107,8 +112,8 @@
   .btn-primary:hover{background:var(--accent-deep)}
   .btn-line{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
   .btn-line:hover{border-color:var(--accent);color:var(--accent)}
-  .btn-wa{background:var(--wa);color:#06301a}
-  .btn-wa:hover{background:#1fbe5b}
+  .btn-wa{background:var(--snow);color:#0a1530}
+  .btn-wa:hover{background:var(--snow-bright)}
   .btn-sm{padding:10px 14px;font-size:12.5px}
   .btn svg{width:18px;height:18px;flex-shrink:0}
 
@@ -163,7 +168,7 @@
   }
   .shot{
     border-radius:20px;overflow:hidden;border:1px solid var(--line-strong);
-    background-color:#f2f2f2;box-shadow:0 10px 24px rgba(20,30,50,.10);
+    background-color:var(--surface-2);box-shadow:0 10px 24px rgba(0,0,0,.45);
     max-width:290px;width:100%;margin:0 auto;aspect-ratio:390/560;
     background-repeat:no-repeat;background-position:top center;background-size:100% auto;
   }
@@ -215,11 +220,56 @@
   .foot strong{color:var(--ink);font-size:14px;font-weight:800}
   .foot small{color:var(--muted);font-size:12px}
 
+  /* ---- navy + snow identity ---- */
+  .site-head{background:rgba(10,21,48,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .brand-txt strong{color:var(--snow)}
+  .lang-switch button.on{color:#0a1530}
+  .lang-switch button:not(.on):hover{color:var(--snow-bright)}
+  .btn-primary,.btn-wa{color:#0a1530}
+  .btn-line{background:transparent;color:var(--snow);border-color:var(--snow-line)}
+  .btn-line:hover{background:var(--snow-soft);border-color:var(--snow)}
+  .step .n{color:#0a1530}
+  .tag{color:#0a1530;background:var(--snow)}
+  .sec-head p{color:var(--body)}
+  .contact{
+    background:linear-gradient(180deg,#122550 0%,#0e1e42 100%);
+    border:1px solid var(--snow-line);color:var(--body);
+    box-shadow:0 18px 40px rgba(0,0,0,.35);
+  }
+  .contact p{color:#b8c9e7}
+  .contact .num{color:var(--snow)}
+  .contact .num-label{color:var(--muted)}
+  ::selection{background:var(--snow);color:#0a1530}
+
+  /* service cards: click or tap lifts the card and highlights it */
+  .card{
+    cursor:pointer;
+    transition:transform .28s cubic-bezier(.2,.7,.3,1), border-color .28s ease,
+               box-shadow .28s ease, background .28s ease;
+  }
+  .card .ico{border:1px solid transparent;transition:background .28s ease, border-color .28s ease}
+  .card .ico svg{transition:stroke .28s ease}
+  .card:focus-visible{outline:2px solid var(--snow);outline-offset:3px}
+  .card.sel{
+    transform:translateY(-6px);
+    background:var(--surface-2);
+    border-color:var(--snow);
+    box-shadow:0 16px 34px rgba(0,0,0,.45);
+  }
+  .card.sel .ico{background:var(--snow);border-color:var(--snow)}
+  .card.sel .ico svg{stroke:#0a1530}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .card,.card .ico,.card .ico svg{transition:none}
+    .card.sel{transform:none}
+  }
+
   @media (min-width:720px){
     :root{--pad:28px}
     .hero{padding:66px 0 58px}
     .hero-grid{grid-template-columns:1.08fr .92fr;gap:40px;align-items:center}
-    .hero-panel{display:block;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 14px 34px rgba(20,30,50,.06)}
+    .hero-panel{display:block;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
     .hero h1{font-size:40px;max-width:22ch}
     .hero .lead{font-size:16.5px}
     section{padding:58px 0}
@@ -240,7 +290,7 @@
   <div class="wrap head-row">
     <a class="brand" href="#top">
       <span class="mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="15" rx="3.5" stroke="#fff" stroke-width="2.1"/><path d="M3 9.6h18" stroke="#fff" stroke-width="2.1"/></svg>
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="15" rx="3.5" stroke="#0a1530" stroke-width="2.1"/><path d="M3 9.6h18" stroke="#0a1530" stroke-width="2.1"/></svg>
       </span>
       <span class="brand-txt">
         <strong><span class="l-ar">حمزة</span><span class="l-fr">Hamza</span></strong>
@@ -299,25 +349,25 @@
         <p>أربعة حوايج كتجمعها وحدة، وكلها كتخدم على التليفون.</p>
       </div>
       <div class="cards">
-        <article class="card">
+        <article class="card" tabindex="0" role="button" aria-pressed="false">
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 18v3M16 18v3"/></svg></div>
           <h3>موقع للمتجر</h3>
           <p>صفحة فيها المنتجات والصور والأثمنة، بتصنيفات وبحث، باش الزائر يلقى اللي كيقلب عليه بسرعة.</p>
         </article>
-        <article class="card">
+        <article class="card" tabindex="0" role="button" aria-pressed="false">
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M9 10.5c.6 2.2 2.3 3.9 4.5 4.5"/></svg></div>
           <h3>زر الطلب على واتساب</h3>
           <p>العميل كيعمّر السلة، والطلبية كتوصلك على واتساب وفيها الاسم، الهاتف، المدينة، العنوان، والمنتجات بالأثمنة.</p>
         </article>
-        <article class="card">
+        <article class="card" tabindex="0" role="button" aria-pressed="false">
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2.5"/></svg></div>
           <h3>لوحة تحكم بسيطة</h3>
           <p>كتزيد المنتجات وكتبدل الأثمنة والصور، وكتشوف الطلبات اللي توصلو، بلا ما تحتاج تعرف تبرمج.</p>
         </article>
-        <article class="card">
+        <article class="card" tabindex="0" role="button" aria-pressed="false">
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
-          <h3>التليفون أولاً</h3>
-          <p>مصمم باش يبان مزيان على شاشة صغيرة، وكيمشي نفس الشي على الحاسوب، بلا ما تصغّر الخط باش يبان كلشي.</p>
+          <h3>جاهز للهاتف والحاسوب</h3>
+          <p>تصميم متجاوب كيخدم مزيان في مختلف الشاشات، ويعطي للزبون تجربة سلسة من التصفح حتى إرسال الطلبية.</p>
         </article>
       </div>
     </div>
@@ -328,7 +378,7 @@
       <div class="sec-head">
         <span class="sec-num">02</span>
         <h2>من أعمالي</h2>
-        <p>جوج مواقع درتهم: تقدرو تحلو بجوج وتشوفو كيفاش كيخدمو على التليفون.</p>
+        <p>جوج مواقع درتهم: تقدروا تحلوهم بجوج وتشوفوا كيفاش كيخدموا.</p>
       </div>
       <div class="work">
         <article class="work-card">
@@ -375,7 +425,7 @@
         <article class="step">
           <span class="n">02</span>
           <h3>كنصاوب الموقع</h3>
-          <p>كنعمره بالمنتجات والأثمنة ديالك، وكنجربو على التليفون قبل ما نعطيك الرابط.</p>
+          <p>كنصاوب ليك الموقع ونجربو مزيان قبل التسليم، باش تمشي نتا تقاد المنتجات والأثمنة ديالك براحتك.</p>
         </article>
         <article class="step">
           <span class="n">03</span>
@@ -386,7 +436,7 @@
     </div>
   </section>
 
-  <section id="contact" style="padding-top:0">
+  <section id="contact">
     <div class="wrap">
       <div class="contact">
         <h2>عندك متجر وكتحس بلي خاصك موقع؟</h2>
@@ -404,15 +454,6 @@
 
 </main>
 
-<footer class="foot">
-  <div class="wrap foot-row">
-    <div>
-      <strong>حمزة</strong>
-      <div><small>مواقع للمتاجر والمشاريع الصغيرة</small></div>
-    </div>
-    <small>© 2026</small>
-  </div>
-</footer>
 </div>
 
 <div id="site-fr" lang="fr" dir="ltr">
@@ -459,25 +500,25 @@
         <p>Quatre choses réunies, toutes pensées pour le téléphone.</p>
       </div>
       <div class="cards">
-        <article class="card">
+        <article class="card" tabindex="0" role="button" aria-pressed="false">
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 18v3M16 18v3"/></svg></div>
           <h3>Un site pour la boutique</h3>
           <p>Les produits, les photos et les prix, avec des catégories et une recherche pour que le visiteur trouve vite ce qu'il cherche.</p>
         </article>
-        <article class="card">
+        <article class="card" tabindex="0" role="button" aria-pressed="false">
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M9 10.5c.6 2.2 2.3 3.9 4.5 4.5"/></svg></div>
           <h3>Un bouton de commande sur WhatsApp</h3>
           <p>Le client remplit son panier, et la commande vous arrive sur WhatsApp avec le nom, le téléphone, la ville, l'adresse et les produits avec les prix.</p>
         </article>
-        <article class="card">
+        <article class="card" tabindex="0" role="button" aria-pressed="false">
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2.5"/></svg></div>
           <h3>Un tableau de bord simple</h3>
           <p>Vous ajoutez des produits, vous changez les prix et les photos, et vous suivez les commandes reçues, sans avoir à savoir coder.</p>
         </article>
-        <article class="card">
+        <article class="card" tabindex="0" role="button" aria-pressed="false">
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
-          <h3>Le téléphone d'abord</h3>
-          <p>Conçu pour être lisible sur un petit écran, et identique sur ordinateur, sans réduire le texte pour tout faire tenir.</p>
+          <h3>Prêt pour téléphone et ordinateur</h3>
+          <p>Un design adaptatif qui s'affiche bien sur tous les écrans et donne au client une expérience fluide, de la navigation jusqu'à l'envoi de la commande.</p>
         </article>
       </div>
     </div>
@@ -488,7 +529,7 @@
       <div class="sec-head">
         <span class="sec-num">02</span>
         <h2>Mes réalisations</h2>
-        <p>Deux sites que j'ai faits : ouvrez-les tous les deux et regardez comment ils marchent sur téléphone.</p>
+        <p>Deux sites que j'ai faits : ouvrez-les tous les deux et regardez comment ils marchent.</p>
       </div>
       <div class="work">
         <article class="work-card">
@@ -535,7 +576,7 @@
         <article class="step">
           <span class="n">02</span>
           <h3>Je construis le site</h3>
-          <p>Je le remplis avec vos produits et vos prix, et je le teste sur téléphone avant de vous donner le lien.</p>
+          <p>Je construis le site et je le teste bien avant la livraison, pour que vous puissiez ensuite gérer vos produits et vos prix tranquillement.</p>
         </article>
         <article class="step">
           <span class="n">03</span>
@@ -546,7 +587,7 @@
     </div>
   </section>
 
-  <section id="contact-fr" style="padding-top:0">
+  <section id="contact-fr">
     <div class="wrap">
       <div class="contact">
         <h2>Parlons de votre boutique</h2>
@@ -564,15 +605,6 @@
 
 </main>
 
-<footer class="foot">
-  <div class="wrap foot-row">
-    <div>
-      <strong>Hamza</strong>
-      <div><small>Sites web pour boutiques et petits commerces</small></div>
-    </div>
-    <small>© 2026</small>
-  </div>
-</footer>
 </div>
 
 <script>
@@ -608,6 +640,7 @@
     }
 
     function setLang(lang){
+      clearCard();
       var from = document.documentElement.lang === 'fr' ? 'fr' : 'ar';
       if (lang === from){ markActive(lang); return; }
       var at = currentSection(from);
@@ -629,6 +662,49 @@
       buttons[i].addEventListener('click', function(){ setLang(this.getAttribute('data-set-lang')); });
     }
     markActive(document.documentElement.lang === 'fr' ? 'fr' : 'ar');
+
+    /* service cards: click or tap lifts the card and highlights it, scrolling clears it */
+    var cards = document.querySelectorAll('.card');
+    var picked = null, pickedAt = 0;
+
+    function scrollY(){ return window.pageYOffset || document.documentElement.scrollTop || 0; }
+
+    function clearCard(){
+      if (!picked) return;
+      picked.classList.remove('sel');
+      picked.setAttribute('aria-pressed', 'false');
+      picked = null;
+    }
+
+    function pickCard(card){
+      if (picked === card) return;
+      clearCard();
+      card.classList.add('sel');
+      card.setAttribute('aria-pressed', 'true');
+      picked = card;
+      pickedAt = scrollY();
+    }
+
+    for (var k = 0; k < cards.length; k++){
+      (function(card){
+        card.addEventListener('click', function(e){
+          if (e.target && e.target.closest && e.target.closest('a')) return;
+          pickCard(card);
+        });
+        card.addEventListener('keydown', function(e){
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){
+            e.preventDefault();
+            pickCard(card);
+          } else if (e.key === 'Escape'){
+            clearCard();
+          }
+        });
+      })(cards[k]);
+    }
+
+    window.addEventListener('scroll', function(){
+      if (picked && Math.abs(scrollY() - pickedAt) > 18) clearCard();
+    }, {passive:true});
   })();
 </script>
 
