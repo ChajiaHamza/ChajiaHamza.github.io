@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#cfe0ff">
+<meta name="theme-color" content="#f4ece1">
 <title>حمزة — مواقع للمتاجر والمشاريع الصغيرة</title>
 <meta name="description" id="metaDesc" content="مواقع بالعربية للمتاجر والمشاريع الصغيرة: كتخدم على التليفون، والطلبات كتوصل مباشرة على واتساب.">
 <meta property="og:type" content="website">
@@ -14,7 +14,7 @@
 <meta property="og:locale" content="ar_MA">
 <meta property="og:locale:alternate" content="fr_FR">
 <meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23cfe0ff'/%3E%3Crect x='14' y='17' width='36' height='30' rx='6' stroke='%230a1530' stroke-width='4' fill='none'/%3E%3Cpath d='M14 27h36' stroke='%230a1530' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238c4a2f'/%3E%3Crect x='14' y='17' width='36' height='30' rx='6' stroke='%23fff8f0' stroke-width='4' fill='none'/%3E%3Cpath d='M14 27h36' stroke='%23fff8f0' stroke-width='4'/%3E%3C/svg%3E">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfessionalService",
  "name":"حمزة",
@@ -39,22 +39,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#cfe0ff;
-    --surface:#ffffff;
-    --surface-2:#eaf2ff;
-    --ink:#0a1530;
-    --body:#17274a;
-    --muted:#33456e;
-    --line:#b9cdf0;
-    --line-strong:#9db6e2;
-    --accent:#122550;
-    --accent-deep:#0a1530;
-    --accent-soft:rgba(18,37,80,.07);
-    --snow:#cfe0ff;
-    --snow-bright:#eaf2ff;
-    --snow-line:rgba(18,37,80,.18);
-    --snow-soft:rgba(18,37,80,.06);
-    --navy:#122550;
+    --bg:#f4ece1;
+    --surface:#fffdf9;
+    --surface-2:#f0e6d8;
+    --ink:#2a2018;
+    --body:#3a2f24;
+    --muted:#6b5a49;
+    --line:#e3d5c3;
+    --line-strong:#d2bfa8;
+    --accent:#8c4a2f;
+    --accent-deep:#6d3620;
+    --accent-soft:rgba(140,74,47,.09);
+    --snow:#f7e9d6;
+    --snow-bright:#fff6ea;
+    --snow-line:rgba(140,74,47,.20);
+    --snow-soft:rgba(140,74,47,.07);
+    --navy:#3a2a1e;
     --max:1060px;
     --pad:20px;
   }
@@ -112,7 +112,7 @@
   .btn-primary:hover{background:var(--accent-deep)}
   .btn-line{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
   .btn-line:hover{border-color:var(--accent);color:var(--accent)}
-  .btn-wa{background:var(--snow);color:#0a1530}
+  .btn-wa{background:var(--snow);color:#2a2018}
   .btn-wa:hover{background:var(--snow-bright)}
   .btn-sm{padding:10px 14px;font-size:12.5px}
   .btn svg{width:18px;height:18px;flex-shrink:0}
@@ -163,7 +163,7 @@
   }
   .shot{
     border-radius:20px;overflow:hidden;border:1px solid var(--line-strong);
-    background-color:var(--surface-2);box-shadow:0 10px 24px rgba(10,21,48,.16);
+    background-color:var(--surface-2);box-shadow:0 10px 24px rgba(58,42,30,.16);
     max-width:290px;width:100%;margin:0 auto;aspect-ratio:390/560;
     background-repeat:no-repeat;background-position:top center;background-size:100% auto;
   }
@@ -215,26 +215,28 @@
   .foot strong{color:var(--ink);font-size:14px;font-weight:800}
   .foot small{color:var(--muted);font-size:12px}
 
-  /* ---- snow + navy identity (light) ---- */
-  .site-head{background:rgba(207,224,255,.93);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  /* ---- warm sand + terracotta identity ---- */
+  .site-head{background:rgba(244,236,225,.93);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   .brand-txt strong{color:var(--ink)}
   .lang-switch button{color:var(--muted)}
-  .lang-switch button.on{background:var(--accent);color:#fff}
+  .lang-switch button.on{background:var(--accent);color:#fff8f0}
   .lang-switch button:not(.on):hover{color:var(--accent)}
-  .btn-primary{color:#fff}
-  .btn-line{background:#fff;color:var(--accent);border-color:rgba(18,37,80,.26)}
-  .btn-line:hover{background:#fff;border-color:var(--accent);color:var(--accent)}
-  .tag{color:var(--accent);background:var(--snow)}
+  .btn-primary{color:#fff8f0}
+  .btn-line{background:var(--surface);color:var(--accent-deep);border-color:rgba(140,74,47,.28)}
+  .btn-line:hover{background:var(--surface);border-color:var(--accent);color:var(--accent-deep)}
+  .btn-wa{background:var(--snow);color:#2a2018}
+  .tag{background:#f0d9c2;color:#6d3620}
   .sec-head p{color:var(--body)}
+  .card,.step,.work-card,.hero-panel{box-shadow:0 1px 2px rgba(58,42,30,.06),0 10px 24px rgba(58,42,30,.08)}
   .contact{
-    background:linear-gradient(180deg,#122550 0%,#0e1e42 100%);
-    border:1px solid rgba(207,224,255,.38);color:#dbe5f7;
-    box-shadow:0 18px 40px rgba(10,21,48,.22);
+    background:linear-gradient(180deg,#3a2a1e 0%,#2a1d14 100%);
+    border:1px solid rgba(247,233,214,.30);color:#f0e2d0;
+    box-shadow:0 18px 40px rgba(58,42,30,.22);
   }
-  .contact p{color:#b8c9e7}
-  .contact .num{color:var(--snow)}
-  .contact .num-label{color:#9db1d6}
-  ::selection{background:var(--accent);color:#fff}
+  .contact p{color:#e0cbb4}
+  .contact .num{color:#f7e9d6}
+  .contact .num-label{color:#c9b49c}
+  ::selection{background:#8c4a2f;color:#fff8f0}
 
   /* service cards: click or tap lifts the card and highlights it */
   .card{
@@ -249,10 +251,10 @@
     transform:translateY(-6px);
     background:var(--surface-2);
     border-color:var(--accent);
-    box-shadow:0 16px 34px rgba(10,21,48,.18);
+    box-shadow:0 16px 34px rgba(58,42,30,.18);
   }
   .card.sel .ico{background:var(--accent);border-color:var(--accent)}
-  .card.sel .ico svg{stroke:#fff}
+  .card.sel .ico svg{stroke:#fff8f0}
 
   /* steps behave like the service cards */
   .step{
@@ -261,7 +263,7 @@
                box-shadow .28s ease, background .28s ease;
   }
   .step .n{
-    background:rgba(18,37,80,.08);color:var(--accent);border:1px solid transparent;
+    background:rgba(140,74,47,.10);color:var(--accent);border:1px solid transparent;
     transition:background .28s ease, color .28s ease, border-color .28s ease;
   }
   .step:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -269,9 +271,9 @@
     transform:translateY(-6px);
     background:var(--surface-2);
     border-color:var(--accent);
-    box-shadow:0 16px 34px rgba(10,21,48,.18);
+    box-shadow:0 16px 34px rgba(58,42,30,.18);
   }
-  .step.sel .n{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .step.sel .n{background:var(--accent);color:#fff8f0;border-color:var(--accent)}
 
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -283,7 +285,7 @@
     :root{--pad:28px}
     .hero{padding:66px 0 58px}
     .hero-grid{grid-template-columns:1.08fr .92fr;gap:40px;align-items:center}
-    .hero-panel{display:block;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 14px 34px rgba(10,21,48,.14)}
+    .hero-panel{display:block;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 14px 34px rgba(58,42,30,.14)}
     .hero h1{font-size:40px;max-width:22ch}
     .hero .lead{font-size:16.5px}
     section{padding:58px 0}
@@ -304,7 +306,7 @@
   <div class="wrap head-row">
     <a class="brand" href="#top">
       <span class="mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="15" rx="3.5" stroke="#eaf2ff" stroke-width="2.1"/><path d="M3 9.6h18" stroke="#eaf2ff" stroke-width="2.1"/></svg>
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="15" rx="3.5" stroke="#fff8f0" stroke-width="2.1"/><path d="M3 9.6h18" stroke="#fff8f0" stroke-width="2.1"/></svg>
       </span>
       <span class="brand-txt">
         <strong><span class="l-ar">حمزة</span><span class="l-fr">Hamza</span></strong>
