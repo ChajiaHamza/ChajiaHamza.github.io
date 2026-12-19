@@ -289,7 +289,7 @@ function renderProduct(id){
             <span class="hint">حد أدنى ${p.min} قطعة · باقي ${p.stock} فالمخزون</span>
           </div>
           <button class="btn btn-primary btn-block" type="button" data-add="${p.id}">${ico("cart")}<span>زيد للسلة</span></button>
-          <button class="btn btn-ghost btn-block" type="button" data-wa-one="${p.id}">${ico("whatsapp")}<span>طلب سريع على واتساب</span></button>`}
+          <button class="btn btn-wa btn-block" type="button" data-wa-one="${p.id}">${ico("whatsapp")}<span>طلب سريع على واتساب</span></button>`}
         </div>
 
         <div class="pv-note" style="margin-top:16px">${ico("info")}<span>الأثمنة تجريبية فهاد النموذج. الحانوت هو اللي كيأكد الثمن والتوصيل فواتساب قبل ما تصيفط.</span></div>
@@ -405,7 +405,7 @@ function renderCheckout(){
           <div class="s-row"><span>المجموع الفرعي</span><b id="coSub"></b></div>
           <div class="s-row"><span>التوصيل</span><b>كيتأكد فـ واتساب</b></div>
           <div class="s-row total"><span>المجموع</span><b id="coTotal"></b></div>
-          <button class="btn btn-primary btn-block" type="submit" form="coForm" id="coSubmit">${ico("whatsapp")}<span>صيفط الطلبية على واتساب</span></button>
+          <button class="btn btn-wa btn-block" type="submit" form="coForm" id="coSubmit">${ico("whatsapp")}<span>صيفط الطلبية على واتساب</span></button>
           <p class="note">غادي نفتح ليك واتساب برسالة معمّرة بالطلبية. غير صيفطها للحانوت.</p>
         </aside>
       </div>
@@ -520,7 +520,7 @@ function renderDone(){
       <p>فتحنا ليك واتساب برسالة فيها كلشي. غير صيفطها للحانوت باش يأكد الطلبية والتوصيل.</p>
       ${o ? `<div class="code-chip">${ico("copy")}<span>${esc(o.code)}</span></div>` : ""}
       <div class="done-actions">
-        <button class="btn btn-primary" type="button" id="doneWa">${ico("whatsapp")}<span>افتح واتساب مرة أخرى</span></button>
+        <button class="btn btn-wa" type="button" id="doneWa">${ico("whatsapp")}<span>افتح واتساب مرة أخرى</span></button>
         <button class="btn btn-ghost" type="button" id="doneCopy">${ico("copy")}<span>انسخ الرسالة</span></button>
         <a class="btn btn-ghost" href="#/">${ico("arrow")}<span>شوف منتجات أخرى</span></a>
       </div>
@@ -593,7 +593,7 @@ function openTrack(){
           out.innerHTML = `<div class="track-res">
             <p style="font-size:12.5px;color:var(--ink-2)">ما لقيناش طلبية بهاد الرقم والهاتف فهاد الجهاز.</p>
             <p class="track-note">إلا طلبت من جهاز آخر، سول الحانوت على واتساب برقم الطلب.</p>
-            <a class="btn btn-ghost btn-block" style="margin-top:12px" href="https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، بغيت نسول على طلبية رقم " + code)}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>سول فواتساب</span></a>
+            <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، بغيت نسول على طلبية رقم " + code)}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>سول فواتساب</span></a>
           </div>`;
           return;
         }
@@ -611,7 +611,7 @@ function openTrack(){
             <div class="co-item" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span>المجموع</span><b>${money(found.total)}</b></div>
           </div>
           <p class="track-note">فهاد النموذج ما كاينش سيرفر، لهذا الحالة كتبان غير «تسجلت». الحانوت هو اللي كيتابع التوصيل فواتساب.</p>
-          <a class="btn btn-ghost btn-block" style="margin-top:12px" href="https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، بغيت نتبع الطلبية رقم " + found.code)}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>تابع فواتساب</span></a>
+          <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، بغيت نتبع الطلبية رقم " + found.code)}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>تابع فواتساب</span></a>
         </div>`;
       });
     });
