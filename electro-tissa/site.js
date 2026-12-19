@@ -1,9 +1,9 @@
-/* إلكترو تيسة — متجر بسيط: منتجات فـ ملف واحد، سلة، وطلبية على واتساب
+/* ELECTRO TISSA — متجر بسيط: منتجات فـ ملف واحد، سلة، وطلبية على واتساب
    باش تبدل المنتجات، بدل غير LISTA لتحت (PRODUCTS). ما كاين لا سيرفر لا قاعدة بيانات. */
 
 const STORE_CONFIG = {
-  storeName: "إلكترو تيسة",
-  storeSubtitle: "ELECTRO TISSA",
+  storeName: "ELECTRO TISSA",
+  storeSubtitle: "هواتف · كابلات · شواحن · إكسسوارات",
   phoneDisplay: "0662 841 113",
   whatsappNumber: "212662841113",
   currency: "د.م",
@@ -278,7 +278,7 @@ function openWhatsApp(msg) {
 
 function deliveryLine(subtotal) {
   return subtotal >= STORE_CONFIG.freeOver
-    ? `مجاني (تيسة والضواحي)`
+    ? `مجاني (بني ملال والضواحي)`
     : `كيتأكد فـ واتساب`;
 }
 
@@ -292,7 +292,7 @@ function buildOrderMessage({ name, phone, city, address, note, code }) {
     lines.push(`• ${p.name} × ${qty} = ${sub} ${STORE_CONFIG.currency}`);
   }
   const msg = [
-    "🛒 *طلبية جديدة من موقع إلكترو تيسة*",
+    "🛒 *طلبية جديدة من موقع ELECTRO TISSA*",
     "",
     ...lines,
     "",
@@ -341,7 +341,7 @@ function sendQuickOrder() {
   writeLS("et2-customer", { name, phone, city, address });
   const total = Number(p.price) * qty;
   const msg = [
-    "🛒 *طلب سريع من موقع إلكترو تيسة*",
+    "🛒 *طلب سريع من موقع ELECTRO TISSA*",
     "",
     `• ${p.name} × ${qty} = ${total} ${STORE_CONFIG.currency}`,
     "",
@@ -531,7 +531,7 @@ function runTrackOrder() {
   if (!order) {
     box.innerHTML = `<div class="track-result" style="text-align:center;color:var(--muted);">ما لقيناش طلبية بهاد الرقم والهاتف فهاد الجهاز.<br><span style="font-size:12px;">إلا طلبت من هاتف آخر، صيفط لينا رقم الطلب على واتساب ونقلبو عليه.</span><div style="margin-top:10px;"><button type="button" class="send-wa-btn" id="trackWaBtn">سول على الطلبية فواتساب</button></div></div>`;
     const b = $("trackWaBtn");
-    if (b) b.onclick = () => openWhatsApp(`السلام عليكم، بغيت نسول على طلبية رقم *${code}* من موقع إلكترو تيسة.`);
+    if (b) b.onclick = () => openWhatsApp(`السلام عليكم، بغيت نسول على طلبية رقم *${code}* من موقع ELECTRO TISSA.`);
     return;
   }
 
@@ -554,7 +554,7 @@ function runTrackOrder() {
       <p class="pm-desc-note">فهاد النموذج ما كاينش سيرفر، الحالة كتبان غير «تصيفطت على واتساب». الحانوت هو اللي كيتأكد من التوصيل فواتساب.</p>
     </div>`;
   const b = $("trackWaBtn");
-  if (b) b.onclick = () => openWhatsApp(`السلام عليكم، بغيت نتبع الطلبية رقم *${order.code}* من موقع إلكترو تيسة.`);
+  if (b) b.onclick = () => openWhatsApp(`السلام عليكم، بغيت نتبع الطلبية رقم *${order.code}* من موقع ELECTRO TISSA.`);
 }
 
 /* ---------- المودالات ---------- */
@@ -630,7 +630,7 @@ function init() {
     $("gridViewBtn").classList.add("active"); $("singleViewBtn").classList.remove("active");
   });
 
-  $("contactWaBtn").addEventListener("click", () => openWhatsApp("السلام عليكم، بغيت نسول على منتج من إلكترو تيسة."));
+  $("contactWaBtn").addEventListener("click", () => openWhatsApp("السلام عليكم، بغيت نسول على منتج من ELECTRO TISSA."));
   $("headerCartBtn").addEventListener("click", openCartModal);
   $("openCheckoutBtn").addEventListener("click", () => { if (!Object.keys(cart).length) return; openCartModal(); });
   $("cartProceedCheckoutBtn").addEventListener("click", () => { closeModal("cartModal"); openCheckout(); });
