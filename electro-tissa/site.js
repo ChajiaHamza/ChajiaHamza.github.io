@@ -237,6 +237,7 @@ function renderCartModal() {
   if (!entries.length) {
     listEl.innerHTML = `<div style="text-align:center;padding:18px 8px;color:var(--muted);">السلة خاوية دابا.</div>`;
     actionsEl.style.display = "none";
+    ["cartSubtotalText","cartDeliveryText","cartGrandText"].forEach(k => { const el = $(k); if (el) el.textContent = "—"; });
     return;
   }
   actionsEl.style.display = "block";
@@ -261,7 +262,11 @@ function renderCartModal() {
         </div>
       </div>`;
   }).join("");
-  listEl.innerHTML = `${rows}<div class="order-summary-item" style="margin-top:8px;padding-top:8px;font-size:15px;"><strong>المجموع الكلي</strong><strong>${escapeHtml(total)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`;
+  listEl.innerHTML = rows;
+  const subEl = $("cartSubtotalText"), delEl = $("cartDeliveryText"), grandEl = $("cartGrandText");
+  if (subEl) subEl.textContent = money(total);
+  if (delEl) delEl.textContent = total >= STORE_CONFIG.freeOver ? "مجاني" : "كيتأكد فـ واتساب";
+  if (grandEl) grandEl.textContent = money(total);
 }
 
 function openCartModal() { renderCartModal(); openModal("cartModal"); }
@@ -560,7 +565,7 @@ function syncBodyScrollLock() {
   const anyOpen = Boolean(document.querySelector(".modal-backdrop.open"));
   document.body.style.overflow = anyOpen ? "hidden" : "";
 }
-const BAR_HIDDEN_MODALS = ["checkoutModal", "waQuickModal", "trackModal"];
+const BAR_HIDDEN_MODALS = ["cartModal", "checkoutModal", "waQuickModal", "trackModal"];
 function openModal(id) {
   $(id).classList.add("open");
   document.body.classList.toggle("bar-hidden", BAR_HIDDEN_MODALS.includes(id));
@@ -572,12 +577,6 @@ function closeModal(id) {
   syncBodyScrollLock();
 }
 
-/* ---------- الوضع الليلي ---------- */
-function initTheme() {
-  const dark = readLS("et2-dark", false);
-  document.body.classList.toggle("dark-mode", Boolean(dark));
-}
-
 /* ---------- التشغيل ---------- */
 function init() {
   document.title = `${STORE_CONFIG.storeName} — ${STORE_CONFIG.storeSubtitle}`;
@@ -587,7 +586,6 @@ function init() {
   $("headerPhoneLink").href = `tel:${digits(STORE_CONFIG.phoneDisplay)}`;
   $("footerYear").textContent = new Date().getFullYear();
 
-  initTheme();
   loadCart();
   renderCategories();
   renderProducts();
@@ -607,11 +605,6 @@ function init() {
     if (e.target.closest("[data-wa-single]")) return orderSingleOnWhatsApp(id);
     const stepBtn = e.target.closest(".step-btn");
     if (stepBtn) return updateQty(id, Number(stepBtn.dataset.delta));
-  });
-
-  $("themeToggleBtn").addEventListener("click", () => {
-    const dark = document.body.classList.toggle("dark-mode");
-    writeLS("et2-dark", dark);
   });
 
   const searchInputEl = $("searchInput"), clearSearchBtnEl = $("clearSearchBtn");
