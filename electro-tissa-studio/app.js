@@ -41,29 +41,29 @@ const CONFIG = {
 
 const PRODUCTS = [
   { id:"n105", name:"نوكيا 105", cat:"الهواتف", price:199, old:249, stock:58, min:34, img:"nokia-105-560.jpg",
-    desc:"هاتف نوكيا 105 بشاشة ملونة، بطارية كتدوم أيام، وكيبورد كبير ساهل فالكتابة.",
-    specs:["شاشة ملونة 1.8 بوصة","بطارية كتدوم بزاف","فنار وسفينة راديو"] },
+    desc:"هاتف نوكيا 105 بشاشة ملوّنة، بطارية تدوم أيامًا، ولوحة مفاتيح كبيرة سهلة في الكتابة.",
+    specs:["شاشة ملوّنة 1.8 بوصة","بطارية تدوم طويلًا","مصباح وراديو FM"] },
   { id:"n1202", name:"نوكيا 1202", cat:"الهواتف", price:179, old:null, stock:72, min:47, img:"nokia-1202-560.jpg",
-    desc:"نوكيا 1202 بسيط وسهل، شاشة واضحة وصوت عالي. مناسب للاستعمال اليومي ولا لهاتف ثاني.",
-    specs:["شاشة واضحة","صوت عالي","خفيف فالجيب"] },
+    desc:"نوكيا 1202 بسيط وسهل، شاشة واضحة وصوت عالٍ. مناسب للاستعمال اليومي أو كهاتف ثانٍ.",
+    specs:["شاشة واضحة","صوت عالٍ","خفيف في الجيب"] },
   { id:"n1280", name:"نوكيا 1280", cat:"الهواتف", price:249, old:279, stock:66, min:41, img:"nokia-1280-560.jpg",
-    desc:"نوكيا 1280 خفيف فالجيب، كيبورد كبير وشاشة ملونة. بطارية كتعيش معاك.",
-    specs:["كيبورد كبير","شاشة ملونة","بطارية طويلة"] },
+    desc:"نوكيا 1280 خفيف في الجيب، لوحة مفاتيح كبيرة وشاشة ملوّنة. بطارية تدوم طويلًا.",
+    specs:["لوحة مفاتيح كبيرة","شاشة ملوّنة","بطارية طويلة العمر"] },
   { id:"itel", name:"itel it2163", cat:"الهواتف", price:189, old:null, stock:55, min:38, img:"itel-it2163-560.jpg",
-    desc:"itel it2163 براديو FM بلا سماعات وبطارية 1000mAh. هاتف عملي بثمن معقول.",
-    specs:["راديو FM بلا سماعات","بطارية 1000mAh","هاتف عملي"] },
+    desc:"itel it2163 براديو FM بدون سماعات وبطارية 1000mAh. هاتف عملي بسعر مناسب.",
+    specs:["راديو FM بدون سماعات","بطارية 1000mAh","هاتف عملي"] },
   { id:"cable-lightning", name:"كابل USB-C إلى Lightning", cat:"الكابلات", price:79, old:99, stock:84, min:50, img:"cable-lightning-560.jpg",
-    desc:"كابل متين للشحن ونقل البيانات، كيخدم مع الآيفون والأجهزة اللي عندها منفذ Lightning.",
+    desc:"كابل متين للشحن ونقل البيانات، يعمل مع الآيفون والأجهزة التي تحتوي منفذ Lightning.",
     specs:["شحن ونقل بيانات","متين","مناسب للآيفون"] },
   { id:"cable-usbc", name:"كابل USB-C إلى USB-C", cat:"الكابلات", price:79, old:null, stock:49, min:31, img:"cable-usbc-560.jpg",
     desc:"كابل USB-C إلى USB-C للشحن السريع ونقل الملفات. طول مناسب للاستعمال اليومي.",
     specs:["شحن سريع","نقل ملفات","طول مناسب"] },
   { id:"charger-25w", name:"شاحن USB-C 25 واط", cat:"الشواحن", price:149, old:null, stock:70, min:43, img:"charger-25w-560.jpg",
-    desc:"شاحن 25 واط بمنفذ USB-C، كيشحن الهاتف بسرعة وكيبقى بارد. صالح للهواتف والأجهزة الصغيرة.",
-    specs:["25 واط","منفذ USB-C","كيبقى بارد"] },
+    desc:"شاحن 25 واط بمنفذ USB-C، يشحن الهاتف بسرعة ويبقى باردًا. صالح للهواتف والأجهزة الصغيرة.",
+    specs:["25 واط","منفذ USB-C","يبقى باردًا"] },
   { id:"watch-z16", name:"ساعة Z16 Pro الذكية", cat:"الإكسسوارات", price:299, old:349, stock:52, min:36, img:"watch-z16pro-560.jpg",
-    desc:"ساعة Z16 Pro الذكية: إشعارات، قياس النبض والخطوات، وبطارية كتدوم. كتجي معاها شارجور.",
-    specs:["إشعارات","نبض وخطوات","كتجي معاها شارجور"] }
+    desc:"ساعة Z16 Pro الذكية: إشعارات، قياس النبض والخطوات، وبطارية تدوم. تأتي مع شاحن.",
+    specs:["إشعارات","نبض وخطوات","تأتي مع شاحن"] }
 ];
 
 const CAT_ICONS = { "الهواتف":"phone", "الكابلات":"cable", "الشواحن":"charger", "الإكسسوارات":"watch" };
@@ -116,7 +116,7 @@ function addToCart(id, qty){
   const p = byId(id); if (!p) return;
   const n = Math.max(Number(qty) || p.min, p.min);
   cart[id] = Math.min(n, p.stock);
-  saveCart(); syncCart(); toast(`${p.name} — ${cart[id]} فالسلة`);
+  saveCart(); syncCart(); toast(`${p.name} — ${cart[id]} في السلة`);
 }
 function setQty(id, qty){
   const p = byId(id); if (!p) return;
@@ -136,7 +136,7 @@ function stepQty(id, d){
   if (next > p.stock){ toast(`أقصى كمية متوفرة هي ${p.stock}`); return; }
   cart[id] = next; saveCart(); syncCart();
 }
-function removeLine(id){ delete cart[id]; saveCart(); syncCart(); toast("تحيد من السلة"); }
+function removeLine(id){ delete cart[id]; saveCart(); syncCart(); toast("أُزيل من السلة"); }
 function clearCart(){ cart = {}; saveCart(); syncCart(); }
 
 /* ---------------- rendering: icons + shell ---------------- */
@@ -176,14 +176,14 @@ function cardHtml(p){
     ? `<button class="add-btn" type="button" disabled>غير متوفر</button>`
     : qty > 0
       ? `<div class="stp" data-stp="${p.id}">
-           <button type="button" data-step="-1" aria-label="نقص الكمية" ${qty <= p.min ? "disabled" : ""}>${ico("minus")}</button>
+           <button type="button" data-step="-1" aria-label="تقليل الكمية" ${qty <= p.min ? "disabled" : ""}>${ico("minus")}</button>
            <span class="q" data-q>${qty}</span>
-           <button type="button" data-step="1" aria-label="زيد الكمية" ${maxed ? "disabled" : ""}>${ico("plus")}</button>
+           <button type="button" data-step="1" aria-label="زيادة الكمية" ${maxed ? "disabled" : ""}>${ico("plus")}</button>
          </div>`
-      : `<button class="add-btn" type="button" data-add="${p.id}">${ico("plus")}<span>زيد للسلة</span></button>`;
+      : `<button class="add-btn" type="button" data-add="${p.id}">${ico("plus")}<span>أضف إلى السلة</span></button>`;
   return `
   <article class="card${out ? " is-out" : ""}" data-id="${p.id}">
-    <button class="card-media" type="button" data-open="${p.id}" aria-label="شوف ${esc(p.name)}">
+    <button class="card-media" type="button" data-open="${p.id}" aria-label="عرض ${esc(p.name)}">
       <img src="${imgUrl(p)}" alt="${esc(p.name)}" width="560" height="560" loading="lazy" decoding="async">
       ${out ? `<span class="badge out">نفذت الكمية</span>` : hasOff ? `<span class="badge">عرض</span>` : ""}
     </button>
@@ -237,7 +237,7 @@ function syncCartBar(){
   bar.classList.toggle("is-on", show);
   const n = cartCount();
   const cnt = $(".cart-bar .cnt");
-  if (cnt) cnt.textContent = `${n} فالسلة`;
+  if (cnt) cnt.textContent = `${n} في السلة`;
   const tot = $(".cart-bar .sum b");
   if (tot) tot.textContent = money(cartTotal());
 }
@@ -247,7 +247,7 @@ function ensureCartBar(){
   const bar = document.createElement("div");
   bar.className = "cart-bar";
   bar.innerHTML = `<div class="sum"><span class="cnt"></span><b></b></div>
-    <button class="btn btn-primary" type="button" data-go="#/cart">شوف السلة</button>`;
+    <button class="btn btn-primary" type="button" data-go="#/cart">عرض السلة</button>`;
   document.body.appendChild(bar);
 }
 
@@ -279,24 +279,24 @@ function renderProduct(id){
         <ul class="pv-desc">${p.specs.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
 
         <div class="pv-buy">
-          ${out ? `<button class="btn btn-ghost btn-block" disabled>غير متوفر دابا</button>` : `
+          ${out ? `<button class="btn btn-ghost btn-block" disabled>غير متوفر حاليًا</button>` : `
           <div class="pv-qty">
             <div class="stp lg" data-stp="${p.id}">
-              <button type="button" data-step="-1" aria-label="نقص الكمية" ${qty <= p.min ? "disabled" : ""}>${ico("minus")}</button>
+              <button type="button" data-step="-1" aria-label="تقليل الكمية" ${qty <= p.min ? "disabled" : ""}>${ico("minus")}</button>
               <span class="q" data-q>${qty}</span>
-              <button type="button" data-step="1" aria-label="زيد الكمية" ${qty >= p.stock ? "disabled" : ""}>${ico("plus")}</button>
+              <button type="button" data-step="1" aria-label="زيادة الكمية" ${qty >= p.stock ? "disabled" : ""}>${ico("plus")}</button>
             </div>
-            <span class="hint">حد أدنى ${p.min} قطعة · باقي ${p.stock} فالمخزون</span>
+            <span class="hint">حد أدنى ${p.min} قطعة · المتبقي ${p.stock} في المخزون</span>
           </div>
-          <button class="btn btn-primary btn-block" type="button" data-add="${p.id}">${ico("cart")}<span>زيد للسلة</span></button>
-          <button class="btn btn-wa btn-block" type="button" data-wa-one="${p.id}">${ico("whatsapp")}<span>طلب سريع على واتساب</span></button>`}
+          <button class="btn btn-primary btn-block" type="button" data-add="${p.id}">${ico("cart")}<span>أضف إلى السلة</span></button>
+          <button class="btn btn-wa btn-block" type="button" data-wa-one="${p.id}">${ico("whatsapp")}<span>طلب سريع عبر واتساب</span></button>`}
         </div>
 
-        <div class="pv-note" style="margin-top:16px">${ico("info")}<span>الأثمنة تجريبية فهاد النموذج. الحانوت هو اللي كيأكد الثمن والتوصيل فواتساب قبل ما تصيفط.</span></div>
+        <div class="pv-note" style="margin-top:16px">${ico("info")}<span>الأسعار تجريبية في هذا النموذج. المتجر هو من يؤكد السعر والتوصيل عبر واتساب قبل الإرسال.</span></div>
 
         <div class="pv-links" style="margin-top:16px">
           <button class="link-btn" type="button" data-share="${p.id}">${ico("share")}<span>شارك المنتج</span></button>
-          <a class="link-btn" href="#/cart">${ico("cart")}<span>شوف السلة</span></a>
+          <a class="link-btn" href="#/cart">${ico("cart")}<span>عرض السلة</span></a>
         </div>
       </div>
     </div>
@@ -311,12 +311,12 @@ function renderCart(){
   if (!lines.length){
     view.innerHTML = `
       <div class="wrap">
-        <div class="page-head"><div><h1>السلة</h1><p class="sub">0 منتجات</p></div></div>
+        <div class="page-head"><div><h1>سلة الطلبات</h1><p class="sub">0 منتجات</p></div></div>
         <div class="empty" style="margin-top:26px">
           ${ico("cart")}
-          <b>السلة خاوية دابا.</b>
-          <p>زيد شي منتج وشوفو هنا قبل ما تصيفط الطلبية.</p>
-          <a class="btn btn-primary" href="#/">${ico("arrow")}<span>شوف المنتجات</span></a>
+          <b>سلة الطلبات فارغة حاليًا.</b>
+          <p>أضف منتجًا وستجده هنا قبل إرسال الطلب.</p>
+          <a class="btn btn-primary" href="#/">${ico("arrow")}<span>عرض المنتجات</span></a>
         </div>
       </div>`;
     view.hidden = false;
@@ -327,22 +327,22 @@ function renderCart(){
     const p = byId(id);
     return `
       <div class="cart-row" data-id="${p.id}">
-        <button class="cart-thumb" type="button" data-open="${p.id}" aria-label="شوف ${esc(p.name)}"><img src="${imgUrl(p)}" alt="" width="88" height="88"></button>
+        <button class="cart-thumb" type="button" data-open="${p.id}" aria-label="عرض ${esc(p.name)}"><img src="${imgUrl(p)}" alt="" width="88" height="88"></button>
         <div class="cart-main">
           <button class="cart-name" type="button" data-open="${p.id}">${esc(p.name)}</button>
           <div class="cart-meta">${money(p.price)} للوحدة</div>
           <span class="cart-min">${ico("box")}<span>حد أدنى ${p.min} قطعة</span></span>
           <div class="cart-side">
             <div class="stp" data-stp="${p.id}">
-              <button type="button" data-step="-1" aria-label="نقص الكمية" ${qty <= p.min ? "disabled" : ""}>${ico("minus")}</button>
+              <button type="button" data-step="-1" aria-label="تقليل الكمية" ${qty <= p.min ? "disabled" : ""}>${ico("minus")}</button>
               <span class="q" data-q>${qty}</span>
-              <button type="button" data-step="1" aria-label="زيد الكمية" ${qty >= p.stock ? "disabled" : ""}>${ico("plus")}</button>
+              <button type="button" data-step="1" aria-label="زيادة الكمية" ${qty >= p.stock ? "disabled" : ""}>${ico("plus")}</button>
             </div>
             <span class="cart-line">${money(p.price * qty)}</span>
           </div>
         </div>
         <div style="display:flex; align-items:center; justify-content:flex-end">
-          <button class="cart-remove" type="button" data-remove="${p.id}" aria-label="حيد ${esc(p.name)} من السلة">${ico("trash")}</button>
+          <button class="cart-remove" type="button" data-remove="${p.id}" aria-label="إزالة ${esc(p.name)} من السلة">${ico("trash")}</button>
         </div>
       </div>`;
   }).join("");
@@ -350,19 +350,19 @@ function renderCart(){
   view.innerHTML = `
     <div class="wrap">
       <div class="page-head">
-        <div><h1>السلة</h1><p class="sub">${cartCount()} منتجات · ${money(total)}</p></div>
-        <button class="link-btn" type="button" data-clear>${ico("trash")}<span>خوّي السلة</span></button>
+        <div><h1>سلة الطلبات</h1><p class="sub">${cartCount()} منتجات · ${money(total)}</p></div>
+        <button class="link-btn" type="button" data-clear>${ico("trash")}<span>إفراغ السلة</span></button>
       </div>
       <div class="cart-layout">
         <div class="cart-list">${rows}</div>
-        <aside class="summary" aria-label="ملخص الطلبية">
-          <h2>ملخص الطلبية</h2>
+        <aside class="summary" aria-label="ملخص الطلب">
+          <h2>ملخص الطلب</h2>
           <div class="s-row"><span>المجموع الفرعي</span><b>${money(total)}</b></div>
-          <div class="s-row"><span>التوصيل</span><b>كيتأكد فـ واتساب</b></div>
+          <div class="s-row"><span>التوصيل</span><b>يُؤكَّد عبر واتساب</b></div>
           <div class="s-row total"><span>المجموع</span><b>${money(total)}</b></div>
-          <p class="note">الطلبية كتتصيفط على واتساب الحانوت، والحانوت كيأكد الثمن والتوصيل قبل الخلاص. ما كاين حتى خلاص أونلاين فهاد النموذج.</p>
-          <a class="btn btn-primary btn-block" href="#/checkout">${ico("arrow")}<span>كمّل الطلبية</span></a>
-          <button class="link-btn" type="button" data-go="#/">زيد تشوف المنتجات</button>
+          <p class="note">يُرسل الطلب عبر واتساب المتجر، ويؤكد المتجر السعر والتوصيل قبل الدفع. لا يوجد أي دفع إلكتروني في هذا النموذج.</p>
+          <a class="btn btn-primary btn-block" href="#/checkout">${ico("arrow")}<span>إتمام الطلب</span></a>
+          <button class="link-btn" type="button" data-go="#/">عرض المزيد من المنتجات</button>
         </aside>
       </div>
     </div>`;
@@ -379,34 +379,34 @@ function renderCheckout(){
   view.innerHTML = `
     <div class="wrap">
       <div class="page-head">
-        <div><h1>إتمام الطلبية</h1><p class="sub">خطوة وحدة باقية — المعلومات اللي كيحتاجها الحانوت</p></div>
-        <a class="link-btn" href="#/cart">${ico("chevron")}<span>رجع للسلة</span></a>
+        <div><h1>إتمام الطلب</h1><p class="sub">خطوة واحدة متبقية — المعلومات التي يحتاجها المتجر</p></div>
+        <a class="link-btn" href="#/cart">${ico("chevron")}<span>العودة إلى السلة</span></a>
       </div>
       <div class="co">
         <form class="form-card" id="coForm" novalidate>
           <h2>معلومات التوصيل</h2>
-          <p class="sub">كلشي كيتصيفط فواتساب الحانوت. ما كنخزنو حتى شي معلومة فسيرفر.</p>
+          <p class="sub">كل شيء يُرسل عبر واتساب المتجر. لا نخزّن أي معلومة على أي خادم.</p>
           <div class="f-grid two">
-            <div class="fld" data-f="name"><label for="fName">الاسم الكامل <span class="req">*</span></label><input id="fName" name="name" autocomplete="name" placeholder="مثلا: حمزة شجيع"><span class="err">كتب الاسم الكامل</span></div>
-            <div class="fld" data-f="phone"><label for="fPhone">رقم الهاتف <span class="req">*</span></label><input id="fPhone" name="phone" inputmode="tel" autocomplete="tel" placeholder="06XXXXXXXX" dir="ltr"><span class="err">كتب رقم هاتف صحيح</span></div>
+            <div class="fld" data-f="name"><label for="fName">الاسم الكامل <span class="req">*</span></label><input id="fName" name="name" autocomplete="name" placeholder="مثال: حمزة شجيع"><span class="err">أدخل الاسم الكامل</span></div>
+            <div class="fld" data-f="phone"><label for="fPhone">رقم الهاتف <span class="req">*</span></label><input id="fPhone" name="phone" inputmode="tel" autocomplete="tel" placeholder="06XXXXXXXX" dir="ltr"><span class="err">أدخل رقم هاتف صحيحًا</span></div>
           </div>
           <div class="f-grid" style="margin-top:14px">
-            <div class="fld" data-f="city"><label for="fCity">المدينة <span class="req">*</span></label><input id="fCity" name="city" autocomplete="address-level2" placeholder="بني ملال"><span class="err">كتب المدينة</span></div>
-            <div class="fld" data-f="addr"><label for="fAddr">العنوان (الحي / المنطقة) <span class="req">*</span></label><input id="fAddr" name="addr" autocomplete="street-address" placeholder="الحي، الشارع، رقم الدار"><span class="err">كتب العنوان</span></div>
+            <div class="fld" data-f="city"><label for="fCity">المدينة <span class="req">*</span></label><input id="fCity" name="city" autocomplete="address-level2" placeholder="بني ملال"><span class="err">أدخل المدينة</span></div>
+            <div class="fld" data-f="addr"><label for="fAddr">العنوان (الحي / المنطقة) <span class="req">*</span></label><input id="fAddr" name="addr" autocomplete="street-address" placeholder="الحي، الشارع، رقم المنزل"><span class="err">أدخل العنوان</span></div>
           </div>
           <div class="f-grid" style="margin-top:14px">
-            <div class="fld"><label for="fNote">ملاحظة (اختياري)</label><textarea id="fNote" name="note" placeholder="شي حاجة بغيتي تقولها للحانوت"></textarea></div>
+            <div class="fld"><label for="fNote">ملاحظة (اختياري)</label><textarea id="fNote" name="note" placeholder="أي شيء تريد قوله للمتجر"></textarea></div>
           </div>
         </form>
 
-        <aside class="summary" aria-label="ملخص الطلبية">
-          <h2>الطلبية</h2>
+        <aside class="summary" aria-label="ملخص الطلب">
+          <h2>الطلب</h2>
           <div class="items" id="coItems"></div>
           <div class="s-row"><span>المجموع الفرعي</span><b id="coSub"></b></div>
-          <div class="s-row"><span>التوصيل</span><b>كيتأكد فـ واتساب</b></div>
+          <div class="s-row"><span>التوصيل</span><b>يُؤكَّد عبر واتساب</b></div>
           <div class="s-row total"><span>المجموع</span><b id="coTotal"></b></div>
-          <button class="btn btn-wa btn-block" type="submit" form="coForm" id="coSubmit">${ico("whatsapp")}<span>صيفط الطلبية على واتساب</span></button>
-          <p class="note">غادي نفتح ليك واتساب برسالة معمّرة بالطلبية. غير صيفطها للحانوت.</p>
+          <button class="btn btn-primary btn-block" type="submit" form="coForm" id="coSubmit">${ico("whatsapp")}<span>أرسل الطلب عبر واتساب</span></button>
+          <p class="note">سنفتح واتساب برسالة تحتوي طلبك. فقط أرسلها إلى المتجر.</p>
         </aside>
       </div>
     </div>`;
@@ -466,12 +466,12 @@ function buildMessage(v, code){
   });
   const t = cartTotal();
   return [
-    `*طلبية جديدة من موقع ${CONFIG.name}*`,
+    `*طلب جديد من موقع ${CONFIG.name}*`,
     "",
     ...lines,
     "",
     `المجموع الفرعي: ${money(t)}`,
-    "التوصيل: كيتأكد فـ واتساب",
+    "التوصيل: يُؤكَّد عبر واتساب",
     `المجموع: ${money(t)}`,
     "",
     `الاسم: ${v.name}`,
@@ -492,7 +492,7 @@ function waOpen(msg){
 function submitOrder(e){
   e.preventDefault();
   const v = validateCo();
-  if (!v){ toast("عافاك عمّر المعلومات المطلوبة"); $(".fld.is-bad input")?.focus(); return; }
+  if (!v){ toast("يرجى إدخال المعلومات المطلوبة"); $(".fld.is-bad input")?.focus(); return; }
   const code = nextCode();
   const items = cartLines().map(([id, q]) => {
     const p = byId(id);
@@ -516,22 +516,22 @@ function renderDone(){
   view.innerHTML = `
     <div class="done">
       <div class="done-ico">${ico("check")}</div>
-      <h1>الطلبية واجدة فواتساب</h1>
-      <p>فتحنا ليك واتساب برسالة فيها كلشي. غير صيفطها للحانوت باش يأكد الطلبية والتوصيل.</p>
+      <h1>الطلب جاهز في واتساب</h1>
+      <p>فتحنا واتساب برسالة تحتوي كل شيء. فقط أرسلها إلى المتجر ليؤكد الطلب والتوصيل.</p>
       ${o ? `<div class="code-chip">${ico("copy")}<span>${esc(o.code)}</span></div>` : ""}
       <div class="done-actions">
         <button class="btn btn-wa" type="button" id="doneWa">${ico("whatsapp")}<span>افتح واتساب مرة أخرى</span></button>
         <button class="btn btn-ghost" type="button" id="doneCopy">${ico("copy")}<span>انسخ الرسالة</span></button>
-        <a class="btn btn-ghost" href="#/">${ico("arrow")}<span>شوف منتجات أخرى</span></a>
+        <a class="btn btn-ghost" href="#/">${ico("arrow")}<span>عرض منتجات أخرى</span></a>
       </div>
-      ${o ? `<p class="note" style="margin-top:22px;font-size:11.5px;color:var(--ink-3)">تقدر تتبع الطلبية برقم <b class="ltr">${esc(o.code)}</b> من «تتبع طلبك» فالقائمة.</p>` : ""}
+      ${o ? `<p class="note" style="margin-top:22px;font-size:11.5px;color:var(--ink-3)">يمكنك تتبّع الطلب برقم <b class="ltr">${esc(o.code)}</b> من «تتبّع الطلب» في القائمة.</p>` : ""}
     </div>`;
   view.hidden = false;
   $("#doneWa")?.addEventListener("click", () => o && waOpen(o.msg));
   $("#doneCopy")?.addEventListener("click", async () => {
     if (!o) return;
-    try { await navigator.clipboard.writeText(o.msg); toast("تنسخت الرسالة"); }
-    catch { toast("ما قدرناش ننسخو — عندك الرسالة فواتساب"); }
+    try { await navigator.clipboard.writeText(o.msg); toast("نُسخت الرسالة"); }
+    catch { toast("تعذّر النسخ — الرسالة موجودة في واتساب"); }
   });
 }
 
@@ -560,10 +560,10 @@ function openMenu(){
     <div class="menu-list">
       <a href="#/">${ico("arrow")}<span>الرئيسية</span></a>
       ${items}
-      <button type="button" data-open-track>${ico("parcel")}<span>تتبع طلبك</span></button>
-      <a href="https://wa.me/${CONFIG.wa}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>واتساب الحانوت · <span class="ltr">${CONFIG.phoneDisplay}</span></span></a>
+      <button type="button" data-open-track>${ico("parcel")}<span>تتبّع الطلب</span></button>
+      <a href="https://wa.me/${CONFIG.wa}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>واتساب المتجر · <span class="ltr">${CONFIG.phoneDisplay}</span></span></a>
     </div>
-    <p class="note" style="margin-top:16px;font-size:11.5px;color:var(--ink-3)">أثمنة تجريبية للنموذج · الدفع عند الاستلام · الطلب على واتساب</p>`);
+    <p class="note" style="margin-top:16px;font-size:11.5px;color:var(--ink-3)">أسعار تجريبية للنموذج · الدفع عند الاستلام · الطلب عبر واتساب</p>`);
   $("#menuBtn")?.setAttribute("aria-expanded", "true");
 }
 
@@ -571,11 +571,11 @@ function openTrack(){
   const orders = readLS("et3-orders", []);
   const list = Array.isArray(orders) ? orders : [];
   const last = list[0];
-  openSheet("تتبع طلبك", `
+  openSheet("تتبّع الطلب", `
     <form class="track-form" id="trackForm" novalidate>
       <div class="fld"><label for="tCode">رقم الطلب</label><input id="tCode" placeholder="ET-2026-0001" value="${last ? esc(last.code) : ""}"></div>
-      <div class="fld"><label for="tPhone">رقم الهاتف اللي طلبت بيه</label><input id="tPhone" inputmode="tel" placeholder="06XXXXXXXX" dir="ltr" value="${last ? esc(last.phone) : ""}"></div>
-      <button class="btn btn-primary btn-block" type="submit">${ico("search")}<span>قلب على الطلبية</span></button>
+      <div class="fld"><label for="tPhone">رقم الهاتف الذي طلبت به</label><input id="tPhone" inputmode="tel" placeholder="06XXXXXXXX" dir="ltr" value="${last ? esc(last.phone) : ""}"></div>
+      <button class="btn btn-primary btn-block" type="submit">${ico("search")}<span>ابحث عن الطلب</span></button>
     </form>
     <div id="trackOut"></div>`,
     () => {
@@ -585,15 +585,15 @@ function openTrack(){
         const ph = digits($("#tPhone").value).slice(-8);
         const out = $("#trackOut");
         if (!code || ph.length < 8){
-          out.innerHTML = `<p class="note" style="color:var(--bad);margin-top:12px;font-size:12px">كتب رقم الطلب ورقم الهاتف.</p>`;
+          out.innerHTML = `<p class="note" style="color:var(--bad);margin-top:12px;font-size:12px">أدخل رقم الطلب ورقم الهاتف.</p>`;
           return;
         }
         const found = list.find(o => String(o.code).toUpperCase() === code && digits(o.phone).slice(-8) === ph);
         if (!found){
           out.innerHTML = `<div class="track-res">
-            <p style="font-size:12.5px;color:var(--ink-2)">ما لقيناش طلبية بهاد الرقم والهاتف فهاد الجهاز.</p>
-            <p class="track-note">إلا طلبت من جهاز آخر، سول الحانوت على واتساب برقم الطلب.</p>
-            <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، بغيت نسول على طلبية رقم " + code)}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>سول فواتساب</span></a>
+            <p style="font-size:12.5px;color:var(--ink-2)">لم نجد طلبًا بهذا الرقم والهاتف على هذا الجهاز.</p>
+            <p class="track-note">إذا طلبت من جهاز آخر، تواصل مع المتجر عبر واتساب برقم الطلب.</p>
+            <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، أرغب في الاستفسار عن الطلب رقم " + code)}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>تواصل عبر واتساب</span></a>
           </div>`;
           return;
         }
@@ -602,16 +602,16 @@ function openTrack(){
           <div class="track-head"><b>${esc(found.code)}</b><span style="font-size:11px;color:var(--ink-3)">${esc(dt)}</span></div>
           <div style="font-size:12.5px;margin-top:4px">${esc(found.name)} · ${esc(found.city)}</div>
           <div class="timeline">
-            <div class="tl done"><span class="pip"></span><span>تسجلت الطلبية وتصيفطت على واتساب</span></div>
-            <div class="tl"><span class="pip"></span><span>الحانوت كيأكد الثمن والتوصيل فواتساب</span></div>
+            <div class="tl done"><span class="pip"></span><span>سُجّل الطلب وأُرسل عبر واتساب</span></div>
+            <div class="tl"><span class="pip"></span><span>المتجر يؤكد السعر والتوصيل عبر واتساب</span></div>
             <div class="tl"><span class="pip"></span><span>التوصيل</span></div>
           </div>
           <div class="track-items">
             ${found.items.map(i => `<div class="co-item"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.subtotal)}</b></div>`).join("")}
             <div class="co-item" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span>المجموع</span><b>${money(found.total)}</b></div>
           </div>
-          <p class="track-note">فهاد النموذج ما كاينش سيرفر، لهذا الحالة كتبان غير «تسجلت». الحانوت هو اللي كيتابع التوصيل فواتساب.</p>
-          <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، بغيت نتبع الطلبية رقم " + found.code)}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>تابع فواتساب</span></a>
+          <p class="track-note">في هذا النموذج لا يوجد خادم، لذلك تظهر الحالة «سُجّل» فقط. المتجر هو من يتابع التوصيل عبر واتساب.</p>
+          <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، أرغب في تتبّع الطلب رقم " + found.code)}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>تابع عبر واتساب</span></a>
         </div>`;
       });
     });
@@ -681,7 +681,7 @@ function wireEvents(){
 
     const rm = t.closest("[data-remove]");
     if (rm){ removeLine(rm.getAttribute("data-remove")); return; }
-    if (t.closest("[data-clear]")){ clearCart(); toast("تخوات السلة"); return; }
+    if (t.closest("[data-clear]")){ clearCart(); toast("أُفرغت السلة"); return; }
 
     const go = t.closest("[data-go]");
     if (go){ location.hash = go.getAttribute("data-go"); return; }
@@ -696,7 +696,7 @@ function wireEvents(){
         `*طلب سريع من موقع ${CONFIG.name}*`, "",
         `• ${p.name} × ${q} = ${money(p.price * q)}`, "",
         `المجموع: ${money(p.price * q)}`,
-        "التوصيل: كيتأكد فـ واتساب", "",
+        "التوصيل: يُؤكَّد عبر واتساب", "",
         "— من الموقع (نموذج تجريبي)"
       ].join("\n");
       waOpen(msg);
@@ -709,7 +709,7 @@ function wireEvents(){
       const p = byId(id);
       const url = location.origin + location.pathname + "#/p/" + id;
       if (navigator.share){ navigator.share({ title:p.name, url }).catch(() => {}); }
-      else { navigator.clipboard?.writeText(url).then(() => toast("تنسخ رابط المنتج")).catch(() => toast(url)); }
+      else { navigator.clipboard?.writeText(url).then(() => toast("نُسخ رابط المنتج")).catch(() => toast(url)); }
       return;
     }
 
@@ -756,7 +756,7 @@ function wireEvents(){
   });
   $("#askWaBtn").addEventListener("click", e => {
     e.preventDefault();
-    waOpen(`السلام عليكم، عندي سؤال على منتج من موقع ${CONFIG.name}.`);
+    waOpen(`السلام عليكم، لدي سؤال عن منتج من موقع ${CONFIG.name}.`);
   });
   document.addEventListener("submit", e => {
     if (e.target.id === "coForm") submitOrder(e);
