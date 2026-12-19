@@ -172,6 +172,7 @@
     .pm-desc-note { font-size:11.5px; color:var(--muted); margin-top:6px; }
     .card-title { min-height:38px; }
     .cart-note { font-size:11.5px; color:var(--muted); margin-top:8px; text-align:center; line-height:1.6; }
+    .cart-note-demo { display:block; margin-top:3px; font-weight:700; }
     /* السلة كتضل باينة فوق الخلفية فاش كيتفتح مودال */
     .cart-bar { z-index:110; }
     .brand-logo { width:58px; height:42px; padding:3px; }
