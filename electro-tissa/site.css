@@ -190,6 +190,7 @@
       .modal, #productModal .modal { max-height:calc(88vh - 100px); }
       body.bar-hidden .modal-backdrop { padding-bottom:14px; }
       body.bar-hidden .modal, body.bar-hidden #productModal .modal { max-height:88vh; }
+      .pm-main-img { max-height:200px; }
     }
     body.bar-hidden .cart-bar { opacity:0; pointer-events:none; transform:translateY(160%); }
     #checkoutModal .form-group { margin-bottom:9px; }
