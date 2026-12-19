@@ -1,5 +1,5 @@
-/* ELECTRO TISSA — متجر بسيط: منتجات فـ ملف واحد، سلة، وطلبية على واتساب
-   باش تبدل المنتجات، بدل غير LISTA لتحت (PRODUCTS). ما كاين لا سيرفر لا قاعدة بيانات. */
+/* ELECTRO TISSA — متجر بسيط: منتجات في ملف واحد، وسلة، وطلب عبر واتساب
+   لتغيير المنتجات، بدّل القائمة أدناه (PRODUCTS) فقط. لا يوجد خادم ولا قاعدة بيانات. */
 
 const STORE_CONFIG = {
   storeName: "ELECTRO TISSA",
@@ -10,7 +10,7 @@ const STORE_CONFIG = {
   freeOver: 300
 };
 
-/* ---------- المنتجات (بدلها باللي بغيت) ---------- */
+/* ---------- المنتجات (بدّلها بما تريد) ---------- */
 const PRODUCTS = [
   {
     id: "n105",
@@ -21,7 +21,7 @@ const PRODUCTS = [
     old_price: 249,
     stock: 58,
     image_url: "images/nokia-105-560.jpg",
-    description: "<p>هاتف نوكيا 105 بشاشة ملونة، بطارية كتدوم أيام، وكيبورد كبير ساهل فالكتابة.</p><ul><li>شاشة ملونة 1.8 بوصة</li><li>بطارية كتدوم بزاف</li><li>ضوء (فنار) وسفينة راديو</li></ul>"
+    description: "<p>هاتف نوكيا 105 بشاشة ملونة، وبطارية تدوم أيامًا، ولوحة مفاتيح كبيرة تسهّل الكتابة.</p><ul><li>شاشة ملونة 1.8 بوصة</li><li>بطارية تدوم طويلًا</li><li>مصباح (فنار) وراديو FM</li></ul>"
   },
   {
     id: "n1202",
@@ -32,7 +32,7 @@ const PRODUCTS = [
     old_price: null,
     stock: 72,
     image_url: "images/nokia-1202-560.jpg",
-    description: "<p>نوكيا 1202 بسيط وسهل، شاشة واضحة وصوت عالي. مناسب للاستعمال اليومي ولا لهاتف ثاني.</p>"
+    description: "<p>نوكيا 1202 بسيط وسهل، بشاشة واضحة وصوت عالٍ. مناسب للاستعمال اليومي أو كهاتف ثانٍ.</p>"
   },
   {
     id: "n1280",
@@ -43,7 +43,7 @@ const PRODUCTS = [
     old_price: 279,
     stock: 66,
     image_url: "images/nokia-1280-560.jpg",
-    description: "<p>نوكيا 1280 خفيف فالجيب، كيبورد كبير وشاشة ملونة. بطارية كتعيش معاك.</p>"
+    description: "<p>نوكيا 1280 خفيف في الجيب، بلوحة مفاتيح كبيرة وشاشة ملونة. بطارية تدوم طويلًا.</p>"
   },
   {
     id: "itel",
@@ -65,7 +65,7 @@ const PRODUCTS = [
     old_price: 99,
     stock: 84,
     image_url: "images/cable-lightning-560.jpg",
-    description: "<p>كابل متين للشحن ونقل البيانات، كيخدم مع الآيفون والأجهزة اللي عندها منفذ Lightning.</p>"
+    description: "<p>كابل متين للشحن ونقل البيانات، يعمل مع الآيفون والأجهزة ذات منفذ Lightning.</p>"
   },
   {
     id: "cable-usbc",
@@ -87,7 +87,7 @@ const PRODUCTS = [
     old_price: null,
     stock: 70,
     image_url: "images/charger-25w-560.jpg",
-    description: "<p>شاحن 25 واط بمنفذ USB-C، كيشحن الهاتف بسرعة وكيبقى بارد. صالح للهواتف والأجهزة الصغيرة.</p>"
+    description: "<p>شاحن 25 واط بمنفذ USB-C، يشحن الهاتف بسرعة ويبقى باردًا. صالح للهواتف والأجهزة الصغيرة.</p>"
   },
   {
     id: "watch-z16",
@@ -98,7 +98,7 @@ const PRODUCTS = [
     old_price: 349,
     stock: 52,
     image_url: "images/watch-z16pro-560.jpg",
-    description: "<p>ساعة Z16 Pro الذكية: إشعارات، قياس النبض والخطوات، وبطارية كتدوم. كتجي معاها شارجور.</p>"
+    description: "<p>ساعة Z16 Pro الذكية: إشعارات، وقياس النبض والخطوات، وبطارية تدوم. تأتي مع شاحن.</p>"
   }
 ];
 
@@ -140,7 +140,7 @@ function renderStockBadgeHtml(p) {
   const s = getStockInfo(p);
   if (s.out) return `<span class="stock-tag out">${ICO.x} غير متوفر حالياً</span>`;
   if (s.tracked) {
-    const label = s.count <= 2 ? `${ICO.warn} كمية محدودة — باقي ${escapeHtml(s.count)}` : `${ICO.box} باقي ${escapeHtml(s.count)} فالمخزون`;
+    const label = s.count <= 2 ? `${ICO.warn} كمية محدودة — يتبقى ${escapeHtml(s.count)}` : `${ICO.box} يتبقى ${escapeHtml(s.count)} في المخزون`;
     return `<span class="stock-tag ${s.count <= 3 ? 'low' : 'ok'}">${label}</span>`;
   }
   return `<span class="stock-tag ok">${ICO.check} متوفر</span>`;
@@ -175,7 +175,7 @@ function renderProducts() {
     (!q || p.name.toLowerCase().includes(q) || stripHtml(p.description).toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q))
   );
   if (!filtered.length) {
-    grid.innerHTML = `<div class="empty-state">ما لقيناش منتج بهاد الاسم.<br>جرب كلمة أخرى ولا بدل القسم.</div>`;
+    grid.innerHTML = `<div class="empty-state">لم نجد منتجًا بهذا الاسم.<br>جرّب كلمة أخرى أو غيّر القسم.</div>`;
     return;
   }
   grid.innerHTML = filtered.map(p => {
@@ -250,7 +250,7 @@ function renderCartModal() {
   const listEl = $("cartItemsList"), actionsEl = $("cartModalActions");
   const entries = Object.entries(cart).filter(([id, qty]) => qty > 0 && PRODUCTS.some(p => p.id === id));
   if (!entries.length) {
-    listEl.innerHTML = `<div style="text-align:center;padding:18px 8px;color:var(--muted);">السلة خاوية دابا.</div>`;
+    listEl.innerHTML = `<div style="text-align:center;padding:18px 8px;color:var(--muted);">سلة الطلبات فارغة.</div>`;
     actionsEl.style.display = "none";
     ["cartSubtotalText","cartDeliveryText","cartGrandText"].forEach(k => { const el = $(k); if (el) el.textContent = "—"; });
     return;
@@ -282,7 +282,7 @@ function renderCartModal() {
   listEl.innerHTML = rows;
   const subEl = $("cartSubtotalText"), delEl = $("cartDeliveryText"), grandEl = $("cartGrandText");
   if (subEl) subEl.textContent = money(total);
-  if (delEl) delEl.textContent = total >= STORE_CONFIG.freeOver ? "مجاني" : "كيتأكد فـ واتساب";
+  if (delEl) delEl.textContent = total >= STORE_CONFIG.freeOver ? "مجاني" : "يُؤكَّد عبر واتساب";
   if (grandEl) grandEl.textContent = money(total);
 }
 
@@ -299,7 +299,7 @@ function openWhatsApp(msg) {
 function deliveryLine(subtotal) {
   return subtotal >= STORE_CONFIG.freeOver
     ? `مجاني (بني ملال والضواحي)`
-    : `كيتأكد فـ واتساب`;
+    : `يُؤكَّد عبر واتساب`;
 }
 
 function buildOrderMessage({ name, phone, city, address, note, code }) {
@@ -312,7 +312,7 @@ function buildOrderMessage({ name, phone, city, address, note, code }) {
     lines.push(`• ${p.name} × ${qty} = ${sub} ${STORE_CONFIG.currency}`);
   }
   const msg = [
-    "🛒 *طلبية جديدة من موقع ELECTRO TISSA*",
+    "🛒 *طلب جديد من موقع ELECTRO TISSA*",
     "",
     ...lines,
     "",
@@ -327,7 +327,7 @@ function buildOrderMessage({ name, phone, city, address, note, code }) {
     note ? `📝 ملاحظة: ${note}` : "",
     "",
     `رقم الطلب: ${code}`,
-    "— الطلب جا من الموقع (نموذج تجريبي)"
+    "— الطلب وصل من الموقع (نموذج تجريبي)"
   ].filter(l => l !== "").join("\n");
   return { msg, subtotal };
 }
@@ -353,10 +353,10 @@ function sendQuickOrder() {
   const phone = $("waQuickPhone").value.trim();
   const city = $("waQuickCity").value.trim();
   const address = $("waQuickAddress").value.trim();
-  if (!name) return alert("عافاك كتب الاسم الكامل");
-  if (digits(phone).length < 8) return alert("عافاك كتب رقم هاتف صحيح");
-  if (!city) return alert("عافاك كتب المدينة");
-  if (!address) return alert("عافاك كتب العنوان (الحي / المنطقة)");
+  if (!name) return alert("يُرجى كتابة الاسم الكامل");
+  if (digits(phone).length < 8) return alert("يُرجى كتابة رقم هاتف صحيح");
+  if (!city) return alert("يُرجى كتابة المدينة");
+  if (!address) return alert("يُرجى كتابة العنوان (الحي / المنطقة)");
 
   writeLS("et2-customer", { name, phone, city, address });
   const total = Number(p.price) * qty;
@@ -373,7 +373,7 @@ function sendQuickOrder() {
     `🏙️ المدينة: ${city}`,
     `📍 العنوان: ${address}`,
     "",
-    "— الطلب جا من الموقع (نموذج تجريبي)"
+    "— الطلب وصل من الموقع (نموذج تجريبي)"
   ].join("\n");
   closeModal("waQuickModal");
   openWhatsApp(msg);
@@ -387,12 +387,12 @@ function getProductShareUrl(p) {
 }
 async function shareProduct(p) {
   const shareUrl = getProductShareUrl(p);
-  const shareText = `شوف هاد المنتج في ${STORE_CONFIG.storeName}: ${p.name}`;
+  const shareText = `اطّلع على هذا المنتج في ${STORE_CONFIG.storeName}: ${p.name}`;
   if (navigator.share) {
     try { await navigator.share({ title: p.name, text: shareText, url: shareUrl }); return; }
     catch (err) { if (err && err.name === "AbortError") return; }
   }
-  openWhatsApp(`السلام عليكم، شوف هاد المنتج في ${STORE_CONFIG.storeName}:\n*${p.name}*\n${shareUrl}`);
+  openWhatsApp(`السلام عليكم، اطّلع على هذا المنتج في ${STORE_CONFIG.storeName}:\n*${p.name}*\n${shareUrl}`);
 }
 
 function openSharedProductFromUrl() {
@@ -420,7 +420,7 @@ function openProductModal(id) {
   $("pmOldPrice").textContent = (p.old_price && Number(p.old_price) > Number(p.price)) ? money(p.old_price) : "";
   $("pmStock").innerHTML = renderStockBadgeHtml(p) + `<span class="min-tag">حد أدنى ${escapeHtml(minQty(p))} قطعة</span>`;
   const safe = p.description || "";
-  $("pmDesc").innerHTML = safe.trim() ? safe : "<p>منتج متوفر للطلب دابا.</p>";
+  $("pmDesc").innerHTML = safe.trim() ? safe : "<p>منتج متوفر للطلب الآن.</p>";
 
   const addBtn = $("pmAddCartBtn"), qtyBox = $("pmQtyBox"), qtyValEl = $("pmQtyVal"), subEl = $("pmSubtotal"), minusBtn = $("pmQtyMinus"), plusBtn = $("pmQtyPlus");
   const step = minQty(p);
@@ -457,7 +457,7 @@ function openProductModal(id) {
   openModal("productModal");
 }
 
-/* ---------- الطلبية ---------- */
+/* ---------- الطلب ---------- */
 function openCheckout() {
   let total = 0, html = "";
   for (const [id, qty] of Object.entries(cart)) {
@@ -501,11 +501,11 @@ function submitOrder() {
   const city = $("custCity").value.trim();
   const address = $("custAddress").value.trim();
   const note = $("custNote").value.trim();
-  if (!name) return alert("عافاك كتب الاسم الكامل");
-  if (digits(phone).length < 8) return alert("عافاك كتب رقم هاتف صحيح");
-  if (!city) return alert("عافاك كتب المدينة");
-  if (!address) return alert("عافاك كتب العنوان (الحي / المنطقة)");
-  if (!Object.keys(cart).length) return alert("السلة خاوية");
+  if (!name) return alert("يُرجى كتابة الاسم الكامل");
+  if (digits(phone).length < 8) return alert("يُرجى كتابة رقم هاتف صحيح");
+  if (!city) return alert("يُرجى كتابة المدينة");
+  if (!address) return alert("يُرجى كتابة العنوان (الحي / المنطقة)");
+  if (!Object.keys(cart).length) return alert("سلة الطلبات فارغة");
 
   const code = nextOrderCode();
   const { msg, subtotal } = buildOrderMessage({ name, phone, city, address, note, code });
@@ -545,15 +545,15 @@ function runTrackOrder() {
   const code = $("trackCode").value.trim().toUpperCase();
   const phone = digits($("trackPhone").value);
   const box = $("trackResultBox");
-  if (!code || !phone) { box.innerHTML = `<p style="color:#ef4444;margin-top:10px;font-size:13px;">عافاك كتب رقم الطلب ورقم الهاتف.</p>`; return; }
+  if (!code || !phone) { box.innerHTML = `<p style="color:#ef4444;margin-top:10px;font-size:13px;">يُرجى كتابة رقم الطلب ورقم الهاتف.</p>`; return; }
 
   const list = readLS("et2-orders", []);
   const order = (Array.isArray(list) ? list : []).find(o => String(o.code).toUpperCase() === code && digits(o.phone).slice(-8) === phone.slice(-8));
 
   if (!order) {
-    box.innerHTML = `<div class="track-result" style="text-align:center;color:var(--muted);">ما لقيناش طلبية بهاد الرقم والهاتف فهاد الجهاز.<br><span style="font-size:12px;">إلا طلبت من هاتف آخر، صيفط لينا رقم الطلب على واتساب ونقلبو عليه.</span><div style="margin-top:10px;"><button type="button" class="send-wa-btn" id="trackWaBtn">سول على الطلبية فواتساب</button></div></div>`;
+    box.innerHTML = `<div class="track-result" style="text-align:center;color:var(--muted);">لم نجد طلبًا بهذا الرقم والهاتف على هذا الجهاز.<br><span style="font-size:12px;">إذا طلبت من هاتف آخر، أرسل لنا رقم الطلب عبر واتساب وسنبحث عنه.</span><div style="margin-top:10px;"><button type="button" class="send-wa-btn" id="trackWaBtn">استفسر عن الطلب عبر واتساب</button></div></div>`;
     const b = $("trackWaBtn");
-    if (b) b.onclick = () => openWhatsApp(`السلام عليكم، بغيت نسول على طلبية رقم *${code}* من موقع ELECTRO TISSA.`);
+    if (b) b.onclick = () => openWhatsApp(`السلام عليكم، أرغب في الاستفسار عن الطلب رقم *${code}* من موقع ELECTRO TISSA.`);
     return;
   }
 
@@ -564,19 +564,19 @@ function runTrackOrder() {
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong style="direction:ltr;color:var(--blue-electric);">${escapeHtml(order.code)}</strong><span style="font-size:11px;color:var(--muted);">${escapeHtml(dt)}</span></div>
       <div style="font-size:13px;margin-top:4px;">${escapeHtml(order.name)}${order.city ? ` • ${escapeHtml(order.city)}` : ""}</div>
       <div class="track-steps">
-        <div class="t-step active">تصيفطت على واتساب</div>
-        <div class="t-step">فطريق التوصيل</div>
-        <div class="t-step">توصلت</div>
+        <div class="t-step active">أُرسِل عبر واتساب</div>
+        <div class="t-step">قيد التوصيل</div>
+        <div class="t-step">تم الاستلام</div>
       </div>
       <div class="order-summary-list" style="margin-bottom:0;">
         ${items.map(i => `<div class="order-summary-item"><span>${escapeHtml(i.name)} × ${escapeHtml(i.qty)}</span><strong>${escapeHtml(i.subtotal)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`).join("")}
         <div class="order-summary-item" style="margin-top:4px;"><strong>المجموع</strong><strong>${escapeHtml(order.total)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>
       </div>
-      <div style="margin-top:10px;"><button type="button" class="send-wa-btn" id="trackWaBtn">تابع الطلبية فواتساب</button></div>
-      <p class="pm-desc-note">فهاد النموذج ما كاينش سيرفر، الحالة كتبان غير «تصيفطت على واتساب». الحانوت هو اللي كيتأكد من التوصيل فواتساب.</p>
+      <div style="margin-top:10px;"><button type="button" class="send-wa-btn" id="trackWaBtn">تابع الطلب عبر واتساب</button></div>
+      <p class="pm-desc-note">في هذا النموذج لا يوجد خادم، وتظهر الحالة «أُرسِل عبر واتساب» فقط. المتجر هو من يؤكد التوصيل عبر واتساب.</p>
     </div>`;
   const b = $("trackWaBtn");
-  if (b) b.onclick = () => openWhatsApp(`السلام عليكم، بغيت نتبع الطلبية رقم *${order.code}* من موقع ELECTRO TISSA.`);
+  if (b) b.onclick = () => openWhatsApp(`السلام عليكم، أرغب في تتبع الطلب رقم *${order.code}* من موقع ELECTRO TISSA.`);
 }
 
 /* ---------- المودالات ---------- */
@@ -640,7 +640,7 @@ function init() {
     $("gridViewBtn").classList.add("active"); $("singleViewBtn").classList.remove("active");
   });
 
-  $("contactWaBtn").addEventListener("click", () => openWhatsApp("السلام عليكم، بغيت نسول على منتج من ELECTRO TISSA."));
+  $("contactWaBtn").addEventListener("click", () => openWhatsApp("السلام عليكم، أرغب في الاستفسار عن منتج من ELECTRO TISSA."));
   $("headerCartBtn").addEventListener("click", openCartModal);
   $("openCheckoutBtn").addEventListener("click", () => { if (!Object.keys(cart).length) return; openCartModal(); });
   $("cartProceedCheckoutBtn").addEventListener("click", () => { closeModal("cartModal"); openCheckout(); });
