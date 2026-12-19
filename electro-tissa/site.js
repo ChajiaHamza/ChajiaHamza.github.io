@@ -7,9 +7,7 @@ const STORE_CONFIG = {
   phoneDisplay: "0662 841 113",
   whatsappNumber: "212662841113",
   currency: "د.م",
-  freeOver: 300,
-  addressNote: "كيتزاد من عند الحانوت",
-  hoursNote: "كيتزاد من عند الحانوت"
+  freeOver: 300
 };
 
 /* ---------- المنتجات (بدلها باللي بغيت) ---------- */
