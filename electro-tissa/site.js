@@ -17,8 +17,9 @@ const PRODUCTS = [
     name: "نوكيا 105",
     category: "الهواتف",
     price: 199,
+    min_qty: 34,
     old_price: 249,
-    stock: 6,
+    stock: 58,
     image_url: "images/nokia-105-560.jpg",
     description: "<p>هاتف نوكيا 105 بشاشة ملونة، بطارية كتدوم أيام، وكيبورد كبير ساهل فالكتابة.</p><ul><li>شاشة ملونة 1.8 بوصة</li><li>بطارية كتدوم بزاف</li><li>ضوء (فنار) وسفينة راديو</li></ul>"
   },
@@ -27,8 +28,9 @@ const PRODUCTS = [
     name: "نوكيا 1202",
     category: "الهواتف",
     price: 179,
+    min_qty: 47,
     old_price: null,
-    stock: 4,
+    stock: 72,
     image_url: "images/nokia-1202-560.jpg",
     description: "<p>نوكيا 1202 بسيط وسهل، شاشة واضحة وصوت عالي. مناسب للاستعمال اليومي ولا لهاتف ثاني.</p>"
   },
@@ -37,8 +39,9 @@ const PRODUCTS = [
     name: "نوكيا 1280",
     category: "الهواتف",
     price: 249,
+    min_qty: 41,
     old_price: 279,
-    stock: 3,
+    stock: 66,
     image_url: "images/nokia-1280-560.jpg",
     description: "<p>نوكيا 1280 خفيف فالجيب، كيبورد كبير وشاشة ملونة. بطارية كتعيش معاك.</p>"
   },
@@ -47,8 +50,9 @@ const PRODUCTS = [
     name: "itel it2163",
     category: "الهواتف",
     price: 189,
+    min_qty: 38,
     old_price: null,
-    stock: 5,
+    stock: 55,
     image_url: "images/itel-it2163-560.jpg",
     description: "<p>itel it2163 براديو FM بلا سماعات وبطارية 1000mAh. هاتف عملي بثمن معقول.</p>"
   },
@@ -57,8 +61,9 @@ const PRODUCTS = [
     name: "كابل USB-C إلى Lightning",
     category: "الكابلات",
     price: 79,
+    min_qty: 50,
     old_price: 99,
-    stock: 12,
+    stock: 84,
     image_url: "images/cable-lightning-560.jpg",
     description: "<p>كابل متين للشحن ونقل البيانات، كيخدم مع الآيفون والأجهزة اللي عندها منفذ Lightning.</p>"
   },
@@ -67,8 +72,9 @@ const PRODUCTS = [
     name: "كابل USB-C إلى USB-C",
     category: "الكابلات",
     price: 79,
+    min_qty: 31,
     old_price: null,
-    stock: 10,
+    stock: 49,
     image_url: "images/cable-usbc-560.jpg",
     description: "<p>كابل USB-C إلى USB-C للشحن السريع ونقل الملفات. طول مناسب للاستعمال اليومي.</p>"
   },
@@ -77,8 +83,9 @@ const PRODUCTS = [
     name: "شاحن USB-C 25 واط",
     category: "الشواحن",
     price: 149,
+    min_qty: 43,
     old_price: null,
-    stock: 7,
+    stock: 70,
     image_url: "images/charger-25w-560.jpg",
     description: "<p>شاحن 25 واط بمنفذ USB-C، كيشحن الهاتف بسرعة وكيبقى بارد. صالح للهواتف والأجهزة الصغيرة.</p>"
   },
@@ -87,8 +94,9 @@ const PRODUCTS = [
     name: "ساعة Z16 Pro الذكية",
     category: "الإكسسوارات",
     price: 299,
+    min_qty: 36,
     old_price: 349,
-    stock: 2,
+    stock: 52,
     image_url: "images/watch-z16pro-560.jpg",
     description: "<p>ساعة Z16 Pro الذكية: إشعارات، قياس النبض والخطوات، وبطارية كتدوم. كتجي معاها شارجور.</p>"
   }
@@ -111,6 +119,8 @@ function digits(s) { return String(s || "").replace(/\D/g, ""); }
 
 function readLS(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } }
 function writeLS(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+
+function minQty(p) { const m = Number(p && p.min_qty); return Number.isFinite(m) && m > 0 ? Math.floor(m) : 1; }
 
 function getStockInfo(p) {
   if (p.stock === null || p.stock === undefined || p.stock === "") return { tracked:false, count:null, out:false };
@@ -142,7 +152,8 @@ function loadCart() {
   if (saved && typeof saved === "object") {
     Object.keys(saved).forEach(k => {
       const q = Number(saved[k]) || 0;
-      if (q > 0 && PRODUCTS.some(p => p.id === k)) cart[k] = q;
+      const prod = PRODUCTS.find(p => p.id === k);
+      if (q > 0 && prod) cart[k] = Math.max(q, minQty(prod));
     });
   }
 }
@@ -169,6 +180,7 @@ function renderProducts() {
   }
   grid.innerHTML = filtered.map(p => {
     const qty = cart[p.id] || 0;
+    const step = minQty(p);
     const hasDisc = p.old_price && Number(p.old_price) > Number(p.price);
     const s = getStockInfo(p);
     const maxR = s.tracked && qty >= s.count;
@@ -185,14 +197,14 @@ function renderProducts() {
               <span class="price-now">${escapeHtml(p.price)} ${escapeHtml(STORE_CONFIG.currency)}</span>
               ${hasDisc ? `<span class="price-old">${escapeHtml(p.old_price)} ${escapeHtml(STORE_CONFIG.currency)}</span><span class="discount-badge">عرض</span>` : ""}
             </div>
-            ${renderStockBadgeHtml(p)}
+            <div class="card-tags">${renderStockBadgeHtml(p)}<span class="min-tag">حد أدنى ${escapeHtml(step)} قطعة</span></div>
           </div>
         </div>
         <div class="card-actions">
           ${s.out ? `<div class="out-btn">غير متوفر حالياً</div>` : `
             <button class="wa-direct-btn" data-wa-single="1" title="طلب سريع على واتساب" aria-label="طلب سريع على واتساب"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.438-.531.078-1.219.109-1.969-.125-.469-.156-1.063-.344-1.813-.672-3.172-1.375-5.234-4.578-5.391-4.781-.156-.203-1.281-1.703-1.281-3.25s.813-2.313 1.094-2.625c.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.266.641.891 2.188.969 2.344.078.156.125.344.031.547-.094.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.328.328-.141.656.188.328.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.625 1.609.328.156.516.141.703-.078.188-.219.813-.953 1.031-1.281.219-.328.438-.266.734-.156.297.109 1.891.891 2.219 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z"/></svg></button>
             <div class="stepper">
-              <button class="step-btn step-minus" data-delta="-1" aria-label="نقص">−</button>
+              <button class="step-btn step-minus" data-delta="-1" ${qty <= step ? 'disabled' : ''} aria-label="نقص">−</button>
               <span class="step-qty">${escapeHtml(qty)}</span>
               <button class="step-btn step-plus" data-delta="1" ${maxR ? 'disabled' : ''} aria-label="زيد">+</button>
             </div>
@@ -205,7 +217,10 @@ function renderProducts() {
 function updateQty(id, d) {
   const p = PRODUCTS.find(i => i.id === id); if (!p) return;
   const s = getStockInfo(p); if (s.out) return;
-  const n = (cart[id] || 0) + d;
+  const step = minQty(p);
+  const cur = cart[id] || 0;
+  let n = (d > 0 && cur === 0) ? step : cur + d;
+  if (n > 0 && n < step) n = step;
   if (s.tracked && n > s.count) { alert(`أقصى كمية متوفرة هي ${s.count}`); return; }
   if (n <= 0) delete cart[id]; else cart[id] = n;
   saveCart(); renderProducts(); updateCartUI();
@@ -245,6 +260,7 @@ function renderCartModal() {
   const rows = entries.map(([id, qty]) => {
     const p = PRODUCTS.find(i => i.id === id);
     const s = getStockInfo(p);
+    const step = minQty(p);
     const maxR = s.tracked && qty >= s.count;
     const sub = Number(p.price) * qty;
     total += sub;
@@ -253,9 +269,10 @@ function renderCartModal() {
         <div class="cart-item-meta">
           <div class="cart-item-title">${escapeHtml(p.name)}</div>
           <div class="cart-item-sub">${escapeHtml(p.price)} ${escapeHtml(STORE_CONFIG.currency)} × ${escapeHtml(qty)} = <strong>${escapeHtml(sub)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>
+          <div class="cart-item-min">حد أدنى ${escapeHtml(step)} قطعة</div>
         </div>
         <div class="cart-item-controls">
-          <button type="button" class="step-btn step-minus" data-cart-delta="-1" aria-label="نقص">−</button>
+          <button type="button" class="step-btn step-minus" data-cart-delta="-1" ${qty <= step ? 'disabled' : ''} aria-label="نقص">−</button>
           <span class="step-qty">${escapeHtml(qty)}</span>
           <button type="button" class="step-btn step-plus" data-cart-delta="1" ${maxR ? 'disabled' : ''} aria-label="زيد">+</button>
           <button type="button" class="cart-remove-btn" data-cart-remove="1" aria-label="حذف">${ICO.trash}</button>
@@ -319,7 +336,7 @@ function buildOrderMessage({ name, phone, city, address, note, code }) {
 function orderSingleOnWhatsApp(id, customQty) {
   const p = PRODUCTS.find(i => i.id === id);
   if (!p || getStockInfo(p).out) return;
-  const qty = customQty || cart[id] || 1;
+  const qty = customQty || cart[id] || minQty(p);
   pendingWaOrder = { product: p, qty };
   $("waQuickSummary").innerHTML = `<div class="order-summary-item"><span>${escapeHtml(p.name)} × ${escapeHtml(qty)}</span><strong>${escapeHtml(Number(p.price) * qty)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`;
   $("waQuickName").value = readLS("et2-customer", {}).name || ($("custName")?.value || "").trim();
@@ -401,18 +418,20 @@ function openProductModal(id) {
 
   $("pmPrice").textContent = money(p.price);
   $("pmOldPrice").textContent = (p.old_price && Number(p.old_price) > Number(p.price)) ? money(p.old_price) : "";
-  $("pmStock").innerHTML = renderStockBadgeHtml(p);
+  $("pmStock").innerHTML = renderStockBadgeHtml(p) + `<span class="min-tag">حد أدنى ${escapeHtml(minQty(p))} قطعة</span>`;
   const safe = p.description || "";
   $("pmDesc").innerHTML = safe.trim() ? safe : "<p>منتج متوفر للطلب دابا.</p>";
 
   const addBtn = $("pmAddCartBtn"), qtyBox = $("pmQtyBox"), qtyValEl = $("pmQtyVal"), subEl = $("pmSubtotal"), minusBtn = $("pmQtyMinus"), plusBtn = $("pmQtyPlus");
-  let modalQty = Math.max(1, cart[id] || 1);
-  if (s.tracked && modalQty > s.count) modalQty = Math.max(1, s.count);
+  const step = minQty(p);
+  let modalQty = Math.max(step, cart[id] || step);
+  if (s.tracked && modalQty > s.count) modalQty = s.count;
+  if (modalQty < step) modalQty = step;
 
   const syncModalQty = () => {
     qtyValEl.textContent = String(modalQty);
     subEl.textContent = money(Number(p.price) * modalQty);
-    minusBtn.disabled = modalQty <= 1;
+    minusBtn.disabled = modalQty <= step;
     plusBtn.disabled = s.tracked && modalQty >= s.count;
   };
 
@@ -424,7 +443,7 @@ function openProductModal(id) {
   } else {
     qtyBox.style.display = "flex";
     syncModalQty();
-    minusBtn.onclick = () => { if (modalQty > 1) { modalQty -= 1; syncModalQty(); } };
+    minusBtn.onclick = () => { if (modalQty > step) { modalQty -= 1; syncModalQty(); } };
     plusBtn.onclick = () => { if (!s.tracked || modalQty < s.count) { modalQty += 1; syncModalQty(); } };
     addBtn.disabled = false; addBtn.textContent = "اطلب الآن";
     addBtn.onclick = () => {
