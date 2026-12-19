@@ -8,7 +8,7 @@
     .brand-logo { width:72px; height:48px; border-radius:12px; background:#fff; padding:3px 5px; border:2px solid var(--blue-cyan); box-shadow:0 0 14px rgba(0,210,255,0.45); display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; }
     .brand-logo img { width:100%; height:100%; object-fit:contain; display:block; }
     .brand-text { min-width:0; }
-    .brand-text h1 { font-size:15.5px; font-weight:900; line-height:1.25; background:linear-gradient(90deg,#fff 0%,#66dcff 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .brand-text h1 { font-size:17px; letter-spacing:0.3px; font-weight:900; line-height:1.25; background:linear-gradient(90deg,#fff 0%,#66dcff 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .brand-text p { font-size:9.8px; color:#93c5fd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .header-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
     .phone-pill { display:none; align-items:center; gap:6px; background:rgba(0,153,255,0.15); border:1px solid rgba(0,210,255,0.45); color:#fff; padding:6px 12px; border-radius:999px; font-size:13px; font-weight:700; text-decoration:none; direction:ltr; }
@@ -155,7 +155,7 @@
     .footer-brand-link { color:var(--blue-electric); font-weight:800; text-decoration:none; cursor:pointer; }
     .footer-brand-link:hover { text-decoration:underline; }
 
-    /* ---------- إلكترو تيسة ---------- */
+    /* ---------- ELECTRO TISSA ---------- */
     .brand-logo svg { width:100%; height:100%; display:block; }
     .hero-tagline b { color:var(--blue-cyan); font-weight:800; }
     .hero-sep { color:rgba(147,197,253,.45); }
