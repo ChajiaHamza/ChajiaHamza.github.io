@@ -195,9 +195,9 @@ input,select,textarea{font:inherit; color:inherit}
 .card-name:hover{color:var(--accent)}
 .card-min{display:inline-flex; align-items:center; gap:5px; font-size:10.5px; color:var(--ink-2); border:1px solid var(--line); border-radius:var(--r-pill); padding:3px 8px; width:max-content; max-width:100%; align-self:flex-start}
 .card-min svg{width:12px; height:12px; color:var(--ink-3)}
-.card-price{display:flex; align-items:baseline; gap:8px; margin-top:auto; padding-top:6px; flex-wrap:wrap; width:100%}
-.price{font-family:var(--font-d); font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-.01em}
-.price-old{font-size:11.5px; color:var(--ink-3); text-decoration:line-through; font-variant-numeric:tabular-nums}
+.card-price{display:flex; align-items:baseline; gap:10px; margin-top:auto; padding-top:6px; flex-wrap:nowrap; width:100%; min-width:0}
+.price{font-family:var(--font-d); font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-.01em; white-space:nowrap}
+.price-old{font-size:11.5px; color:var(--ink-3); text-decoration:line-through; font-variant-numeric:tabular-nums; white-space:nowrap; flex-shrink:0}
 .card-foot{display:flex; align-items:center; gap:8px; margin-top:4px}
 .add-btn{flex:1; height:36px; border:0; border-radius:var(--r-pill); background:var(--ink); color:var(--paper); font-size:12.5px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; transition:background .16s}
 .add-btn:hover{background:var(--accent)}
@@ -402,4 +402,8 @@ input,select,textarea{font:inherit; color:inherit}
 @media (max-width:599px){
   .cart-side{flex-wrap:wrap}
   .cart-row > div:last-child{align-items:flex-start !important}
+}
+
+@media (max-width:939px){
+  .toast{inset-block-end:92px}
 }
