@@ -1,443 +1,194 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="no-js">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إلكترو تيسة — متجر الهواتف، الكابلات والشواحن</title>
-<meta name="description" content="متجر إلكترو تيسة فـ تيسة: هواتف نوكيا و itel، كابلات، شواحن وإكسسوارات. الطلب كيتم على واتساب.">
-<meta name="theme-color" content="#0A0C10">
-<link rel="preload" href="fonts/IBMPlexSansArabic-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/IBMPlexSansArabic-500-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B3BFF'/%3E%3Cpath d='M18 5 9 18h6l-1 9 9-13h-6z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="site.css">
-<script>document.documentElement.className=document.documentElement.className.replace('no-js','js');</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إلكترو تيسة — ELECTRO TISSA</title>
+  <meta name="description" content="إلكترو تيسة: هواتف نوكيا و itel، كابلات، شواحن وإكسسوارات. الطلب كيتصيفط على واتساب الحانوت. نموذج تجريبي." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050b18'/%3E%3Cpath d='M36 8 20 36h11l-3 20 17-30H33z' fill='%2300d2ff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
-
-<div class="promo">
-  <div class="wrap promo-in">
-    <span class="promo-tag">عرض</span>
-    <p>التوصيل مجاني فـ تيسة والضواحي فوق <b>300 د.م</b> · الدفع عند الاستلام</p>
-    <span class="promo-note">أثمنة تجريبية</span>
-  </div>
-</div>
-
-<header class="head">
-  <div class="wrap head-in">
-    <a class="brand" href="#top" aria-label="إلكترو تيسة">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 9-12h-6.5z"/></svg>
-      </span>
-      <span class="brand-txt"><b>إلكترو تيسة</b><i>ELECTRO TISSA</i></span>
-    </a>
-
-    <nav class="head-nav" aria-label="الأقسام">
-      <a href="#phones">الهواتف</a>
-      <a href="#cables">الكابلات</a>
-      <a href="#chargers">الشواحن</a>
-      <a href="#accessories">الإكسسوارات</a>
-    </nav>
-
-    <div class="head-act">
-      <span class="sample-pill"><i></i> نموذج تجريبي</span>
-      <button class="cart-btn" type="button" data-open-cart aria-label="السلة">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.3 11.2A2 2 0 0 0 9.5 17h8.4a2 2 0 0 0 2-1.6L21 8H6.2"/><circle cx="10" cy="20" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="20" r="1.4" fill="currentColor" stroke="none"/></svg>
-        <span class="cart-txt">السلة</span>
-        <span class="cart-count" id="cartCount">0</span>
-      </button>
-    </div>
-  </div>
-</header>
-
-<main id="top">
-
-  <section class="hero">
-    <div class="wrap hero-in">
-      <div class="hero-copy">
-        <p class="eyebrow">تيسة · متجر الهواتف والإكسسوارات</p>
-        <h1>اللي كتحتاجو للتيليفون، <em>هنا</em></h1>
-        <p class="hero-lead">من هواتف نوكيا و itel حتى الكابلات والشواحن. عمّر السلة، وصيفط الطلب كامل على واتساب فدقيقة.</p>
-        <div class="hero-cta">
-          <a class="btn btn-accent" href="#phones">شوف المنتجات</a>
-          <button class="btn btn-ghost" type="button" data-open-cart>السلة ديالي</button>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" id="brandLogo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="إلكترو تيسة">
+            <defs>
+              <linearGradient id="etGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#00c6ff"/><stop offset="0.55" stop-color="#0066ff"/><stop offset="1" stop-color="#0033cc"/>
+              </linearGradient>
+            </defs>
+            <path d="M38 6 18 36h11l-4 22 21-32H33z" fill="url(#etGrad)"/>
+          </svg>
         </div>
-        <ul class="hero-badges">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg> توصيل فـ تيسة</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg> ضمان الحانوت</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M2.5 10h19"/></svg> الدفع عند الاستلام</li>
-        </ul>
+        <div class="brand-text">
+          <h1 id="storeTitle">إلكترو تيسة</h1>
+          <p id="storeSubtitle">ELECTRO TISSA</p>
+        </div>
       </div>
-      <figure class="hero-shot">
-        <img src="images/shelf-nokia.jpg" width="1000" height="1000" alt="رف الحانوت: علب نوكيا مرصوصة" fetchpriority="high">
-        <figcaption><b>من الحانوت</b> · علب نوكيا على الرف</figcaption>
-      </figure>
+      <div class="header-actions">
+        <a class="phone-pill" id="headerPhoneLink" href="tel:0662841113"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.5 2.1L8.1 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.7 2z"/></svg><span id="headerPhoneText">0662 841 113</span></a>
+        <button class="icon-btn" id="themeToggleBtn" title="الوضع الليلي / النهاري" aria-label="تبديل الوضع الليلي">
+          <span class="ico-moon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+          <span class="ico-sun"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></span>
+        </button>
+        <button class="icon-btn" id="contactWaBtn" title="واتساب الحانوت" aria-label="واتساب">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#25d366"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.438-.531.078-1.219.109-1.969-.125-.469-.156-1.063-.344-1.813-.672-3.172-1.375-5.234-4.578-5.391-4.781-.156-.203-1.281-1.703-1.281-3.25s.813-2.313 1.094-2.625c.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.266.641.891 2.188.969 2.344.078.156.125.344.031.547-.094.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.328.328-.141.656.188.328.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.625 1.609.328.156.516.141.703-.078.188-.219.813-.953 1.031-1.281.219-.328.438-.266.734-.156.297.109 1.891.891 2.219 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z"/></svg>
+        </button>
+      </div>
     </div>
+  </header>
+
+  <section class="hero-banner">
+    <div class="hero-tagline">هواتف، كابلات، شواحن وإكسسوارات <span class="hero-sep">•</span> <b>الطلب على واتساب</b></div>
+    <button class="track-hero-btn" id="openTrackBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="m3.3 7.3 8.7 4.7 8.7-4.7"/><path d="M12 21v-9"/></svg> تتبع طلبك</button>
   </section>
 
-  <div class="wrap">
+  <div class="sample-strip">أثمنة تجريبية للنموذج · التوصيل مجاني فـ تيسة والضواحي فوق 300 د.م · الدفع عند الاستلام</div>
+
+  <main class="container">
     <div class="toolbar">
-      <nav class="chips" aria-label="تصفح الأقسام">
-        <a class="chip is-on" href="#phones">الهواتف <span class="n">01</span></a>
-        <a class="chip" href="#cables">الكابلات <span class="n">02</span></a>
-        <a class="chip" href="#chargers">الشواحن <span class="n">03</span></a>
-        <a class="chip" href="#accessories">الإكسسوارات <span class="n">04</span></a>
-      </nav>
-      <label class="sort">
-        <span>رتّب:</span>
-        <select id="sortSel" aria-label="ترتيب المنتجات">
-          <option value="default">كيما هو</option>
-          <option value="cheap">الأرخص قبل</option>
-          <option value="expensive">الأغلى قبل</option>
-        </select>
-      </label>
+      <div class="view-toggle">
+        <button class="view-btn" id="singleViewBtn" title="عرض كبير" aria-label="عرض كبير"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></button>
+        <button class="view-btn active" id="gridViewBtn" title="عرض شبكي" aria-label="عرض شبكي"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+      </div>
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="قلب على نوكيا، كابل، شاحن..." />
+        <button type="button" class="clear-search-btn" id="clearSearchBtn" title="مسح البحث" aria-label="مسح البحث">&times;</button>
+        <button type="button" class="toolbar-cart-btn" id="headerCartBtn" title="سلة الطلبات" aria-label="سلة الطلبات">
+          <span class="toolbar-cart-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
+          <span class="toolbar-cart-badge" id="headerCartBadge">0</span>
+        </button>
+      </div>
     </div>
+
+    <div class="categories" id="categoriesBar"></div>
+    <div class="grid" id="productsGrid"><div class="empty-state">جاري تحميل المنتجات...</div></div>
+
+    <footer class="footer" id="storeFooter">
+      <div class="footer-contact">
+        <a class="wa" href="https://wa.me/212662841113" target="_blank" rel="noopener noreferrer">واتساب الحانوت</a>
+        <a class="ltr" href="tel:0662841113">0662 841 113</a>
+        <span>العنوان: كيتزاد من عند الحانوت</span>
+        <span>الساعات: كيتزاد من عند الحانوت</span>
+      </div>
+      <div class="footer-hours"><b>إلكترو تيسة</b> — تيسة، المغرب</div>
+      <div>© <span id="footerYear">2026</span> إلكترو تيسة — جميع الحقوق محفوظة</div>
+      <p class="footer-sample">هاد الصفحة <b>نموذج تجريبي</b> ديال موقع، تصاوب باش يبان شكل المتجر. الأثمنة والعنوان والساعات تجريبية، والحانوت كيبدلهم باللي بغى. الطلبات كلها كتمشي على واتساب <b dir="ltr">0662 841 113</b>.</p>
+      <p class="footer-sample">نموذج من إعداد <b>حمزة شجيع</b>.</p>
+    </footer>
+  </main>
+
+  <div class="cart-bar" id="cartBar">
+    <div class="cart-info"><span class="cart-count" id="cartCountText">0 منتجات</span><span class="cart-total" id="cartTotalText">0 د.م</span></div>
+    <button class="checkout-btn" id="openCheckoutBtn">إتمام الطلب</button>
   </div>
 
-  <section class="sec sec-best">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num mono">★</span>
-        <h2 class="sec-title">الأكثر طلباً</h2>
-        <span class="sec-count">4 منتجات</span>
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><svg class="ttl-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> سلة الطلبات</h3>
+        <button class="modal-close" data-close="cartModal" aria-label="سد">&times;</button>
       </div>
-      <div class="best-row">
-        <article class="p-card p-card-sm" data-cat="phones" data-price="199" data-id="n105">
-          <div class="p-media">
-            <img src="images/nokia-105.jpg" alt="نوكيا 105" width="1000" height="1000" loading="lazy">
-            <span class="p-stock">متوفر</span>
-          </div>
-          <div class="p-body">
-            <span class="p-cat">الهواتف</span>
-            <h3 class="p-name">نوكيا 105</h3>
-            <p class="p-spec">شاشة ملونة · بطارية كدوم</p>
-            <div class="p-price"><b>199<i>د.م</i></b><s>249 د.م</s></div>
-            <button class="p-buy" type="button" data-add="n105">زيد للسلة</button>
-          </div>
-        </article>
-        <article class="p-card p-card-sm" data-cat="phones" data-price="179" data-id="n1202">
-          <div class="p-media">
-            <img src="images/nokia-1202.jpg" alt="نوكيا 1202" width="1000" height="1000" loading="lazy">
-            <span class="p-stock">متوفر</span>
-          </div>
-          <div class="p-body">
-            <span class="p-cat">الهواتف</span>
-            <h3 class="p-name">نوكيا 1202</h3>
-            <p class="p-spec">بسيط وسهل · شاشة واضحة</p>
-            <div class="p-price"><b>179<i>د.م</i></b></div>
-            <button class="p-buy" type="button" data-add="n1202">زيد للسلة</button>
-          </div>
-        </article>
-        <article class="p-card p-card-sm" data-cat="cables" data-price="79" data-id="cableL">
-          <div class="p-media">
-            <img src="images/cable-lightning.jpg" alt="كابل USB-C إلى Lightning" width="1000" height="1000" loading="lazy">
-            <span class="p-stock">متوفر</span>
-          </div>
-          <div class="p-body">
-            <span class="p-cat">الكابلات</span>
-            <h3 class="p-name">كابل USB-C إلى Lightning</h3>
-            <p class="p-spec">1 متر · مغلف فكيس · A2249</p>
-            <div class="p-price"><b>79<i>د.م</i></b><s>99 د.م</s></div>
-            <button class="p-buy" type="button" data-add="cableL">زيد للسلة</button>
-          </div>
-        </article>
-        <article class="p-card p-card-sm" data-cat="chargers" data-price="149" data-id="chg25">
-          <div class="p-media">
-            <img src="images/charger-25w.jpg" alt="شاحن USB-C 25 واط" width="1000" height="1000" loading="lazy">
-            <span class="p-stock">متوفر</span>
-          </div>
-          <div class="p-body">
-            <span class="p-cat">الشواحن</span>
-            <h3 class="p-name">شاحن USB-C 25 واط</h3>
-            <p class="p-spec">منفذ USB-C · رأس بلا كابل</p>
-            <div class="p-price"><b>149<i>د.م</i></b><s>179 د.م</s></div>
-            <button class="p-buy" type="button" data-add="chg25">زيد للسلة</button>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="phones">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num mono">01</span>
-        <h2 class="sec-title">الهواتف</h2>
-        <span class="sec-count">4 منتجات</span>
-      </div>
-      <p class="sec-desc">هواتف نوكيا و itel، صغار كيدخلو فالجيب وبطارية كتعمّر معاك.</p>
-      <div class="grid" data-grid>
-        <article class="p-card " data-cat="phones" data-price="199" data-id="n105">
-          <div class="p-media">
-            <img src="images/nokia-105.jpg" alt="نوكيا 105" width="1000" height="1000" loading="lazy">
-            <span class="p-stock">متوفر</span>
-          </div>
-          <div class="p-body">
-            <span class="p-cat">الهواتف</span>
-            <h3 class="p-name">نوكيا 105</h3>
-            <p class="p-spec">شاشة ملونة · بطارية كدوم</p>
-            <div class="p-price"><b>199<i>د.م</i></b><s>249 د.م</s></div>
-            <button class="p-buy" type="button" data-add="n105">زيد للسلة</button>
-          </div>
-        </article>
-        <article class="p-card " data-cat="phones" data-price="179" data-id="n1202">
-          <div class="p-media">
-            <img src="images/nokia-1202.jpg" alt="نوكيا 1202" width="1000" height="1000" loading="lazy">
-            <span class="p-stock">متوفر</span>
-          </div>
-          <div class="p-body">
-            <span class="p-cat">الهواتف</span>
-            <h3 class="p-name">نوكيا 1202</h3>
-            <p class="p-spec">بسيط وسهل · شاشة واضحة</p>
-            <div class="p-price"><b>179<i>د.م</i></b></div>
-            <button class="p-buy" type="button" data-add="n1202">زيد للسلة</button>
-          </div>
-        </article>
-        <article class="p-card " data-cat="phones" data-price="249" data-id="n1280">
-          <div class="p-media">
-            <img src="images/nokia-1280.jpg" alt="نوكيا 1280" width="1000" height="1000" loading="lazy">
-            <span class="p-stock">متوفر</span>
-          </div>
-          <div class="p-body">
-            <span class="p-cat">الهواتف</span>
-            <h3 class="p-name">نوكيا 1280</h3>
-            <p class="p-spec">خفيف فالجيب · كيبورد كبير</p>
-            <div class="p-price"><b>249<i>د.م</i></b><s>299 د.م</s></div>
-            <button class="p-buy" type="button" data-add="n1280">زيد للسلة</button>
-          </div>
-        </article>
-        <article class="p-card " data-cat="phones" data-price="189" data-id="itel">
-          <div class="p-media">
-            <img src="images/itel-it2163.jpg" alt="itel it2163" width="1000" height="1000" loading="lazy">
-            <span class="p-stock">متوفر</span>
-          </div>
-          <div class="p-body">
-            <span class="p-cat">الهواتف</span>
-            <h3 class="p-name">itel it2163</h3>
-            <p class="p-spec">راديو FM بلا سماعات · بطارية 1000mAh</p>
-            <div class="p-price"><b>189<i>د.م</i></b></div>
-            <button class="p-buy" type="button" data-add="itel">زيد للسلة</button>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-  <section class="sec" id="cables">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num mono">02</span>
-        <h2 class="sec-title">الكابلات</h2>
-        <span class="sec-count">2 منتجات</span>
-      </div>
-      <p class="sec-desc">كابلات USB-C مغلفة، كل واحدة فكيسها، بطول واحد متر.</p>
-      <div class="grid" data-grid>
-        <article class="p-card " data-cat="cables" data-price="79" data-id="cableL">
-          <div class="p-media">
-            <img src="images/cable-lightning.jpg" alt="كابل USB-C إلى Lightning" width="1000" height="1000" loading="lazy">
-            <span class="p-stock">متوفر</span>
-          </div>
-          <div class="p-body">
-            <span class="p-cat">الكابلات</span>
-            <h3 class="p-name">كابل USB-C إلى Lightning</h3>
-            <p class="p-spec">1 متر · مغلف فكيس · A2249</p>
-            <div class="p-price"><b>79<i>د.م</i></b><s>99 د.م</s></div>
-            <button class="p-buy" type="button" data-add="cableL">زيد للسلة</button>
-          </div>
-        </article>
-        <article class="p-card " data-cat="cables" data-price="79" data-id="cableC">
-          <div class="p-media">
-            <img src="images/cable-usbc.jpg" alt="كابل USB-C إلى USB-C" width="1000" height="1000" loading="lazy">
-            <span class="p-stock">متوفر</span>
-          </div>
-          <div class="p-body">
-            <span class="p-cat">الكابلات</span>
-            <h3 class="p-name">كابل USB-C إلى USB-C</h3>
-            <p class="p-spec">1 متر · مغلف فكيس · A2795</p>
-            <div class="p-price"><b>79<i>د.م</i></b></div>
-            <button class="p-buy" type="button" data-add="cableC">زيد للسلة</button>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-  <section class="sec" id="chargers">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num mono">03</span>
-        <h2 class="sec-title">الشواحن</h2>
-        <span class="sec-count">1 منتجات</span>
-      </div>
-      <p class="sec-desc">شواحن USB-C بقوة 25 واط، للتيليفونات الحديثة.</p>
-      <div class="grid" data-grid>
-        <article class="p-card " data-cat="chargers" data-price="149" data-id="chg25">
-          <div class="p-media">
-            <img src="images/charger-25w.jpg" alt="شاحن USB-C 25 واط" width="1000" height="1000" loading="lazy">
-            <span class="p-stock">متوفر</span>
-          </div>
-          <div class="p-body">
-            <span class="p-cat">الشواحن</span>
-            <h3 class="p-name">شاحن USB-C 25 واط</h3>
-            <p class="p-spec">منفذ USB-C · رأس بلا كابل</p>
-            <div class="p-price"><b>149<i>د.م</i></b><s>179 د.م</s></div>
-            <button class="p-buy" type="button" data-add="chg25">زيد للسلة</button>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-  <section class="sec" id="accessories">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num mono">04</span>
-        <h2 class="sec-title">الإكسسوارات</h2>
-        <span class="sec-count">1 منتجات</span>
-      </div>
-      <p class="sec-desc">ساعات ذكية وإكسسوارات التيليفون، من نفس الرف.</p>
-      <div class="grid" data-grid>
-        <article class="p-card " data-cat="accessories" data-price="299" data-id="watch">
-          <div class="p-media">
-            <img src="images/watch-z16pro.jpg" alt="ساعة Z16 Pro الذكية" width="1000" height="1000" loading="lazy">
-            <span class="p-stock">متوفر</span>
-          </div>
-          <div class="p-body">
-            <span class="p-cat">الإكسسوارات</span>
-            <h3 class="p-name">ساعة Z16 Pro الذكية</h3>
-            <p class="p-spec">شاشة ملونة · حساس لمس · حزام سيليكون</p>
-            <div class="p-price"><b>299<i>د.م</i></b><s>349 د.م</s></div>
-            <button class="p-buy" type="button" data-add="watch">زيد للسلة</button>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="trust-sec">
-    <div class="wrap trust">
-      <div class="trust-item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg></span><div><b>توصيل</b><span>فـ تيسة والضواحي</span></div></div>
-      <div class="trust-item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>ضمان</b><span>كيتم التأكيد فواتساب</span></div></div>
-      <div class="trust-item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M2.5 10h19"/></svg></span><div><b>الدفع عند الاستلام</b><span>كتخلص منين كتوصلك</span></div></div>
-      <div class="trust-item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4V5Z"/></svg></span><div><b>طلب على واتساب</b><span>بلا حساب وبلا تسجيل</span></div></div>
-    </div>
-  </section>
-
-  <section class="contact" id="contact">
-    <div class="wrap contact-in">
-      <h2>بغيت تعرف شي حاجة قبل ما تطلب؟</h2>
-      <p class="contact-lead">صيفط لينا على واتساب، ونجاوبوك بالثمن والتوصيل. ولا عمّر السلة وصيفط الطلب كامل.</p>
-      <div class="contact-grid">
-        <a class="contact-card contact-wa" href="https://wa.me/212662841113" target="_blank" rel="noopener">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.2 14.8l-.4-.2-2.6.7.7-2.5-.3-.4A8 8 0 0 1 12 4z"/></svg></span>
-          <span class="contact-k">واتساب — الطلبات</span>
-          <b dir="ltr" class="contact-v">0662 841 113</b>
-        </a>
-        <div class="contact-card is-ph">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
-          <span class="contact-k">العنوان</span>
-          <b class="contact-v">كيتزاد من عند الحانوت</b>
-        </div>
-        <div class="contact-card is-ph">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
-          <span class="contact-k">أوقات العمل</span>
-          <b class="contact-v">كيتزاد من عند الحانوت</b>
+      <div id="cartItemsList" class="order-summary-list"></div>
+      <p class="cart-note">الطلب كيتصيفط على واتساب الحانوت <b dir="ltr">0662 841 113</b> · الدفع عند الاستلام</p>
+      <div id="cartModalActions">
+        <button type="button" class="btn-submit" id="cartProceedCheckoutBtn">إتمام الطلب</button>
+        <div class="cart-secondary-row">
+          <button type="button" class="btn-clear-cart" id="clearEntireCartBtn">إلغاء وحذف الكل</button>
         </div>
       </div>
-      <p class="ph-note">البلايص المخططين بالنقط خاويين بموجب: الحانوت كيعمّرها بالعنوان وأوقات العمل ديالو.</p>
     </div>
-  </section>
-</main>
-
-<footer class="foot">
-  <div class="wrap">
-    <div class="foot-top">
-      <div class="foot-brand">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 9-12h-6.5z"/></svg></span>
-        <div><b>إلكترو تيسة</b><i>ELECTRO TISSA</i></div>
-      </div>
-      <a class="foot-wa" href="https://wa.me/212662841113" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.2 14.8l-.4-.2-2.6.7.7-2.5-.3-.4A8 8 0 0 1 12 4z"/></svg>
-        <span>صيفط طلبك على واتساب</span>
-        <b dir="ltr">0662 841 113</b>
-      </a>
-    </div>
-    <div class="foot-mid">
-      <div>
-        <h4>الحانوت</h4>
-        <p>إلكترو تيسة · تيسة<br>العنوان: <span class="ph">كيتزاد من عند الحانوت</span><br>أوقات العمل: <span class="ph">كيتزاد من عند الحانوت</span></p>
-      </div>
-      <div>
-        <h4>الأقسام</h4>
-        <p><a href="#phones">الهواتف</a> · <a href="#cables">الكابلات</a><br><a href="#chargers">الشواحن</a> · <a href="#accessories">الإكسسوارات</a></p>
-      </div>
-      <div>
-        <h4>الطلب</h4>
-        <p>عمّر السلة وصيفط الطلب<br>كامل على واتساب.<br>الدفع عند الاستلام.</p>
-      </div>
-    </div>
-    <p class="foot-note">نموذج تجريبي (sample). هاد الصفحة ماشي الموقع الرسمي ديال Electro Tissa. صُمّمت بواسطة <a href="https://chajiahamza.github.io/" target="_blank" rel="noopener">حمزة</a> باش يشوف صاحب الحانوت شكل الموقع قبل ما يتقرر شي حاجة. الصور من الحانوت، والأثمنة والعنوان وأوقات العمل نموذجيين كيتبدلو من عند الحانوت.</p>
-  </div>
-</footer>
-
-<button class="bar" type="button" data-open-cart id="bar" aria-label="شوف السلة">
-  <span class="bar-n" id="barN">0</span>
-  <span class="bar-txt">شوف السلة</span>
-  <b class="bar-total" id="barTotal">0 د.م</b>
-</button>
-
-<div class="scrim" id="scrim" hidden></div>
-
-<aside class="cart" id="cart" aria-hidden="true" aria-label="السلة">
-  <div class="cart-head">
-    <h2>السلة ديالك</h2>
-    <button class="cart-close" type="button" data-close-cart aria-label="سد السلة">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
   </div>
 
-  <div class="cart-body">
-    <div class="cart-empty" id="cartEmpty">
-      <p>السلة خاوية دابا.</p>
-      <button class="btn btn-accent" type="button" data-close-cart>شوف المنتجات</button>
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal">
+      <div class="modal-header"><h3 id="pmTitle" style="font-size:16px;">تفاصيل المنتج</h3><button class="modal-close" data-close="productModal" aria-label="سد">&times;</button></div>
+      <div class="pm-scroll-body" id="pmScrollBody">
+        <div class="pm-gallery-wrap">
+          <img id="pmImage" class="pm-main-img" src="" alt="" width="1000" height="1000">
+          <div id="pmThumbsRow" class="pm-thumbs-row" style="display:none;"></div>
+        </div>
+        <div class="price-row" style="margin-bottom:6px;"><span class="price-now" id="pmPrice" style="font-size:20px;"></span><span class="price-old" id="pmOldPrice"></span></div>
+        <div id="pmStock" style="margin-bottom:8px;"></div>
+        <div id="pmDesc" class="rich-desc"></div>
+        <p class="pm-desc-note">الثمن تجريبي فهاد النموذج · التأكيد والتوصيل كيتفقو عليه فواتساب</p>
+      </div>
+      <div class="pm-sticky-footer">
+        <div class="pm-qty-box" id="pmQtyBox">
+          <div class="pm-qty-stepper">
+            <button type="button" class="step-btn step-minus" id="pmQtyMinus" aria-label="نقص">−</button>
+            <span class="step-qty" id="pmQtyVal">1</span>
+            <button type="button" class="step-btn step-plus" id="pmQtyPlus" aria-label="زيد">+</button>
+          </div>
+          <div><span style="font-size:12px;color:var(--muted);">المجموع: </span><strong class="pm-qty-sub" id="pmSubtotal">0 د.م</strong></div>
+        </div>
+        <button class="btn-submit" id="pmAddCartBtn" style="padding:10px;font-size:14px;">اطلب الآن</button>
+        <div class="pm-secondary-actions">
+          <button type="button" class="share-product-btn" id="pmShareBtn">مشاركة رابط المنتج مع صديق</button>
+        </div>
+      </div>
     </div>
-    <ul class="cart-list" id="cartList"></ul>
-
-    <div class="cart-sum" id="cartSum" hidden>
-      <div class="cart-line"><span>المجموع الفرعي</span><b id="subTotal">0 د.م</b></div>
-      <div class="cart-line"><span>التوصيل</span><b class="muted" id="delivVal">كيتأكد فـ واتساب</b></div>
-      <div class="cart-line cart-total"><span>المجموع</span><b id="grandTotal">0 د.م</b></div>
-      <p class="cart-free" id="freeNote">زيد <b>0 د.م</b> وتوصيل مجاني فـ تيسة.</p>
-    </div>
-
-    <form class="checkout" id="orderForm" novalidate hidden>
-      <h3>معلومات التوصيل</h3>
-      <div class="field" id="f-name">
-        <label for="i-name">السمية الكاملة</label>
-        <input id="i-name" name="name" type="text" autocomplete="name" placeholder="مثلاً: حمزة شجيع">
-        <span class="err">عمّر السمية</span>
-      </div>
-      <div class="field" id="f-phone">
-        <label for="i-phone">رقم الهاتف</label>
-        <input id="i-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06XXXXXXXX" dir="ltr">
-        <span class="err">رقم الهاتف ماشي صحيح</span>
-      </div>
-      <div class="field" id="f-addr">
-        <label for="i-addr">العنوان ولا المدينة</label>
-        <input id="i-addr" name="addr" type="text" autocomplete="street-address" placeholder="تيسة، الحي…">
-        <span class="err">عمّر العنوان</span>
-      </div>
-      <div class="field" id="f-note">
-        <label for="i-note">ملاحظة <i>(اختياري)</i></label>
-        <input id="i-note" name="note" type="text" placeholder="شي حاجة بغيتي تزيدها">
-      </div>
-      <button class="wa-btn" type="submit" id="waBtn">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.2 14.8l-.4-.2-2.6.7.7-2.5-.3-.4A8 8 0 0 1 12 4z"/></svg>
-        صيفط الطلب على واتساب
-      </button>
-      <p class="checkout-note">الطلب كيتصيفط على واتساب الحانوت <b dir="ltr">0662 841 113</b> · بلا تسجيل وبلا خلاص فالقوقع.</p>
-    </form>
   </div>
-</aside>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal">
+      <div id="checkoutFormStep">
+        <div class="modal-header"><h3>الطلبية</h3><button class="modal-close" data-close="checkoutModal" aria-label="سد">&times;</button></div>
+        <div class="order-summary-list" id="orderSummaryList"></div>
+        <div class="form-group"><label>الاسم الكامل *</label><input type="text" id="custName" placeholder="كتب سميتك الكاملة" /></div>
+        <div class="form-group"><label>رقم الهاتف (واتساب) *</label><input type="tel" id="custPhone" placeholder="مثال: 0612345678" style="direction:ltr;text-align:right;" /></div>
+        <div class="form-group"><label>المدينة *</label><input type="text" id="custCity" placeholder="مثال: تيسة" /></div>
+        <div class="form-group"><label>العنوان (الحي / المنطقة) *</label><input type="text" id="custAddress" placeholder="مثال: حي المسيرة، قرب..." /></div>
+        <div class="form-group"><label>ملاحظة إضافية (اختياري)</label><textarea id="custNote" rows="2" placeholder="أي تفاصيل إضافية..."></textarea></div>
+        <button class="btn-submit" id="submitOrderBtn">تأكيد وإرسال الطلب على واتساب</button>
+        <p class="cart-note">الطلب كيتصيفط على واتساب الحانوت <b dir="ltr">0662 841 113</b> · بلا تسجيل وبلا خلاص فالقوقع</p>
+      </div>
+      <div id="checkoutSuccessStep" style="display:none;">
+        <div class="modal-header"><h3>الطلبية</h3><button class="modal-close" data-close="checkoutModal" aria-label="سد">&times;</button></div>
+        <div class="success-box">
+          <div class="success-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="success-title">تفتح ليك واتساب</div>
+          <div class="success-sub">كمّل الإرسال تما باش الطلبية توصل للحانوت.<br>رقم الطلب ديالك:<br><span class="order-code-badge" id="confirmedOrderCode"></span></div>
+          <button class="btn-submit" data-close="checkoutModal">متابعة التصفح</button>
+          <button class="send-wa-btn" id="sendCopyWaBtn">ما تفتحش واتساب؟ عاود صيفط</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<script src="site.js" defer></script>
+  <div class="modal-backdrop" id="waQuickModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><svg class="ttl-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-1L3 20l1.2-4.4a8.4 8.4 0 0 1-1.2-4.1 8.4 8.4 0 0 1 8.4-8.4 8.4 8.4 0 0 1 8.4 8.4z"/></svg> طلب سريع على واتساب</h3>
+        <button class="modal-close" data-close="waQuickModal" aria-label="سد">&times;</button>
+      </div>
+      <div class="order-summary-list" id="waQuickSummary"></div>
+      <div class="form-group"><label>الاسم الكامل *</label><input type="text" id="waQuickName" placeholder="كتب سميتك الكاملة" /></div>
+      <div class="form-group"><label>رقم الهاتف *</label><input type="tel" id="waQuickPhone" placeholder="مثال: 0612345678" style="direction:ltr;text-align:right;" /></div>
+      <div class="form-group"><label>المدينة *</label><input type="text" id="waQuickCity" placeholder="مثال: تيسة" /></div>
+      <div class="form-group"><label>العنوان (الحي / المنطقة) *</label><input type="text" id="waQuickAddress" placeholder="مثال: حي المسيرة، قرب..." /></div>
+      <button type="button" class="send-wa-btn" id="waQuickSendBtn" style="margin-top:4px;">إرسال الطلب على واتساب</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="trackModal">
+    <div class="modal">
+      <div class="modal-header"><h3><svg class="ttl-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="m3.3 7.3 8.7 4.7 8.7-4.7"/><path d="M12 21v-9"/></svg> تتبع طلبك</h3><button class="modal-close" data-close="trackModal" aria-label="سد">&times;</button></div>
+      <p class="track-hint">كتب رقم الطلب والهاتف اللي طلبت بيهم. فهاد النموذج، الطلبات اللي تصيفطت من هاد الهاتف كيبانو هنا.</p>
+      <div id="savedOrderChips" class="saved-chips"></div>
+      <div class="form-group"><label>رقم الطلب *</label><input type="text" id="trackCode" placeholder="مثال: ET-2026-0001" style="direction:ltr;text-align:right;" /></div>
+      <div class="form-group"><label>رقم الهاتف *</label><input type="tel" id="trackPhone" placeholder="مثال: 0612345678" style="direction:ltr;text-align:right;" /></div>
+      <button class="btn-submit" id="doTrackBtn">🔍 بحث عن الطلب</button>
+      <div id="trackResultBox"></div>
+    </div>
+  </div>
+
+  <script src="site.js"></script>
 </body>
 </html>
