@@ -192,8 +192,8 @@ function cardHtml(p){
       <button class="card-name" type="button" data-open="${p.id}">${esc(p.name)}</button>
       <span class="card-min">${ico("box")}<span>حد أدنى ${p.min} قطعة</span></span>
       <div class="card-price">
-        <span class="price">${money(p.price)}</span>
         ${hasOff ? `<span class="price-old">${money(p.old)}</span>` : ""}
+        <span class="price">${money(p.price)}</span>
       </div>
       <div class="card-foot">${control}</div>
     </div>
@@ -235,14 +235,18 @@ function syncCartBar(){
   const onRoute = ["", "#/", "#/products"].includes(location.hash) || location.hash.startsWith("#/p/");
   const show = cartCount() > 0 && onRoute;
   bar.classList.toggle("is-on", show);
-  if (show) $(".cart-bar .sum b").textContent = money(cartTotal());
+  const n = cartCount();
+  const cnt = $(".cart-bar .cnt");
+  if (cnt) cnt.textContent = `${n} فالسلة`;
+  const tot = $(".cart-bar .sum b");
+  if (tot) tot.textContent = money(cartTotal());
 }
 
 function ensureCartBar(){
   if ($(".cart-bar")) return;
   const bar = document.createElement("div");
   bar.className = "cart-bar";
-  bar.innerHTML = `<div class="sum"><span>${cartCount()} فالسلة</span><b>${money(cartTotal())}</b></div>
+  bar.innerHTML = `<div class="sum"><span class="cnt"></span><b></b></div>
     <button class="btn btn-primary" type="button" data-go="#/cart">شوف السلة</button>`;
   document.body.appendChild(bar);
 }
