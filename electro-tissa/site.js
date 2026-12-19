@@ -3,14 +3,14 @@
 
   var WA_NUMBER = '212662841113';
   var PRODUCTS = {
-    n105:      { name: 'نوكيا 105',                   img: 'img/nokia-105-560.jpg' },
-    n1202:     { name: 'نوكيا 1202',                  img: 'img/nokia-1202-560.jpg' },
-    n1280:     { name: 'نوكيا 1280',                  img: 'img/nokia-1280-560.jpg' },
-    itel:      { name: 'itel it2163',                 img: 'img/itel-it2163-560.jpg' },
-    cableL:    { name: 'كابل USB-C إلى Lightning',     img: 'img/cable-lightning-560.jpg' },
-    cableC:    { name: 'كابل USB-C إلى USB-C',         img: 'img/cable-usbc-560.jpg' },
-    charger25: { name: 'شاحن USB-C 25 واط',            img: 'img/charger-25w-560.jpg' },
-    watch:     { name: 'ساعة Z16 Pro',                img: 'img/watch-z16pro-560.jpg' }
+    n105:      { name: 'نوكيا 105',                   img: 'images/nokia-105-560.jpg' },
+    n1202:     { name: 'نوكيا 1202',                  img: 'images/nokia-1202-560.jpg' },
+    n1280:     { name: 'نوكيا 1280',                  img: 'images/nokia-1280-560.jpg' },
+    itel:      { name: 'itel it2163',                 img: 'images/itel-it2163-560.jpg' },
+    cableL:    { name: 'كابل USB-C إلى Lightning',     img: 'images/cable-lightning-560.jpg' },
+    cableC:    { name: 'كابل USB-C إلى USB-C',         img: 'images/cable-usbc-560.jpg' },
+    charger25: { name: 'شاحن USB-C 25 واط',            img: 'images/charger-25w-560.jpg' },
+    watch:     { name: 'ساعة Z16 Pro',                img: 'images/watch-z16pro-560.jpg' }
   };
 
   var cart = {};
