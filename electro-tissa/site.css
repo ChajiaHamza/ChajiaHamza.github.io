@@ -309,6 +309,7 @@ ul{list-style:none}
 .cart-line>span{flex:1 1 auto;min-width:0}
 .cart-line b{font-family:var(--mono);font-weight:600;white-space:nowrap;flex:0 0 auto}
 .cart-line .muted{color:var(--muted-2);font-weight:500;font-size:11px}
+#delivVal{font-family:inherit;letter-spacing:0}
 .cart-total{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:14px;font-weight:700}
 .cart-total b{font-size:16px}
 .cart-free{margin-top:8px;font-size:11px;color:var(--wa-deep);background:rgba(15,169,88,.08);border-radius:8px;padding:7px 9px}
