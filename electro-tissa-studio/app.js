@@ -235,6 +235,7 @@ function syncCartBar(){
   const onRoute = ["", "#/", "#/products"].includes(location.hash) || location.hash.startsWith("#/p/");
   const show = cartCount() > 0 && onRoute;
   bar.classList.toggle("is-on", show);
+  document.body.classList.toggle("has-cart-bar", show);
   const n = cartCount();
   const cnt = $(".cart-bar .cnt");
   if (cnt) cnt.textContent = `${n} في السلة`;
@@ -500,7 +501,7 @@ function submitOrder(e){
   });
   const total = cartTotal();
   const msg = buildMessage(v, code);
-  const order = { code, ts: Date.now(), items, total, name: v.name, phone: v.phone, city: v.city, addr: v.addr, note: v.note, msg };
+  const order = { code, ts: Date.now(), waSent: false, items, total, name: v.name, phone: v.phone, city: v.city, addr: v.addr, note: v.note, msg };
   const all = readLS("et3-orders", []);
   writeLS("et3-orders", [order, ...(Array.isArray(all) ? all : [])].slice(0, 20));
   writeLS("et3-customer", { name: v.name, phone: v.phone, city: v.city, addr: v.addr });
@@ -516,15 +517,15 @@ function renderDone(){
   view.innerHTML = `
     <div class="done">
       <div class="done-ico">${ico("check")}</div>
-      <h1>الطلب جاهز في واتساب</h1>
-      <p>فتحنا واتساب برسالة تحتوي كل شيء. فقط أرسلها إلى المتجر ليؤكد الطلب والتوصيل.</p>
+      <h1>رسالة الطلب جاهزة — أرسلها في واتساب</h1>
+      <p>أنشأنا رسالة تحتوي طلبك كاملًا وفتحنا واتساب. الطلب لا يصل إلى المتجر حتى تضغط <b>«إرسال»</b> في واتساب.</p>
       ${o ? `<div class="code-chip">${ico("copy")}<span>${esc(o.code)}</span></div>` : ""}
       <div class="done-actions">
         <button class="btn btn-wa" type="button" id="doneWa">${ico("whatsapp")}<span>افتح واتساب مرة أخرى</span></button>
         <button class="btn btn-ghost" type="button" id="doneCopy">${ico("copy")}<span>انسخ الرسالة</span></button>
         <a class="btn btn-ghost" href="#/">${ico("arrow")}<span>عرض منتجات أخرى</span></a>
       </div>
-      ${o ? `<p class="note" style="margin-top:22px;font-size:11.5px;color:var(--ink-3)">يمكنك تتبّع الطلب برقم <b class="ltr">${esc(o.code)}</b> من «تتبّع الطلب» في القائمة.</p>` : ""}
+      ${o ? `<p class="note" style="margin-top:22px;font-size:11.5px;color:var(--ink-3)">بعد الإرسال، تابع الطلب برقم <b class="ltr">${esc(o.code)}</b> من «تتبّع الطلب» في القائمة، وأكّد فيه أنك أرسلت الرسالة.</p>` : ""}
     </div>`;
   view.hidden = false;
   $("#doneWa")?.addEventListener("click", () => o && waOpen(o.msg));
@@ -567,11 +568,45 @@ function openMenu(){
   $("#menuBtn")?.setAttribute("aria-expanded", "true");
 }
 
+function trackOrderHtml(o){
+  const dt = new Date(o.ts).toLocaleString("ar-MA", { dateStyle:"short", timeStyle:"short" });
+  const sent = o.waSent === true;
+  const waHref = `https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، أرغب في متابعة الطلب رقم " + o.code)}`;
+  return `<div class="track-res">
+    <div class="track-head"><b>${esc(o.code)}</b><span style="font-size:11px;color:var(--ink-3)">${esc(dt)}</span></div>
+    <div style="font-size:12.5px;margin-top:4px">${esc(o.name)} · ${esc(o.city)}</div>
+    <div class="timeline">
+      <div class="tl done"><span class="pip"></span><span>أُنشئت رسالة الطلب على هذا الجهاز</span></div>
+      <div class="tl ${sent ? "done" : ""}"><span class="pip"></span><span>${sent ? "أُرسلت الرسالة إلى المتجر عبر واتساب" : "لم تُرسل الرسالة بعد — أرسلها في واتساب لإتمام الطلب"}</span></div>
+      <div class="tl"><span class="pip"></span><span>المتجر يؤكد السعر والتوصيل عبر واتساب</span></div>
+      <div class="tl"><span class="pip"></span><span>التوصيل</span></div>
+    </div>
+    <div class="track-items">
+      ${o.items.map(i => `<div class="co-item"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.subtotal)}</b></div>`).join("")}
+      <div class="co-item" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span>المجموع</span><b>${money(o.total)}</b></div>
+    </div>
+    ${sent
+      ? `<p class="track-note" style="color:var(--ok)">سجّلت أن الرسالة أُرسلت. المتجر يؤكد الطلب والتوصيل عبر واتساب.</p>`
+      : `<button class="btn btn-primary btn-block" type="button" style="margin-top:12px" data-mark-sent="${esc(o.code)}">${ico("check")}<span>أرسلتُ الرسالة في واتساب</span></button>
+         <p class="track-note">لا يصل الطلب إلى المتجر حتى ترسل الرسالة في واتساب. هذا الزر يحدّث الحالة هنا فقط.</p>`}
+    <p class="track-note">هذه الحالة محفوظة في هذا المتصفح وحده. المتجر هو من يتابع التوصيل عبر واتساب.</p>
+    <a class="btn btn-wa btn-block" style="margin-top:12px" href="${waHref}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>تابع عبر واتساب</span></a>
+  </div>`;
+}
+
+function paintTrack(o){
+  const out = $("#trackOut");
+  if (!out) return;
+  out.innerHTML = trackOrderHtml(o);
+  paintIcons(out);
+}
+
 function openTrack(){
   const orders = readLS("et3-orders", []);
   const list = Array.isArray(orders) ? orders : [];
   const last = list[0];
   openSheet("تتبّع الطلب", `
+    <p class="track-note" style="margin:0 0 14px;font-size:11.5px;color:var(--ink-2)">هذا التتبّع يقرأ الطلبات المحفوظة في هذا المتصفح فقط، لذلك يعمل على نفس الجهاز ونفس المتصفح الذي أُنشئ فيه الطلب. من جهاز آخر، تابع الطلب مع المتجر عبر واتساب.</p>
     <form class="track-form" id="trackForm" novalidate>
       <div class="fld"><label for="tCode">رقم الطلب</label><input id="tCode" placeholder="ET-2026-0001" value="${last ? esc(last.code) : ""}"></div>
       <div class="fld"><label for="tPhone">رقم الهاتف الذي طلبت به</label><input id="tPhone" inputmode="tel" placeholder="06XXXXXXXX" dir="ltr" value="${last ? esc(last.phone) : ""}"></div>
@@ -591,28 +626,27 @@ function openTrack(){
         const found = list.find(o => String(o.code).toUpperCase() === code && digits(o.phone).slice(-8) === ph);
         if (!found){
           out.innerHTML = `<div class="track-res">
-            <p style="font-size:12.5px;color:var(--ink-2)">لم نجد طلبًا بهذا الرقم والهاتف على هذا الجهاز.</p>
-            <p class="track-note">إذا طلبت من جهاز آخر، تواصل مع المتجر عبر واتساب برقم الطلب.</p>
-            <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، أرغب في الاستفسار عن الطلب رقم " + code)}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>تواصل عبر واتساب</span></a>
+            <p style="font-size:12.5px;color:var(--ink-2)">لم نجد طلبًا بهذا الرقم والهاتف في هذا المتصفح.</p>
+            <p class="track-note">إن أنشأت الطلب من جهاز أو متصفح آخر فلن يظهر هنا. تابع الطلب مع المتجر عبر واتساب برقم الطلب.</p>
+            <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، أرغب في الاستفسار عن الطلب رقم " + code)}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>تابع عبر واتساب</span></a>
           </div>`;
           return;
         }
-        const dt = new Date(found.ts).toLocaleString("ar-MA", { dateStyle:"short", timeStyle:"short" });
-        out.innerHTML = `<div class="track-res">
-          <div class="track-head"><b>${esc(found.code)}</b><span style="font-size:11px;color:var(--ink-3)">${esc(dt)}</span></div>
-          <div style="font-size:12.5px;margin-top:4px">${esc(found.name)} · ${esc(found.city)}</div>
-          <div class="timeline">
-            <div class="tl done"><span class="pip"></span><span>سُجّل الطلب وأُرسل عبر واتساب</span></div>
-            <div class="tl"><span class="pip"></span><span>المتجر يؤكد السعر والتوصيل عبر واتساب</span></div>
-            <div class="tl"><span class="pip"></span><span>التوصيل</span></div>
-          </div>
-          <div class="track-items">
-            ${found.items.map(i => `<div class="co-item"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.subtotal)}</b></div>`).join("")}
-            <div class="co-item" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span>المجموع</span><b>${money(found.total)}</b></div>
-          </div>
-          <p class="track-note">في هذا النموذج لا يوجد خادم، لذلك تظهر الحالة «سُجّل» فقط. المتجر هو من يتابع التوصيل عبر واتساب.</p>
-          <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، أرغب في تتبّع الطلب رقم " + found.code)}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>تابع عبر واتساب</span></a>
-        </div>`;
+        paintTrack(found);
+      });
+      $("#trackOut").addEventListener("click", e => {
+        const btn = e.target.closest("[data-mark-sent]");
+        if (!btn) return;
+        const code = btn.getAttribute("data-mark-sent");
+        const all = readLS("et3-orders", []);
+        const arr = Array.isArray(all) ? all : [];
+        const idx = arr.findIndex(o => String(o.code) === code);
+        if (idx < 0) return;
+        arr[idx] = Object.assign({}, arr[idx], { waSent: true, waSentAt: Date.now() });
+        writeLS("et3-orders", arr);
+        if (lastOrder && String(lastOrder.code) === code) lastOrder = arr[idx];
+        paintTrack(arr[idx]);
+        toast("تم تحديث حالة الطلب");
       });
     });
 }
