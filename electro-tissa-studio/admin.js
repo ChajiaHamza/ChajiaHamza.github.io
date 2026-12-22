@@ -1,14 +1,18 @@
 /* ============================================================
    ELECTRO TISSA — store #2 · admin
-   Edits the same product list the store renders. With no backend
-   the list lives in this browser (ADMIN_KEY); the store reads it
-   on load, and a visitor who never opened the admin sees the
-   built-in list from products.js, unchanged.
+   Statistics, orders, products and out-of-stock for the demo
+   store. Everything lives in this browser: products under
+   ADMIN_KEY, orders under ORDERS_KEY (written by the store).
+   The store reads both, so a change here is visible there.
    ============================================================ */
 
 const ADMIN_KEY = "et3-products";
+const ORDERS_KEY = "et3-orders";
 const PASSCODE = "1234";
 const SESSION_KEY = "et3-admin-open";
+const TAB_KEY = "et3-admin-tab";
+const SOUND_KEY = "et3-admin-sound";
+const PERIOD_KEY = "et3-admin-period";
 const IMG_BASE = "https://chajiahamza.github.io/electro-tissa/images/";
 const NEW_MIN_RANGE = [30, 50];      /* min order qty for a new product */
 const NEW_STOCK = 60;
@@ -17,6 +21,7 @@ const PHOTO_MAX = 720;               /* px, longest side after resize */
 const ICONS = {
   bolt: '<path d="M13.5 3 6.8 13.2h4.4L10 21l6.9-10.4h-4.5L13.5 3Z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   arrow: '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
   lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2"/>',
@@ -26,7 +31,19 @@ const ICONS = {
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>',
   edit: '<path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="m14.5 5.5 4 4"/>',
   trash: '<path d="M4 7h16M9 7V5h6v2M6.5 7l.9 12.1a2 2 0 0 0 2 1.9h5.2a2 2 0 0 0 2-1.9L17.5 7"/>',
-  refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>'
+  refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>',
+  chart: '<path d="M4 20V13M10 20V6M16 20v-5M22 20H2"/>',
+  bag: '<path d="M5.5 8h13l1 12h-15l1-12Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  alert: '<path d="M12 4 3 20h18L12 4Z"/><path d="M12 10v4"/><path d="M12 17.2v.1"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4H6.5A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>',
+  bell: '<path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2Z"/><path d="M10 21h4"/>',
+  bellOff: '<path d="M18 16v-5a6 6 0 0 0-9.3-5"/><path d="M6 10v6l-2 2h13"/><path d="m4 4 16 16"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+  check: '<path d="m5 13 4.5 4.5L19 7"/>',
+  user: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+  pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
+  call: '<path d="M7 4h3l1.5 4-2 1.5a11 11 0 0 0 5 5L16 12.5 20 14v3a2 2 0 0 1-2.2 2A15 15 0 0 1 5 6.2 2 2 0 0 1 7 4Z"/>',
+  wa: '<path d="M20 11.7a8 8 0 0 1-11.9 7L4 20l1.3-4A8 8 0 1 1 20 11.7Z"/><path d="M9.2 8.6c-.5.6-.4 1.7.4 2.8.8 1.1 2 1.9 2.8 1.9.8 0 1.2-.6 1.3-1l-1.6-.8-.7.6c-.5-.3-1.2-1-1.5-1.5l.6-.7-.7-1.6c-.4 0-.5 0-.6.3Z"/>'
 };
 
 const PLACEHOLDER_IMG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560"><rect width="560" height="560" fill="#1F242A"/><g fill="none" stroke="#8E959D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M305 150 205 322h82l-22 118 120-192h-88z"/></g></svg>');
@@ -35,7 +52,16 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 const ico = (name, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
-const money = n => `${n} د.م`;
+const money = n => `${Number(n) || 0} د.م`;
+
+const STATUS = {
+  new:    { label: "جديد",       cls: "sb-new" },
+  way:    { label: "في الطريق",  cls: "sb-way" },
+  done:   { label: "تم الاستلام", cls: "sb-done" },
+  cancel: { label: "ملغاة",      cls: "sb-cancel" }
+};
+const STATUS_ORDER = ["new", "way", "done", "cancel"];
+const AR2KEY = { "جديد": "new", "في الطريق": "way", "تم الاستلام": "done", "ملغاة": "cancel" };
 
 function paintIcons(root = document){
   $$("[data-icon]", root).forEach(el => {
@@ -82,7 +108,6 @@ function defaults(){
   return list.map(p => Object.assign({}, p, { specs: (p.specs || []).slice() }));
 }
 
-/* The saved list when the owner has edited anything, else the built-in list. */
 function currentProducts(){
   const saved = readLS(ADMIN_KEY, null);
   if (Array.isArray(saved) && saved.length){
@@ -92,9 +117,9 @@ function currentProducts(){
   return defaults();
 }
 
-function persist(list){
+function persist(){
   try {
-    writeLS(ADMIN_KEY, list);
+    writeLS(ADMIN_KEY, products);
     return true;
   } catch (err) {
     toast("لم تُحفظ: مساحة هذا المتصفح امتلأت. جرّب صورة أصغر.");
@@ -111,8 +136,8 @@ function imgSrc(img){
 }
 
 /* Drop cart lines that point at a product that no longer exists. */
-function pruneCart(list){
-  const ids = new Set(list.map(p => p.id));
+function pruneCart(){
+  const ids = new Set(products.map(p => p.id));
   const cart = readLS("et3-cart", null);
   if (!cart || typeof cart !== "object") return;
   let changed = false;
@@ -120,50 +145,506 @@ function pruneCart(list){
   if (changed){ try { writeLS("et3-cart", cart); } catch {} }
 }
 
-/* ---------------- list ---------------- */
-let products = [];
-
-function renderList(){
-  const list = $("#list");
-  $("#admCount").textContent = products.length === 1
-    ? "منتج واحد في المتجر"
-    : `${products.length} منتجات في المتجر`;
-
-  if (!products.length){
-    list.innerHTML = `<div class="adm-empty">${ico("box")}<b>لا يوجد أي منتج.</b><p>أضف منتجًا ليظهر في المتجر مباشرة.</p></div>`;
-    paintIcons(list);
-    return;
-  }
-
-  list.innerHTML = products.map(p => {
-    const off = p.old && p.old > p.price;
-    return `
-    <article class="adm-item" data-id="${esc(p.id)}">
-      <img class="adm-thumb" src="${esc(imgSrc(p.img))}" alt="" width="64" height="64" loading="lazy">
-      <div class="adm-info">
-        <b class="adm-name">${esc(p.name)}</b>
-        <div class="adm-meta">
-          <span class="cat">${esc(p.cat)}</span>
-          <span class="dot" aria-hidden="true"></span>
-          <span>حد أدنى ${p.min} قطعة</span>
-        </div>
-        <div class="adm-price">
-          <span class="now">${money(p.price)}</span>
-          ${off ? `<span class="was">${money(p.old)}</span><span class="chip">عرض</span>` : `<span class="adm-meta">بدون شارة عرض</span>`}
-        </div>
-      </div>
-      <div class="adm-acts">
-        <button class="mini" type="button" data-edit="${esc(p.id)}">${ico("edit")}<span>تعديل</span></button>
-        <button class="mini danger" type="button" data-del="${esc(p.id)}">${ico("trash")}<span>حذف</span></button>
-      </div>
-    </article>`;
-  }).join("");
-  paintIcons(list);
+/* ---------------- orders (written by app.js on the store) ---------------- */
+function stKey(o){
+  const s = o && o.status;
+  if (STATUS[s]) return s;
+  if (AR2KEY[s]) return AR2KEY[s];
+  return "new";
 }
 
-/* ---------------- form ---------------- */
+function loadOrders(){
+  const raw = readLS(ORDERS_KEY, []);
+  const arr = Array.isArray(raw) ? raw : [];
+  return arr
+    .filter(o => o && o.code)
+    .map(o => Object.assign({}, o, {
+      ts: Number(o.ts) || 0,
+      total: Number(o.total) || 0,
+      items: Array.isArray(o.items) ? o.items : []
+    }))
+    .sort((a, b) => b.ts - a.ts);
+}
+
+function saveOrders(list){
+  try { writeLS(ORDERS_KEY, list); return true; }
+  catch { toast("تعذّر حفظ التغيير في هذا المتصفح"); return false; }
+}
+
+/* ---------------- state ---------------- */
+let products = [];
+let orders = [];
+let tab = "stats";
+let orderFilter = "all";
+let orderQ = "";
+let prodQ = "";
+let prodCat = "";
+let prodSort = "featured";
+let period = "today";
+let soundOn = true;
+let seenCodes = null;
+let pollT = null;
+let audioCtx = null;
+
+/* ---------------- dates ---------------- */
+const WEEKDAYS = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+
+function dayStart(daysAgo = 0){
+  const n = new Date();
+  const d = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  d.setDate(d.getDate() - daysAgo);
+  return d.getTime();
+}
+function monthStart(){
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), 1).getTime();
+}
+function fmtDate(ts){
+  if (!ts) return "";
+  const d = new Date(ts);
+  const p = n => String(n).padStart(2, "0");
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} · ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function periodFrom(){
+  if (period === "week") return dayStart(6);
+  if (period === "month") return monthStart();
+  return dayStart(0);
+}
+function periodLabel(){
+  if (period === "week") return "آخر 7 أيام";
+  if (period === "month") return "هذا الشهر";
+  return "اليوم";
+}
+const liveOrders = () => orders.filter(o => stKey(o) !== "cancel");
+
+/* ---------------- badges ---------------- */
+function renderBadges(){
+  const nw = orders.filter(o => stKey(o) === "new").length;
+  const oos = products.filter(p => p.stock <= 0).length;
+  const bo = $("#badgeOrders"), bs = $("#badgeStock");
+  bo.hidden = nw === 0;
+  bo.textContent = nw > 9 ? "9+" : String(nw);
+  bs.hidden = oos === 0;
+  bs.textContent = String(oos);
+  $("#countProducts").textContent = String(products.length);
+}
+
+/* ---------------- statistics ---------------- */
+function renderStats(){
+  const from = periodFrom();
+  const inPeriod = liveOrders().filter(o => o.ts >= from);
+  const value = inPeriod.reduce((a, o) => a + o.total, 0);
+  const count = inPeriod.length;
+
+  $("#heroPeriod").textContent = periodLabel();
+  $("#statValue").innerHTML = `${value} <i>د.م</i>`;
+  $("#statValueSub").textContent = count === 0
+    ? "لا طلبات في هذه المدة"
+    : (count === 1 ? "طلبية واحدة في هذه المدة" : `${count} طلبات في هذه المدة`);
+
+  $("#statToday").textContent = String(liveOrders().filter(o => o.ts >= dayStart(0)).length);
+  $("#statWeek").textContent = String(liveOrders().filter(o => o.ts >= dayStart(6)).length);
+  $("#statAvg").textContent = String(count ? Math.round(value / count) : 0);
+  $("#statAll").textContent = String(orders.length);
+
+  $("#statProducts").textContent = String(products.length);
+  $("#statOos").textContent = String(products.filter(p => p.stock <= 0).length);
+
+  $$("#periodRow .period-btn").forEach(b => b.classList.toggle("is-on", b.dataset.period === period));
+  renderChart();
+  renderTop(inPeriod);
+}
+
+function renderChart(){
+  const days = [];
+  for (let i = 6; i >= 0; i--){
+    const from = dayStart(i);
+    const to = from + 86400000;
+    const n = orders.filter(o => o.ts >= from && o.ts < to).length;
+    days.push({ from, n });
+  }
+  const max = Math.max(1, ...days.map(d => d.n));
+  $("#chart").innerHTML = days.map((d, i) => {
+    const date = new Date(d.from);
+    const h = d.n === 0 ? 3 : Math.max(8, Math.round((d.n / max) * 100));
+    return `<div class="cbar${i === days.length - 1 ? " is-today" : ""}">
+      <span class="cval">${d.n}</span>
+      <span class="ctrk"><span class="cfill${d.n === 0 ? " zero" : ""}" style="height:${h}%"></span></span>
+      <span class="clab">${WEEKDAYS[date.getDay()]}</span>
+    </div>`;
+  }).join("");
+  $("#chartSub").textContent = days.reduce((a, d) => a + d.n, 0) + " طلب في 7 أيام";
+}
+
+function renderTop(list){
+  const counts = new Map();
+  list.forEach(o => o.items.forEach(it => {
+    const name = String(it && it.name || "").trim();
+    if (!name) return;
+    counts.set(name, (counts.get(name) || 0) + (Number(it.qty) || 0));
+  }));
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  $("#topSub").textContent = periodLabel();
+  if (!top.length){
+    $("#topList").innerHTML = `<p class="empty-mini">ما كاين حتى بيع فهاد المدة.</p>`;
+    return;
+  }
+  const max = top[0][1] || 1;
+  $("#topList").innerHTML = top.map(([name, qty], i) => `
+    <div class="top-row">
+      <div class="top-row-top"><span class="n">${i + 1}. ${esc(name)}</span><span class="q">× ${qty}</span></div>
+      <div class="top-bar"><i style="width:${Math.max(6, Math.round((qty / max) * 100))}%"></i></div>
+    </div>`).join("");
+}
+
+/* ---------------- orders ---------------- */
+function copyText(text, cb){
+  const done = () => { if (cb) cb(); };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, cb){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch {}
+  document.body.removeChild(ta);
+  if (cb) cb();
+}
+
+function orderText(o){
+  const lines = [
+    `طلبية: ${o.code}`,
+    `التاريخ: ${fmtDate(o.ts)}`,
+    `الحالة: ${STATUS[stKey(o)].label}`,
+    `الزبون: ${o.name || ""}`,
+    `الهاتف: ${o.phone || ""}`,
+    o.city ? `المدينة: ${o.city}` : null,
+    o.addr ? `العنوان: ${o.addr}` : null,
+    null,
+    ...o.items.map(it => `- ${it.name} × ${it.qty} = ${money(it.subtotal ?? (Number(it.unit) || 0) * (Number(it.qty) || 0))}`),
+    null,
+    `المجموع: ${money(o.total)}`,
+    o.note ? `ملاحظة: ${o.note}` : null
+  ].filter(l => l !== null);
+  return lines.join("\n");
+}
+
+function toWaPhone(p){
+  let d = String(p || "").replace(/\D/g, "");
+  if (d.startsWith("0")) d = "212" + d.slice(1);
+  return d;
+}
+
+function orderCard(o){
+  const key = stKey(o);
+  const phone = String(o.phone || "");
+  const wa = toWaPhone(phone);
+  const waMsg = encodeURIComponent(`السلام عليكم${o.name ? " " + o.name : ""}، بخصوص طلبيتك ${o.code} من ELECTRO TISSA`);
+  return `
+  <article class="ocard${key === "new" ? " is-new" : ""}" data-code="${esc(o.code)}">
+    <div class="ocard-top">
+      <div class="ocard-id">
+        <b dir="ltr">${esc(o.code)}</b>
+        <span>${esc(fmtDate(o.ts))}</span>
+      </div>
+      <span class="sb ${STATUS[key].cls}">${STATUS[key].label}</span>
+    </div>
+    <div class="ocard-cust">
+      <div>${ico("user")}<span><b>${esc(o.name || "بلا اسم")}</b></span></div>
+      <div>${ico("call")}<span dir="ltr">${esc(phone || "—")}</span></div>
+      ${o.city ? `<div>${ico("pin")}<span>${esc(o.city)}${o.addr ? " — " + esc(o.addr) : ""}</span></div>` : ""}
+    </div>
+    <ul class="ocard-items">
+      ${o.items.map(it => `<li><span>${esc(it.name)} × ${it.qty}</span><b>${money(it.subtotal ?? (Number(it.unit) || 0) * (Number(it.qty) || 0))}</b></li>`).join("") || `<li><span>بلا منتجات</span></li>`}
+    </ul>
+    <div class="ocard-total"><span>المجموع</span><b>${money(o.total)}</b></div>
+    <div class="ocard-acts">
+      <button type="button" data-set="way" class="${key === "way" ? "is-on" : ""}">في الطريق</button>
+      <button type="button" data-set="done" class="${key === "done" ? "is-on" : ""}">تم الاستلام</button>
+      <button type="button" data-set="cancel" class="${key === "cancel" ? "is-on" : ""}">ملغاة</button>
+    </div>
+    <div class="ocard-tools">
+      <button type="button" class="tool-btn" data-copy>${ico("copy")}<span>نسخ</span></button>
+      ${wa ? `<a class="tool-btn wa" href="https://wa.me/${esc(wa)}?text=${waMsg}" target="_blank" rel="noopener noreferrer">${ico("wa")}<span>واتساب</span></a>
+      <a class="tool-btn" href="tel:${esc(phone)}">${ico("call")}<span>اتصال</span></a>` : ""}
+      <button type="button" class="tool-btn danger" data-del>${ico("trash")}<span>حذف</span></button>
+    </div>
+  </article>`;
+}
+
+function renderOrders(){
+  const counts = { all: orders.length, new: 0, way: 0, done: 0, cancel: 0 };
+  orders.forEach(o => { counts[stKey(o)] += 1; });
+  $("#cAll").textContent = counts.all;
+  $("#cNew").textContent = counts.new;
+  $("#cWay").textContent = counts.way;
+  $("#cDone").textContent = counts.done;
+  $("#cCancel").textContent = counts.cancel;
+  $$("#orderFilters .chip-f").forEach(b => b.classList.toggle("is-on", b.dataset.f === orderFilter));
+
+  const q = orderQ.trim().toLowerCase();
+  const list = orders.filter(o => {
+    if (orderFilter !== "all" && stKey(o) !== orderFilter) return false;
+    if (!q) return true;
+    return String(o.name || "").toLowerCase().includes(q)
+      || String(o.phone || "").includes(q)
+      || String(o.code || "").toLowerCase().includes(q)
+      || String(o.city || "").toLowerCase().includes(q);
+  });
+
+  const box = $("#ordersList");
+  if (!list.length){
+    box.innerHTML = orders.length
+      ? `<div class="adm-empty">${ico("search")}<b>ما لقينا حتى طلبية</b><p>جرّب كلمة أخرى أو بدّل التصفية.</p></div>`
+      : `<div class="adm-empty">${ico("bag")}<b>ما كاين حتى طلبية بعد</b><p>كل طلبية تُنشأ من المتجر على هذا الجهاز تبان هنا أوتوماتيكيًا، مع تنبيه.</p></div>`;
+    paintIcons(box);
+    return;
+  }
+  box.innerHTML = list.map(orderCard).join("");
+  paintIcons(box);
+}
+
+/* ---------------- products ---------------- */
+function sortedProducts(){
+  const q = prodQ.trim().toLowerCase();
+  let list = products.filter(p => {
+    if (prodCat && p.cat !== prodCat) return false;
+    if (!q) return true;
+    return p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+  });
+  if (prodSort === "name") list = list.slice().sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  if (prodSort === "price-asc") list = list.slice().sort((a, b) => a.price - b.price);
+  if (prodSort === "price-desc") list = list.slice().sort((a, b) => b.price - a.price);
+  if (prodSort === "stock-asc") list = list.slice().sort((a, b) => a.stock - b.stock);
+  return list;
+}
+
+function stockCtl(p){
+  return `<div class="stp" role="group" aria-label="المخزون">
+    <button type="button" data-stock="${esc(p.id)}" data-step="-1" aria-label="نقص المخزون">${ico("minus")}</button>
+    <span class="q${p.stock <= 0 ? " zero" : ""}">${p.stock}</span>
+    <button type="button" class="plus" data-stock="${esc(p.id)}" data-step="1" aria-label="زيد المخزون">${ico("plus")}</button>
+  </div>`;
+}
+
+function productRow(p){
+  const off = p.old && p.old > p.price;
+  return `
+  <article class="prow${p.stock <= 0 ? " is-out" : ""}" data-id="${esc(p.id)}">
+    <img class="prow-thumb" src="${esc(imgSrc(p.img))}" alt="" width="56" height="56" loading="lazy">
+    <div class="prow-main">
+      <b class="prow-name">${esc(p.name)}</b>
+      <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>حد أدنى ${p.min}</span>${p.stock <= 0 ? `<span class="dot"></span><span style="color:var(--bad)">سال</span>` : ""}</div>
+      <div class="prow-price"><span class="now">${money(p.price)}</span>${off ? `<span class="was">${money(p.old)}</span><span class="chip">عرض</span>` : ""}</div>
+    </div>
+    <div class="prow-stock"><span class="lbl">المخزون</span>${stockCtl(p)}</div>
+    <div class="prow-acts">
+      <button type="button" class="mini" data-edit="${esc(p.id)}">${ico("edit")}<span>تعديل</span></button>
+      <button type="button" class="mini" data-dup="${esc(p.id)}">${ico("copy")}<span>نسخ</span></button>
+      <button type="button" class="mini danger" data-del="${esc(p.id)}">${ico("trash")}<span>حذف</span></button>
+    </div>
+  </article>`;
+}
+
+function renderProducts(){
+  const cats = [...new Set(products.map(p => p.cat))];
+  const sel = $("#prodCat");
+  sel.innerHTML = `<option value="">كل الأقسام</option>` + cats.map(c => `<option value="${esc(c)}"${c === prodCat ? " selected" : ""}>${esc(c)}</option>`).join("");
+  $("#prodSort").value = prodSort;
+
+  const list = sortedProducts();
+  $("#prodCount").textContent = prodQ || prodCat
+    ? `${list.length} من ${products.length} منتج`
+    : (products.length === 1 ? "منتج واحد في المتجر" : `${products.length} منتجات في المتجر`);
+
+  const box = $("#prodList");
+  if (!list.length){
+    box.innerHTML = `<div class="adm-empty">${ico("box")}<b>لا يوجد منتج بهذا الوصف</b><p>جرّب بحثًا آخر، أو أضف منتجًا جديدًا.</p></div>`;
+    paintIcons(box);
+    return;
+  }
+  box.innerHTML = list.map(productRow).join("");
+  paintIcons(box);
+}
+
+/* ---------------- out of stock ---------------- */
+function stockRow(p){
+  return `
+  <article class="prow${p.stock <= 0 ? " is-out" : ""}" data-id="${esc(p.id)}">
+    <img class="prow-thumb" src="${esc(imgSrc(p.img))}" alt="" width="56" height="56" loading="lazy">
+    <div class="prow-main">
+      <b class="prow-name">${esc(p.name)}</b>
+      <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>${money(p.price)}</span></div>
+    </div>
+    <div class="prow-stock">
+      <span class="lbl">المخزون: <b style="color:${p.stock <= 0 ? "var(--bad)" : "var(--ink)"}">${p.stock}</b></span>
+      <div class="restock">
+        <button type="button" data-restock="${esc(p.id)}" data-add="10">+10</button>
+        <button type="button" data-restock="${esc(p.id)}" data-add="25">+25</button>
+        <button type="button" data-restock="${esc(p.id)}" data-add="50">+50</button>
+      </div>
+    </div>
+    <div class="prow-acts">
+      <button type="button" class="mini" data-edit="${esc(p.id)}">${ico("edit")}<span>تعديل</span></button>
+    </div>
+  </article>`;
+}
+
+function renderStock(){
+  const oos = products.filter(p => p.stock <= 0);
+  const low = products.filter(p => p.stock > 0 && p.stock <= 5);
+  $("#oosBig").textContent = String(oos.length);
+
+  const box = $("#oosList");
+  if (!oos.length){
+    box.innerHTML = `<div class="adm-empty">${ico("check")}<b>كلشي متوفر</b><p>ما كاين حتى منتج سال من المخزون دابا.</p></div>`;
+  } else {
+    box.innerHTML = oos.map(stockRow).join("");
+  }
+  paintIcons(box);
+
+  $("#lowTitle").hidden = low.length === 0;
+  $("#lowList").innerHTML = low.length ? low.map(stockRow).join("") : "";
+  paintIcons($("#lowList"));
+}
+
+/* ---------------- all ---------------- */
+function renderAll(){
+  renderBadges();
+  renderStats();
+  renderOrders();
+  renderProducts();
+  renderStock();
+}
+
+/* ---------------- tabs ---------------- */
+function switchTab(name){
+  if (!["stats", "orders", "products", "stock"].includes(name)) name = "stats";
+  tab = name;
+  const id = "view" + name.charAt(0).toUpperCase() + name.slice(1);
+  $$("#panel .adm-view").forEach(v => { v.hidden = v.id !== id; });
+  $$(".adm-tab").forEach(b => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle("is-on", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  try { sessionStorage.setItem(TAB_KEY, name); } catch {}
+  if (name === "orders"){ orders = loadOrders(); renderOrders(); renderBadges(); }
+  if (name === "stats") renderStats();
+  if (name === "products"){ products = currentProducts(); renderProducts(); renderBadges(); }
+  if (name === "stock"){ products = currentProducts(); renderStock(); renderBadges(); }
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- sound + new order alert ---------------- */
+function unlockAudio(){
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch {}
+}
+
+function playChime(){
+  if (!soundOn) return;
+  try {
+    unlockAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    [880, 1174.66].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + i * 0.15);
+      gain.gain.setValueAtTime(0.0001, now + i * 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.28, now + i * 0.15 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.15 + 0.34);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.15); osc.stop(now + i * 0.15 + 0.36);
+    });
+  } catch {}
+}
+
+function renderSoundBtn(){
+  const b = $("#soundBtn");
+  if (!b) return;
+  b.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  b.setAttribute("aria-label", soundOn ? "تنبيه الطلبات الجديدة: مفتوح" : "تنبيه الطلبات الجديدة: مسدود");
+  b.setAttribute("title", soundOn ? "تنبيه الطلبات الجديدة: مفتوح" : "تنبيه الطلبات الجديدة: مسدود");
+  b.innerHTML = ico(soundOn ? "bell" : "bellOff");
+}
+
+let alertT = null;
+function alertNew(count){
+  const bar = $("#alertBar");
+  $("#alertTxt").textContent = count > 1 ? `وصلات ${count} طلبيات جداد` : "وصلات طلبية جديدة";
+  bar.hidden = false;
+  playChime();
+  try { if (navigator.vibrate) navigator.vibrate([220, 90, 220]); } catch {}
+  clearTimeout(alertT);
+  alertT = setTimeout(() => { bar.hidden = true; }, 8000);
+}
+
+function pollOrders(){
+  const list = loadOrders();
+  const codes = list.map(o => o.code);
+  if (seenCodes === null){ seenCodes = new Set(codes); orders = list; return; }
+  const fresh = codes.filter(c => !seenCodes.has(c));
+  if (!fresh.length){
+    if (list.length !== orders.length) orders = list;
+    return;
+  }
+  codes.forEach(c => seenCodes.add(c));
+  orders = list;
+  renderAll();
+  alertNew(fresh.length);
+}
+
+/* ---------------- gate ---------------- */
+function unlock(){
+  $("#gate").hidden = true;
+  $("#panel").hidden = false;
+  $("#soundBtn").hidden = false;
+  $("#lockBtn").hidden = false;
+  products = currentProducts();
+  orders = loadOrders();
+  seenCodes = new Set(orders.map(o => o.code));
+  renderSoundBtn();
+  let savedTab = "stats";
+  try { savedTab = sessionStorage.getItem(TAB_KEY) || "stats"; } catch {}
+  renderAll();
+  switchTab(savedTab);
+  if (pollT) clearInterval(pollT);
+  pollT = setInterval(pollOrders, 8000);
+}
+
+function lock(){
+  if (pollT){ clearInterval(pollT); pollT = null; }
+  try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+  $("#panel").hidden = true;
+  $("#gate").hidden = false;
+  $("#soundBtn").hidden = true;
+  $("#lockBtn").hidden = true;
+  $("#alertBar").hidden = true;
+  $("#pass").value = "";
+  $("#gateErr").hidden = true;
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- product form ---------------- */
 let editingId = null;
 let draftImg = "";
+
+function setPreview(img){
+  draftImg = img || "";
+  $("#photoImg").src = imgSrc(draftImg);
+  $$("#photoLib .lib-item").forEach(b => b.setAttribute("aria-pressed", String(b.getAttribute("data-img") === draftImg)));
+}
 
 function openModal(product){
   editingId = product ? product.id : null;
@@ -177,6 +658,8 @@ function openModal(product){
   $("#fOld").value = product && product.old ? product.old : "";
   $("#fDesc").value = product ? (product.desc || "") : "";
   $("#fNewCat").value = "";
+  $("#fStock").value = product ? product.stock : NEW_STOCK;
+  $("#fMin").value = product ? product.min : randomMin();
 
   const cats = [...new Set(products.map(p => p.cat))];
   const cur = product ? product.cat : (cats[0] || "الهواتف");
@@ -187,8 +670,8 @@ function openModal(product){
   setPreview(draftImg);
 
   $("#minHint").textContent = product
-    ? `حد أدنى للكمية: ${product.min} قطعة (محفوظ كما هو في النموذج).`
-    : `حد أدنى للكمية للمنتج الجديد: ${randomMin()} قطعة — يُحدَّد تلقائيًا مثل بقية منتجات النموذج.`;
+    ? `حد أدنى للكمية: ${product.min} قطعة — تقدر تبدله، لكن النموذج كيحددو عشوائيًا بين 30 و50 للمنتجات الجديدة.`
+    : `حد أدنى للكمية للمنتج الجديد: ${$("#fMin").value} قطعة — يتحدد تلقائيًا بين 30 و50.`;
 
   $("#modal").hidden = false;
   document.body.style.overflow = "hidden";
@@ -199,12 +682,6 @@ function closeModal(){
   $("#modal").hidden = true;
   document.body.style.overflow = "";
   editingId = null;
-}
-
-function setPreview(img){
-  draftImg = img || "";
-  $("#photoImg").src = imgSrc(draftImg);
-  $$("#photoLib .lib-item").forEach(b => b.setAttribute("aria-pressed", String(b.getAttribute("data-img") === draftImg)));
 }
 
 function openLib(){
@@ -271,6 +748,9 @@ function submitForm(e){
   const price = Number($("#fPrice").value);
   const oldRaw = $("#fOld").value.trim();
   const oldVal = oldRaw === "" ? null : Number(oldRaw);
+  const stockRaw = $("#fStock").value.trim();
+  const stockVal = stockRaw === "" ? NEW_STOCK : Number(stockRaw);
+  const minVal = Number($("#fMin").value);
   const desc = $("#fDesc").value.trim();
 
   if (!name){ err.textContent = "اكتب اسم المنتج."; err.hidden = false; $("#fName").focus(); return; }
@@ -281,14 +761,19 @@ function submitForm(e){
     $("#fOld").focus();
     return;
   }
+  if (!Number.isFinite(stockVal) || stockVal < 0){ err.textContent = "المخزون يجب أن يكون 0 أو أكثر."; err.hidden = false; $("#fStock").focus(); return; }
+  if (!Number.isFinite(minVal) || minVal < 1){ err.textContent = "حد أدنى للطلب يجب أن يكون 1 أو أكثر."; err.hidden = false; $("#fMin").focus(); return; }
 
   const list = products.map(p => Object.assign({}, p));
   if (editingId){
     const i = list.findIndex(p => p.id === editingId);
     if (i < 0){ err.textContent = "لم نجد المنتج. أغلق النافذة وأعد المحاولة."; err.hidden = false; return; }
     list[i] = Object.assign({}, list[i], {
-      name, cat, price: Math.round(price),
+      name, cat,
+      price: Math.round(price),
       old: oldVal === null ? null : Math.round(oldVal),
+      stock: Math.round(stockVal),
+      min: Math.round(minVal),
       desc, img: draftImg
     });
   } else {
@@ -296,16 +781,17 @@ function submitForm(e){
       id: newId(), name, cat,
       price: Math.round(price),
       old: oldVal === null ? null : Math.round(oldVal),
-      stock: NEW_STOCK, min: randomMin(),
+      stock: Math.round(stockVal),
+      min: Math.round(minVal),
       img: draftImg, desc, specs: []
     });
   }
 
   const wasEdit = !!editingId;
-  if (!persist(list)) return;
   products = list;
-  pruneCart(products);
-  renderList();
+  if (!persist()) return;
+  pruneCart();
+  renderAll();
   closeModal();
   toast(wasEdit ? "حُفظ التعديل" : "أُضيف المنتج");
 }
@@ -314,34 +800,67 @@ function deleteProduct(id){
   const p = products.find(x => x.id === id);
   if (!p) return;
   if (!window.confirm(`حذف «${p.name}» من المتجر؟`)) return;
-  const list = products.filter(x => x.id !== id);
-  if (!persist(list)) return;
-  products = list;
-  pruneCart(products);
-  renderList();
+  products = products.filter(x => x.id !== id);
+  if (!persist()) return;
+  pruneCart();
+  renderAll();
   toast("حُذف المنتج");
 }
 
-/* ---------------- gate ---------------- */
-function unlock(){
-  $("#gate").hidden = true;
-  $("#panel").hidden = false;
-  $("#lockBtn").hidden = false;
-  products = currentProducts();
-  renderList();
+function duplicateProduct(id){
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const copy = Object.assign({}, p, {
+    id: newId(),
+    name: p.name + " (نسخة)",
+    specs: (p.specs || []).slice()
+  });
+  products = [copy, ...products];
+  if (!persist()) return;
+  renderAll();
+  toast("انسخ المنتج — عدّل الاسم والثمن");
 }
 
-function lock(){
-  try { sessionStorage.removeItem(SESSION_KEY); } catch {}
-  $("#panel").hidden = true;
-  $("#gate").hidden = false;
-  $("#lockBtn").hidden = true;
-  $("#pass").value = "";
-  $("#gateErr").hidden = true;
-  window.scrollTo(0, 0);
+function setStock(id, value, msg){
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  p.stock = Math.max(0, Math.round(value));
+  if (!persist()) return;
+  renderAll();
+  if (msg) toast(msg);
 }
 
-/* ---------------- wire ---------------- */
+function restock(id, add){
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  setStock(id, p.stock + add, `${p.name}: المخزون ولا ${p.stock + add}`);
+}
+
+/* ---------------- order actions ---------------- */
+function setOrderStatus(code, key){
+  if (!STATUS[key]) return;
+  const list = loadOrders().map(o => o.code === code
+    ? Object.assign({}, o, { status: key, statusAt: Date.now() })
+    : o);
+  if (!saveOrders(list)) return;
+  orders = list;
+  renderAll();
+  toast(`${code}: ${STATUS[key].label}`);
+}
+
+function deleteOrder(code){
+  const o = orders.find(x => x.code === code);
+  if (!o) return;
+  if (!window.confirm(`حذف الطلبية ${code} من هذا الجهاز؟`)) return;
+  const list = loadOrders().filter(x => x.code !== code);
+  if (!saveOrders(list)) return;
+  orders = list;
+  seenCodes.delete(code);
+  renderAll();
+  toast("حُذفت الطلبية");
+}
+
+/* ---------------- wiring ---------------- */
 function wire(){
   paintIcons();
 
@@ -349,8 +868,9 @@ function wire(){
     e.preventDefault();
     if ($("#pass").value.trim() === PASSCODE){
       try { sessionStorage.setItem(SESSION_KEY, "1"); } catch {}
+      unlockAudio();
       unlock();
-      toast("مرحبًا. يمكنك تعديل المنتجات");
+      toast("مرحبًا. هذي لوحة المتجر");
     } else {
       $("#gateErr").hidden = false;
       $("#pass").value = "";
@@ -359,18 +879,93 @@ function wire(){
   });
 
   $("#lockBtn").addEventListener("click", lock);
+
+  $("#soundBtn").addEventListener("click", () => {
+    soundOn = !soundOn;
+    try { writeLS(SOUND_KEY, soundOn); } catch {}
+    renderSoundBtn();
+    if (soundOn){ unlockAudio(); playChime(); toast("التنبيه مفتوح"); }
+    else toast("التنبيه مسدود");
+  });
+
+  $("#alertBar").addEventListener("click", () => {
+    $("#alertBar").hidden = true;
+    switchTab("orders");
+  });
+
+  $$(".adm-tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  $("#periodRow").addEventListener("click", e => {
+    const b = e.target.closest(".period-btn");
+    if (!b) return;
+    period = b.dataset.period;
+    try { localStorage.setItem(PERIOD_KEY, period); } catch {}
+    renderStats();
+  });
+
+  $$("[data-goto]").forEach(el => el.addEventListener("click", () => switchTab(el.dataset.goto)));
+
+  $("#orderFilters").addEventListener("click", e => {
+    const b = e.target.closest(".chip-f");
+    if (!b) return;
+    orderFilter = b.dataset.f;
+    renderOrders();
+  });
+
+  $("#orderQ").addEventListener("input", e => {
+    orderQ = e.target.value;
+    renderOrders();
+  });
+
+  $("#ordersList").addEventListener("click", e => {
+    const card = e.target.closest(".ocard");
+    if (!card) return;
+    const code = card.getAttribute("data-code");
+    const setBtn = e.target.closest("[data-set]");
+    if (setBtn){ setOrderStatus(code, setBtn.getAttribute("data-set")); return; }
+    if (e.target.closest("[data-del]")){ deleteOrder(code); return; }
+    const copyBtn = e.target.closest("[data-copy]");
+    if (copyBtn){
+      const o = orders.find(x => x.code === code);
+      if (!o) return;
+      copyText(orderText(o), () => {
+        toast("تنسخت تفاصيل الطلبية");
+        const span = copyBtn.querySelector("span");
+        if (span){ const prev = span.textContent; span.textContent = "تنسخ"; setTimeout(() => { span.textContent = prev; }, 1600); }
+      });
+    }
+  });
+
+  $("#prodQ").addEventListener("input", e => { prodQ = e.target.value; renderProducts(); });
+  $("#prodCat").addEventListener("change", e => { prodCat = e.target.value; renderProducts(); });
+  $("#prodSort").addEventListener("change", e => { prodSort = e.target.value; renderProducts(); });
   $("#addBtn").addEventListener("click", () => openModal(null));
 
-  $("#list").addEventListener("click", e => {
-    const ed = e.target.closest("[data-edit]");
-    if (ed){
-      const p = products.find(x => x.id === ed.getAttribute("data-edit"));
+  function productClick(e){
+    const id = (e.target.closest("[data-id]") || {}).getAttribute
+      ? e.target.closest("[data-id]").getAttribute("data-id") : null;
+    if (!id) return;
+    const stepBtn = e.target.closest("[data-stock]");
+    if (stepBtn){
+      const p = products.find(x => x.id === id);
+      if (p) setStock(id, p.stock + Number(stepBtn.getAttribute("data-step")), null);
+      return;
+    }
+    const restockBtn = e.target.closest("[data-restock]");
+    if (restockBtn){ restock(id, Number(restockBtn.getAttribute("data-add"))); return; }
+    const editBtn = e.target.closest("[data-edit]");
+    if (editBtn){
+      const p = products.find(x => x.id === id);
       if (p) openModal(p);
       return;
     }
-    const del = e.target.closest("[data-del]");
-    if (del) deleteProduct(del.getAttribute("data-del"));
-  });
+    const dupBtn = e.target.closest("[data-dup]");
+    if (dupBtn){ duplicateProduct(id); return; }
+    if (e.target.closest("[data-del]")) deleteProduct(id);
+  }
+  $("#prodList").addEventListener("click", productClick);
+  $("#oosList").addEventListener("click", productClick);
+  $("#lowList").addEventListener("click", productClick);
 
   $("#pForm").addEventListener("submit", submitForm);
   $$("[data-close-modal]").forEach(el => el.addEventListener("click", closeModal));
@@ -399,20 +994,31 @@ function wire(){
     if (!window.confirm("استعادة منتجات النموذج الأصلية؟ ستُحذف التعديلات المحفوظة على هذا الجهاز.")) return;
     try { localStorage.removeItem(ADMIN_KEY); } catch {}
     products = defaults();
-    pruneCart(products);
-    renderList();
+    pruneCart();
+    renderAll();
     toast("رجع المتجر إلى منتجات النموذج الأصلية");
   });
 
   window.addEventListener("storage", e => {
+    if (e.key === ORDERS_KEY) pollOrders();
     if (e.key === ADMIN_KEY && !$("#panel").hidden){
       products = currentProducts();
-      renderList();
+      renderAll();
     }
   });
 }
 
+/* ---------------- boot ---------------- */
 function boot(){
+  products = currentProducts();
+  orders = loadOrders();
+  const savedSound = readLS(SOUND_KEY, true);
+  soundOn = savedSound !== false;
+  const savedPeriod = readLS(PERIOD_KEY, "today");
+  if (["today", "week", "month"].includes(savedPeriod)) period = savedPeriod;
+  paintIcons();
+  renderSoundBtn();
+  renderAll();
   wire();
   let open = false;
   try { open = sessionStorage.getItem(SESSION_KEY) === "1"; } catch {}
