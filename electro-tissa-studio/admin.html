@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة التحكم — ELECTRO TISSA</title>
-<meta name="description" content="لوحة تحكم نموذج متجر ELECTRO TISSA: إضافة وتعديل وحذف المنتجات.">
+<meta name="description" content="لوحة تحكم نموذج متجر ELECTRO TISSA: إحصاءات، طلبات، منتجات، ونواقص المخزون.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07080A">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314120F'/%3E%3Cpath d='M37 8 21 36h10l-3 20 19-30H33z' fill='%23F7F5F0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261222b">
-<link rel="stylesheet" href="admin.css?v=20261222b">
+<link rel="stylesheet" href="styles.css?v=20261222c">
+<link rel="stylesheet" href="admin.css?v=20261222c">
 </head>
 <body class="adm">
 
@@ -26,11 +26,9 @@
       </span>
     </a>
     <div class="adm-hdr-act">
-      <a class="icon-btn wide" href="index.html">
-        <span data-icon="arrow" aria-hidden="true"></span>
-        <span class="lbl">عرض المتجر</span>
-      </a>
-      <button type="button" class="icon-btn" id="lockBtn" hidden aria-label="قفل اللوحة" title="قفل اللوحة" data-icon="lock"></button>
+      <button type="button" class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="تنبيه الطلبات الجديدة" title="تنبيه الطلبات الجديدة" data-icon="bell" hidden></button>
+      <a class="icon-btn" href="index.html" aria-label="عرض المتجر" title="عرض المتجر" data-icon="arrow"></a>
+      <button type="button" class="icon-btn" id="lockBtn" aria-label="قفل اللوحة" title="قفل اللوحة" data-icon="lock" hidden></button>
     </div>
   </div>
 </header>
@@ -41,7 +39,7 @@
     <div class="gate-card">
       <span class="gate-mark" aria-hidden="true" data-icon="lock"></span>
       <h1 id="gateTitle">لوحة تحكم المتجر</h1>
-      <p class="gate-sub">أدخل رمز الدخول لتعديل منتجات المتجر.</p>
+      <p class="gate-sub">أدخل رمز الدخول للاطلاع على الطلبات وتعديل المنتجات.</p>
       <form id="gateForm" novalidate>
         <label class="gate-lbl" for="pass">رمز الدخول</label>
         <input id="pass" class="pass" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="• • • •" aria-describedby="gateErr">
@@ -52,34 +50,193 @@
     </div>
   </section>
 
-  <section id="panel" hidden aria-labelledby="panelTitle">
-    <div class="adm-head">
-      <div>
-        <h1 id="panelTitle">المنتجات</h1>
-        <p class="sub" id="admCount"></p>
+  <section id="panel" hidden aria-labelledby="tabStats">
+
+    <div class="adm-bar">
+      <div class="adm-tabs" role="tablist" aria-label="أقسام اللوحة">
+        <button type="button" class="adm-tab is-on" id="tabStats" role="tab" aria-selected="true" aria-controls="viewStats" data-tab="stats">
+          <span class="tb-ico" data-icon="chart" aria-hidden="true"></span>
+          <span class="tb-t">الإحصاءات</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabOrders" role="tab" aria-selected="false" aria-controls="viewOrders" data-tab="orders">
+          <span class="tb-ico" data-icon="bag" aria-hidden="true"></span>
+          <span class="tb-t">الطلبات</span>
+          <span class="tb-badge" id="badgeOrders" hidden>0</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabProducts" role="tab" aria-selected="false" aria-controls="viewProducts" data-tab="products">
+          <span class="tb-ico" data-icon="box" aria-hidden="true"></span>
+          <span class="tb-t">المنتجات</span>
+          <span class="tb-count" id="countProducts">0</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabStock" role="tab" aria-selected="false" aria-controls="viewStock" data-tab="stock">
+          <span class="tb-ico" data-icon="alert" aria-hidden="true"></span>
+          <span class="tb-t">النواقص</span>
+          <span class="tb-badge warn" id="badgeStock" hidden>0</span>
+        </button>
       </div>
-      <button class="btn btn-primary" id="addBtn" type="button">
-        <span data-icon="plus" aria-hidden="true"></span>
-        <span>منتج جديد</span>
-      </button>
     </div>
 
-    <p class="adm-note">
-      <span data-icon="info" aria-hidden="true"></span>
-      <span>نموذج تجريبي: التعديلات تُحفظ على هذا الجهاز وحده. النسخة الحقيقية تحفظ في قاعدة بيانات وتظهر لكل الزوار.</span>
-    </p>
+    <!-- ============ statistics ============ -->
+    <div class="adm-view" id="viewStats" role="tabpanel" aria-labelledby="tabStats">
+      <div class="period-row" id="periodRow" role="group" aria-label="مدة الإحصاءات">
+        <button type="button" class="period-btn is-on" data-period="today">اليوم</button>
+        <button type="button" class="period-btn" data-period="week">آخر 7 أيام</button>
+        <button type="button" class="period-btn" data-period="month">هذا الشهر</button>
+      </div>
 
-    <div class="adm-list" id="list" aria-live="polite"></div>
+      <div class="stat-hero">
+        <div class="stat-hero-top">
+          <span class="stat-hero-lbl">قيمة الطلبات</span>
+          <span class="stat-hero-per" id="heroPeriod">اليوم</span>
+        </div>
+        <b class="stat-hero-num" id="statValue">0 <i>د.م</i></b>
+        <p class="stat-hero-sub" id="statValueSub">0 طلب في هذه المدة</p>
+      </div>
 
-    <div class="adm-foot">
-      <button class="link-btn" id="resetBtn" type="button">
-        <span data-icon="refresh" aria-hidden="true"></span>
-        <span>استعادة منتجات النموذج الأصلية</span>
-      </button>
+      <div class="stat-grid">
+        <div class="stat">
+          <b id="statToday">0</b>
+          <span>طلبات اليوم</span>
+        </div>
+        <div class="stat">
+          <b id="statWeek">0</b>
+          <span>طلبات آخر 7 أيام</span>
+        </div>
+        <div class="stat">
+          <b id="statAvg">0</b>
+          <span>متوسط الطلب (د.م)</span>
+        </div>
+        <div class="stat">
+          <b id="statAll">0</b>
+          <span>كل الطلبات</span>
+        </div>
+      </div>
+
+      <div class="stat-grid two">
+        <button type="button" class="stat tap" id="statProdCard" data-goto="products">
+          <b id="statProducts">0</b>
+          <span>منتجات في المتجر</span>
+        </button>
+        <button type="button" class="stat tap" id="statOosCard" data-goto="stock">
+          <b id="statOos" class="is-bad">0</b>
+          <span>سالات من المخزون</span>
+        </button>
+      </div>
+
+      <section class="card-blk" aria-labelledby="chartTitle">
+        <div class="blk-head">
+          <h2 id="chartTitle">الطلبات في آخر 7 أيام</h2>
+          <span class="blk-sub" id="chartSub">عدد الطلبات في اليوم</span>
+        </div>
+        <div class="chart" id="chart" role="img" aria-label="رسم بياني لعدد الطلبات في آخر سبعة أيام"></div>
+      </section>
+
+      <section class="card-blk" aria-labelledby="topTitle">
+        <div class="blk-head">
+          <h2 id="topTitle">الأكثر مبيعًا</h2>
+          <span class="blk-sub" id="topSub">حسب الكمية المطلوبة</span>
+        </div>
+        <div class="top-list" id="topList"></div>
+      </section>
+
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>نموذج تجريبي: الطلبات والتعديلات تُحفظ على هذا الجهاز وحده. النسخة الحقيقية تحفظ في قاعدة بيانات وتظهر لكل الأجهزة.</span>
+      </p>
     </div>
+
+    <!-- ============ orders ============ -->
+    <div class="adm-view" id="viewOrders" role="tabpanel" aria-labelledby="tabOrders" hidden>
+      <div class="search-box">
+        <span data-icon="search" aria-hidden="true"></span>
+        <input id="orderQ" type="search" placeholder="ابحث بالاسم، الهاتف أو رقم الطلب" aria-label="البحث في الطلبات" autocomplete="off">
+      </div>
+
+      <div class="chips" id="orderFilters" role="group" aria-label="تصفية الطلبات">
+        <button type="button" class="chip-f is-on" data-f="all">الكل <i id="cAll">0</i></button>
+        <button type="button" class="chip-f" data-f="new">جديد <i id="cNew">0</i></button>
+        <button type="button" class="chip-f" data-f="way">في الطريق <i id="cWay">0</i></button>
+        <button type="button" class="chip-f" data-f="done">تم الاستلام <i id="cDone">0</i></button>
+        <button type="button" class="chip-f" data-f="cancel">ملغاة <i id="cCancel">0</i></button>
+      </div>
+
+      <p class="adm-note small">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>هذه الطلبات مسجّلة على هذا المتصفح وحده: كل طلبية تُنشأ من المتجر على نفس الجهاز تظهر هنا. تغيير الحالة لا يُرسل شيئًا للزبون.</span>
+      </p>
+
+      <div class="orders" id="ordersList" aria-live="polite"></div>
+    </div>
+
+    <!-- ============ products ============ -->
+    <div class="adm-view" id="viewProducts" role="tabpanel" aria-labelledby="tabProducts" hidden>
+      <div class="search-box">
+        <span data-icon="search" aria-hidden="true"></span>
+        <input id="prodQ" type="search" placeholder="ابحث باسم المنتج" aria-label="البحث في المنتجات" autocomplete="off">
+      </div>
+
+      <div class="row-filters">
+        <label class="field-inline">
+          <span>القسم</span>
+          <select id="prodCat"><option value="">كل الأقسام</option></select>
+        </label>
+        <label class="field-inline">
+          <span>ترتيب</span>
+          <select id="prodSort">
+            <option value="featured">المقترح</option>
+            <option value="name">الاسم</option>
+            <option value="price-asc">السعر: الأقل</option>
+            <option value="price-desc">السعر: الأعلى</option>
+            <option value="stock-asc">المخزون: الأقل</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="list-head">
+        <p class="sub" id="prodCount"></p>
+        <button type="button" class="btn btn-primary btn-add" id="addBtn">
+          <span data-icon="plus" aria-hidden="true"></span>
+          <span>منتج جديد</span>
+        </button>
+      </div>
+
+      <div class="plist" id="prodList" aria-live="polite"></div>
+
+      <div class="adm-foot">
+        <button class="link-btn" id="resetBtn" type="button">
+          <span data-icon="refresh" aria-hidden="true"></span>
+          <span>استعادة منتجات النموذج الأصلية</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============ out of stock ============ -->
+    <div class="adm-view" id="viewStock" role="tabpanel" aria-labelledby="tabStock" hidden>
+      <div class="oos-hero">
+        <b id="oosBig">0</b>
+        <span>منتج سال من المخزون</span>
+      </div>
+
+      <div class="plist" id="oosList" aria-live="polite"></div>
+
+      <h2 class="sec-t" id="lowTitle" hidden>قريب يخلص</h2>
+      <div class="plist" id="lowList"></div>
+
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>المنتج بلا مخزون يظهر في المتجر معلَّمًا «سال» ولا يمكن طلبه. زد المخزون باش يرجع للبيع.</span>
+      </p>
+    </div>
+
   </section>
 
 </main>
+
+<div class="adm-alert" id="alertBar" role="status" aria-live="polite" hidden>
+  <span data-icon="bell" aria-hidden="true"></span>
+  <span id="alertTxt">وصلت طلبية جديدة</span>
+  <span class="adm-alert-go">عرض</span>
+</div>
 
 <div class="adm-modal" id="modal" hidden>
   <div class="adm-modal-scrim" data-close-modal></div>
@@ -136,7 +293,18 @@
           <input id="fOld" type="number" inputmode="numeric" min="0" step="1" placeholder="بدون شارة">
         </div>
       </div>
-      <p class="hint">اترك «السعر قبل التخفيض» فارغًا فلا تظهر شارة «عرض». وإذا كتبت فيه سعرًا أعلى من السعر الحالي تظهر الشارة والسعر القديم مشطوبًا.</p>
+      <p class="hint">اترك «السعر قبل التخفيض» فارغًا فلا تظهر شارة «عرض».</p>
+
+      <div class="row2">
+        <div class="fld">
+          <label for="fStock">المخزون (0 = سال)</label>
+          <input id="fStock" type="number" inputmode="numeric" min="0" step="1" placeholder="60">
+        </div>
+        <div class="fld">
+          <label for="fMin">حد أدنى للطلب</label>
+          <input id="fMin" type="number" inputmode="numeric" min="1" step="1" placeholder="30">
+        </div>
+      </div>
 
       <div class="fld">
         <label for="fDesc">وصف قصير (اختياري)</label>
@@ -156,7 +324,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=20261222b"></script>
-<script src="admin.js?v=20261222b"></script>
+<script src="products.js?v=20261222c"></script>
+<script src="admin.js?v=20261222c"></script>
 </body>
 </html>
