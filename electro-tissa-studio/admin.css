@@ -1,0 +1,145 @@
+/* ============================================================
+   ELECTRO TISSA — store #2 · admin panel
+   Same ground, type and accent as the store; mobile first at 390.
+   ============================================================ */
+
+.adm-hdr .hdr-in{justify-content:space-between; gap:10px}
+.adm-hdr-act{display:flex; align-items:center; gap:8px}
+.adm-hdr-act .lbl{font-size:12.5px}
+@media (max-width:420px){ .adm-hdr-act .lbl{display:none} }
+
+.adm-main{padding-block:22px 70px; min-height:calc(100vh - 68px)}
+
+/* ---------- passcode gate ---------- */
+.gate{display:grid; place-items:center; padding-block:28px 10px}
+.gate-card{
+  width:100%; max-width:404px; background:var(--panel); border:1px solid var(--line);
+  border-radius:var(--r-lg); padding:26px 20px 20px; display:grid; gap:10px; justify-items:center; text-align:center;
+  box-shadow:var(--sh-2);
+}
+.gate-mark{width:52px; height:52px; border-radius:15px; background:var(--accent-soft); color:var(--accent); border:1px solid rgba(201,243,79,.35); display:grid; place-items:center}
+.gate-mark svg{width:24px; height:24px}
+.gate-card h1{font-size:20px; font-weight:700}
+.gate-sub{font-size:12.5px; color:var(--ink-3); max-width:28ch}
+.gate-card form{width:100%; display:grid; gap:10px; margin-top:8px; justify-items:stretch}
+.gate-lbl{font-size:11.5px; color:var(--ink-2); text-align:start}
+.pass{
+  height:52px; width:100%; text-align:center; letter-spacing:.42em; text-indent:.42em;
+  font-family:var(--font-d); font-size:20px; background:var(--surface-2); color:var(--ink);
+  border:1px solid var(--line-2); border-radius:var(--r-sm); outline:none; padding-inline:14px;
+  transition:border-color .16s, box-shadow .16s;
+}
+.pass::placeholder{color:var(--ink-3); letter-spacing:.2em}
+.pass:focus{border-color:var(--accent); box-shadow:0 0 0 4px rgba(201,243,79,.16)}
+.gate-err{font-size:11.5px; color:var(--bad)}
+.gate-hint{font-size:11px; color:var(--ink-3); margin-top:4px}
+.gate-hint b{color:var(--ink); font-weight:600; letter-spacing:.14em}
+
+/* ---------- panel head ---------- */
+.adm-head{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap; padding-block:18px 14px}
+.adm-head h1{font-size:clamp(21px,3vw,27px); font-weight:700}
+.adm-head .sub{font-size:12.5px; color:var(--ink-3); margin-top:4px}
+.adm-head .btn{height:42px; padding-inline:16px; font-size:13px}
+
+.adm-note{
+  display:flex; gap:9px; align-items:flex-start;
+  font-size:11.5px; line-height:1.65; color:var(--ink-2);
+  background:var(--accent-soft); border:1px solid rgba(201,243,79,.22);
+  border-radius:var(--r-sm); padding:10px 12px; margin-bottom:16px;
+}
+.adm-note svg{width:15px; height:15px; flex-shrink:0; color:var(--accent); margin-top:2px}
+
+/* ---------- product list ---------- */
+.adm-list{display:grid; gap:10px}
+.adm-item{
+  display:grid; grid-template-columns:60px 1fr; grid-template-areas:"thumb info" "acts acts";
+  gap:8px 12px; padding:10px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md);
+}
+@media (min-width:560px){
+  .adm-item{grid-template-columns:64px 1fr auto; grid-template-areas:"thumb info acts"; align-items:center; padding:12px}
+}
+.adm-thumb{grid-area:thumb; width:60px; aspect-ratio:1/1; object-fit:cover; border-radius:10px; background:var(--surface-2); border:1px solid var(--line)}
+@media (min-width:560px){ .adm-thumb{width:64px} }
+.adm-info{grid-area:info; min-width:0; display:grid; gap:3px; align-content:center}
+.adm-name{font-family:var(--font-b); font-size:13.5px; font-weight:600; line-height:1.45; color:var(--ink); overflow-wrap:anywhere}
+.adm-meta{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:11px; color:var(--ink-3)}
+.adm-meta .cat{color:var(--ink-2)}
+.adm-meta .dot{width:3px; height:3px; border-radius:50%; background:var(--ink-3)}
+.adm-price{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-top:1px}
+.adm-price .now{font-family:var(--font-d); font-size:14px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums}
+.adm-price .was{font-size:11.5px; color:var(--ink-3); text-decoration:line-through; font-variant-numeric:tabular-nums}
+.chip{font-size:10px; font-weight:600; padding:2px 7px; border-radius:var(--r-pill); background:var(--accent); color:var(--on-accent)}
+.adm-acts{grid-area:acts; display:flex; gap:8px; justify-content:flex-end}
+.mini{
+  height:34px; padding-inline:12px; border-radius:var(--r-pill); border:1px solid var(--line-2);
+  background:var(--surface-2); color:var(--ink-2); font-size:12px; font-weight:600;
+  display:inline-flex; align-items:center; gap:6px; cursor:pointer; transition:border-color .16s, color .16s;
+}
+.mini svg{width:14px; height:14px}
+.mini:hover{border-color:var(--accent); color:var(--accent)}
+.mini.danger:hover{border-color:var(--bad); color:var(--bad)}
+@media (max-width:559px){ .adm-acts .mini{flex:1; justify-content:center} }
+
+.adm-empty{
+  display:grid; justify-items:center; gap:8px; text-align:center; padding:44px 20px;
+  border:1px dashed var(--line-2); border-radius:var(--r-lg); color:var(--ink-2);
+}
+.adm-empty svg{width:26px; height:26px; color:var(--ink-3)}
+.adm-empty b{font-family:var(--font-d); font-size:15px}
+.adm-empty p{font-size:12.5px; color:var(--ink-3)}
+
+.adm-foot{margin-top:26px; padding-top:18px; border-top:1px solid var(--line)}
+
+/* ---------- form dialog ---------- */
+.adm-modal{position:fixed; inset:0; z-index:80; display:flex}
+.adm-modal[hidden]{display:none}
+.adm-modal-scrim{position:absolute; inset:0; background:rgba(0,0,0,.66); backdrop-filter:blur(3px); animation:fade .2s var(--ease)}
+.adm-modal-card{
+  position:relative; margin-block-start:auto; width:100%; max-height:94vh; overflow-y:auto;
+  background:var(--panel); border:1px solid var(--line); border-radius:18px 18px 0 0;
+  box-shadow:var(--sh-3); display:flex; flex-direction:column;
+  animation:admUp .26s var(--ease);
+}
+@media (min-width:640px){
+  .adm-modal{align-items:center; justify-content:center; padding:20px}
+  .adm-modal-card{margin:0; max-width:560px; border-radius:var(--r-lg); max-height:90vh; animation:fade .18s var(--ease)}
+}
+@keyframes admUp{from{transform:translateY(24px); opacity:.6} to{transform:none; opacity:1}}
+
+.adm-modal-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--panel); z-index:2}
+.adm-modal-head h2{font-size:15.5px; font-weight:600}
+.adm-modal-head .icon-btn{width:36px; height:36px}
+
+.adm-form{display:grid; gap:13px; padding:16px 16px 24px}
+.adm-form .fld input, .adm-form .fld select{height:44px}
+.adm-form .fld select{
+  border:1px solid var(--line-2); border-radius:var(--r-sm); background:var(--surface-2);
+  padding-inline:10px; font-size:13.5px; color:var(--ink); outline:none; cursor:pointer;
+}
+.adm-form .fld select:focus{border-color:var(--accent); box-shadow:0 0 0 4px rgba(201,243,79,.16)}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.hint{font-size:11px; line-height:1.65; color:var(--ink-3)}
+.modal-err{font-size:12px; color:var(--bad)}
+.adm-form-act{display:grid; gap:8px; margin-top:2px}
+
+/* photo picker */
+.photo{display:grid; grid-template-columns:88px 1fr; gap:12px; align-items:start}
+.photo-prev{
+  position:relative; width:88px; aspect-ratio:1/1; border-radius:12px; overflow:hidden; padding:0;
+  border:1px solid var(--line-2); background:var(--surface-2); cursor:pointer;
+}
+.photo-prev img{width:100%; height:100%; object-fit:cover}
+.photo-edit{
+  position:absolute; inset-inline:0; bottom:0; display:flex; align-items:center; justify-content:center; gap:4px;
+  background:rgba(7,8,10,.78); color:var(--ink); font-size:10px; padding:4px 2px;
+}
+.photo-edit svg{width:12px; height:12px}
+.photo-side{display:grid; gap:8px; align-content:start}
+.btn-sm{height:38px; font-size:12.5px; padding-inline:12px}
+.btn-sm svg{width:15px; height:15px}
+
+.photo-lib{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:10px; border:1px dashed var(--line-2); border-radius:var(--r-sm)}
+.photo-lib[hidden]{display:none}
+.lib-item{padding:0; border:1px solid var(--line); background:var(--surface-2); border-radius:8px; overflow:hidden; cursor:pointer; aspect-ratio:1/1}
+.lib-item img{width:100%; height:100%; object-fit:cover}
+.lib-item[aria-pressed="true"]{border-color:var(--accent); box-shadow:0 0 0 2px rgba(201,243,79,.35)}
