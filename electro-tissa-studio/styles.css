@@ -422,3 +422,39 @@ input,select,textarea{font:inherit; color:inherit}
 .stp button[data-step="1"]:not(:disabled){color:var(--accent)}
 .stp button[data-step="1"]:hover:not(:disabled){background:var(--accent-soft)}
 :focus-visible{outline-color:var(--accent)}
+
+/* ---------- press feel ----------
+   Controls only: no text selection, no blue tap highlight, no callout
+   on long-press. Body copy stays selectable so a customer can still
+   copy an address or a phone number. Presses answer with a small
+   scale / opacity change instead of the browser's highlight.        */
+button, a, [role="button"], select, summary,
+.btn, .icon-btn, .cart-btn, .cat, .add-btn, .stp, .stp button,
+.search, .search input, .search-clear, .card-media, .card-name,
+.cart-thumb, .cart-name, .cart-remove, .link-btn, .field-inline select,
+.menu-list a, .menu-list button, .sheet button, .sheet a,
+.ftr a, .ftr button, .ftr-links a, .ftr-links button, .ftr-note a,
+.adm-hdr a, .mini, .photo-prev, .lib-item {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* things worth copying stay copyable inside those controls */
+.ltr, .code-chip, .track-head b, .adm-note, .gate-hint b {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
+
+.btn:active{transform:translateY(1px) scale(.985)}
+.cat:active, .icon-btn:active, .cart-btn:active, .add-btn:active, .link-btn:active,
+.mini:active, .cart-thumb:active, .card-media:active, .cart-remove:active,
+.search-clear:active, .photo-prev:active, .lib-item:active, .card-name:active{
+  transform:scale(.96);
+}
+.stp button{transition:background .14s, transform .12s var(--ease)}
+.stp button:active:not(:disabled){transform:scale(.9)}
+a:active, button:active{opacity:.88}
+.menu-list a:active, .menu-list button:active{background:var(--surface-2); opacity:1}
