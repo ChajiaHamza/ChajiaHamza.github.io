@@ -10,6 +10,15 @@
 
 .adm-main{padding-block:22px 70px; min-height:calc(100vh - 68px)}
 
+/* a display rule on a component must never win over the hidden attribute */
+.adm [hidden]{display:none !important}
+
+/* form controls carry a default intrinsic width; without these the two-column
+   rows overflow a 390 screen and the sheet scrolls sideways */
+.adm-form, .adm-form .fld, .row2, .photo, .photo-side, .adm-modal-card{min-width:0}
+.adm-form .fld input, .adm-form .fld select, .adm-form .fld textarea{width:100%; min-width:0}
+.photo-side .btn{width:100%}
+
 /* ---------- passcode gate ---------- */
 .gate{display:grid; place-items:center; padding-block:28px 10px}
 .gate-card{
@@ -97,7 +106,7 @@
 .adm-modal-card{
   position:relative; margin-block-start:auto; width:100%; max-height:94vh; overflow-y:auto;
   background:var(--panel); border:1px solid var(--line); border-radius:18px 18px 0 0;
-  box-shadow:var(--sh-3); display:flex; flex-direction:column;
+  box-shadow:var(--sh-3); display:flex; flex-direction:column; overflow-x:hidden;
   animation:admUp .26s var(--ease);
 }
 @media (min-width:640px){
