@@ -39,35 +39,14 @@ const CONFIG = {
   img: "https://chajiahamza.github.io/electro-tissa/images/"
 };
 
-const PRODUCTS = [
-  { id:"n105", name:"نوكيا 105", cat:"الهواتف", price:199, old:249, stock:58, min:34, img:"nokia-105-560.jpg",
-    desc:"هاتف نوكيا 105 بشاشة ملوّنة، بطارية تدوم أيامًا، ولوحة مفاتيح كبيرة سهلة في الكتابة.",
-    specs:["شاشة ملوّنة 1.8 بوصة","بطارية تدوم طويلًا","مصباح وراديو FM"] },
-  { id:"n1202", name:"نوكيا 1202", cat:"الهواتف", price:179, old:null, stock:72, min:47, img:"nokia-1202-560.jpg",
-    desc:"نوكيا 1202 بسيط وسهل، شاشة واضحة وصوت عالٍ. مناسب للاستعمال اليومي أو كهاتف ثانٍ.",
-    specs:["شاشة واضحة","صوت عالٍ","خفيف في الجيب"] },
-  { id:"n1280", name:"نوكيا 1280", cat:"الهواتف", price:249, old:279, stock:66, min:41, img:"nokia-1280-560.jpg",
-    desc:"نوكيا 1280 خفيف في الجيب، لوحة مفاتيح كبيرة وشاشة ملوّنة. بطارية تدوم طويلًا.",
-    specs:["لوحة مفاتيح كبيرة","شاشة ملوّنة","بطارية طويلة العمر"] },
-  { id:"itel", name:"itel it2163", cat:"الهواتف", price:189, old:null, stock:55, min:38, img:"itel-it2163-560.jpg",
-    desc:"itel it2163 براديو FM بدون سماعات وبطارية 1000mAh. هاتف عملي بسعر مناسب.",
-    specs:["راديو FM بدون سماعات","بطارية 1000mAh","هاتف عملي"] },
-  { id:"cable-lightning", name:"كابل USB-C إلى Lightning", cat:"الكابلات", price:79, old:99, stock:84, min:50, img:"cable-lightning-560.jpg",
-    desc:"كابل متين للشحن ونقل البيانات، يعمل مع الآيفون والأجهزة التي تحتوي منفذ Lightning.",
-    specs:["شحن ونقل بيانات","متين","مناسب للآيفون"] },
-  { id:"cable-usbc", name:"كابل USB-C إلى USB-C", cat:"الكابلات", price:79, old:null, stock:49, min:31, img:"cable-usbc-560.jpg",
-    desc:"كابل USB-C إلى USB-C للشحن السريع ونقل الملفات. طول مناسب للاستعمال اليومي.",
-    specs:["شحن سريع","نقل ملفات","طول مناسب"] },
-  { id:"charger-25w", name:"شاحن USB-C 25 واط", cat:"الشواحن", price:149, old:null, stock:70, min:43, img:"charger-25w-560.jpg",
-    desc:"شاحن 25 واط بمنفذ USB-C، يشحن الهاتف بسرعة ويبقى باردًا. صالح للهواتف والأجهزة الصغيرة.",
-    specs:["25 واط","منفذ USB-C","يبقى باردًا"] },
-  { id:"watch-z16", name:"ساعة Z16 Pro الذكية", cat:"الإكسسوارات", price:299, old:349, stock:52, min:36, img:"watch-z16pro-560.jpg",
-    desc:"ساعة Z16 Pro الذكية: إشعارات، قياس النبض والخطوات، وبطارية تدوم. تأتي مع شاحن.",
-    specs:["إشعارات","نبض وخطوات","تأتي مع شاحن"] }
-];
-
+const DEFAULT_PRODUCTS = Array.isArray(window.ET_DEFAULT_PRODUCTS) ? window.ET_DEFAULT_PRODUCTS : [];
 const CAT_ICONS = { "الهواتف":"phone", "الكابلات":"cable", "الشواحن":"charger", "الإكسسوارات":"watch" };
-const CATS = ["الكل", ...new Set(PRODUCTS.map(p => p.cat))];
+/* The product list is owned by admin.html: it saves the whole list
+   under ADMIN_KEY on this device. With no admin edit the store runs
+   on DEFAULT_PRODUCTS exactly as before. */
+const ADMIN_KEY = "et3-products";
+let PRODUCTS = [];
+let CATS = ["الكل"];
 
 /* ---------------- helpers ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -77,10 +56,44 @@ const money = n => `${n} ${CONFIG.currency}`;
 const digits = s => String(s || "").replace(/\D/g, "");
 const ico = (name, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 const byId = id => PRODUCTS.find(p => p.id === id);
-const imgUrl = p => CONFIG.img + p.img;
+const PLACEHOLDER_IMG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560"><rect width="560" height="560" fill="#1F242A"/><g fill="none" stroke="#8E959D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M305 150 205 322h82l-22 118 120-192h-88z"/></g></svg>');
+const imgUrl = p => !p.img ? PLACEHOLDER_IMG : (/^(https?:|data:|blob:)/i.test(p.img) ? p.img : CONFIG.img + p.img);
 
 function readLS(k, fb){ try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } }
 function writeLS(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+/* ---------------- product store ---------------- */
+function normalizeProduct(p){
+  if (!p || typeof p !== "object") return null;
+  const name = String(p.name || "").trim();
+  const price = Number(p.price);
+  if (!name || !Number.isFinite(price) || price < 0) return null;
+  const old = Number(p.old);
+  const stock = Number(p.stock), min = Number(p.min);
+  return {
+    id: String(p.id || ("p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))),
+    name: name,
+    cat: String(p.cat || "الإكسسوارات"),
+    price: Math.round(price),
+    old: Number.isFinite(old) && old > price ? Math.round(old) : null,
+    stock: Number.isFinite(stock) ? Math.max(0, Math.round(stock)) : 60,
+    min: Number.isFinite(min) && min > 0 ? Math.round(min) : 30,
+    img: String(p.img || ""),
+    desc: String(p.desc || ""),
+    specs: Array.isArray(p.specs) ? p.specs.map(String) : []
+  };
+}
+function loadProducts(){
+  const saved = readLS(ADMIN_KEY, null);
+  if (Array.isArray(saved) && saved.length){
+    const list = saved.map(normalizeProduct).filter(Boolean);
+    if (list.length) return list;
+  }
+  return DEFAULT_PRODUCTS.map(p => Object.assign({}, p, { specs: (p.specs || []).slice() }));
+}
+function refreshCats(){ CATS = ["الكل", ...new Set(PRODUCTS.map(p => p.cat))]; }
+PRODUCTS = loadProducts();
+refreshCats();
 
 /* ---------------- state ---------------- */
 let cart = {};
@@ -88,6 +101,7 @@ let state = { cat: "الكل", q: "", sort: "featured" };
 let lastOrder = null;
 
 function loadCart(){
+  cart = {};
   const saved = readLS("et3-cart", {});
   if (saved && typeof saved === "object"){
     Object.entries(saved).forEach(([id, q]) => {
@@ -158,7 +172,7 @@ function filtered(){
   const q = state.q.trim().toLowerCase();
   let list = PRODUCTS.filter(p => {
     const inCat = state.cat === "الكل" || p.cat === state.cat;
-    const hay = (p.name + " " + p.cat + " " + p.desc + " " + p.specs.join(" ")).toLowerCase();
+    const hay = (p.name + " " + p.cat + " " + (p.desc || "") + " " + (p.specs || []).join(" ")).toLowerCase();
     return inCat && (!q || hay.includes(q));
   });
   if (state.sort === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
@@ -276,8 +290,8 @@ function renderProduct(id){
           <span class="price">${money(p.price)}</span>
           ${hasOff ? `<span class="price-old">${money(p.old)}</span><span class="save">توفير ${money(p.old - p.price)}</span>` : ""}
         </div>
-        <p class="pv-desc">${esc(p.desc)}</p>
-        <ul class="pv-desc">${p.specs.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+        <p class="pv-desc">${esc(p.desc || "")}</p>
+        <ul class="pv-desc">${(p.specs || []).map(s => `<li>${esc(s)}</li>`).join("")}</ul>
 
         <div class="pv-buy">
           ${out ? `<button class="btn btn-ghost btn-block" disabled>غير متوفر حاليًا</button>` : `
@@ -651,6 +665,13 @@ function openTrack(){
     });
 }
 
+/* ---------------- shell counts ---------------- */
+function syncFacts(){
+  const fp = $("#factProducts"), fc = $("#factCats");
+  if (fp) fp.textContent = String(PRODUCTS.length);
+  if (fc) fc.textContent = String(Math.max(0, CATS.length - 1));
+}
+
 /* ---------------- router ---------------- */
 const VIEWS = { home:"#view-home", product:"#view-product", cart:"#view-cart", checkout:"#view-checkout", done:"#view-done" };
 
@@ -796,6 +817,15 @@ function wireEvents(){
     if (e.target.id === "coForm") submitOrder(e);
   });
   window.addEventListener("hashchange", route);
+  window.addEventListener("storage", e => {
+    if (e.key !== ADMIN_KEY) return;
+    PRODUCTS = loadProducts();
+    refreshCats();
+    loadCart();
+    renderCats(); renderGrid(); syncCart(); syncFacts();
+    const cur = location.hash.split("/")[2];
+    if (location.hash.startsWith("#/p/") && !byId(cur)) location.hash = "#/";
+  });
 }
 
 /* ---------------- boot ---------------- */
@@ -807,6 +837,7 @@ function boot(){
   renderCats();
   renderGrid();
   syncCart();
+  syncFacts();
   route();
   wireEvents();
 }
