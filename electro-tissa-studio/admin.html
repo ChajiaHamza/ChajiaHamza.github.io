@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم — ELECTRO TISSA</title>
+<meta name="description" content="لوحة تحكم نموذج متجر ELECTRO TISSA: إضافة وتعديل وحذف المنتجات.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07080A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314120F'/%3E%3Cpath d='M37 8 21 36h10l-3 20 19-30H33z' fill='%23F7F5F0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="adm">
+
+<header class="hdr adm-hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html" aria-label="ELECTRO TISSA — المتجر">
+      <span class="brand-mark" aria-hidden="true" data-icon="bolt"></span>
+      <span class="brand-txt">
+        <b>ELECTRO TISSA</b>
+        <i>لوحة التحكم</i>
+      </span>
+    </a>
+    <div class="adm-hdr-act">
+      <a class="icon-btn wide" href="index.html">
+        <span data-icon="arrow" aria-hidden="true"></span>
+        <span class="lbl">عرض المتجر</span>
+      </a>
+      <button type="button" class="icon-btn" id="lockBtn" hidden aria-label="قفل اللوحة" title="قفل اللوحة" data-icon="lock"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap adm-main" id="main">
+
+  <section class="gate" id="gate" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <span class="gate-mark" aria-hidden="true" data-icon="lock"></span>
+      <h1 id="gateTitle">لوحة تحكم المتجر</h1>
+      <p class="gate-sub">أدخل رمز الدخول لتعديل منتجات المتجر.</p>
+      <form id="gateForm" novalidate>
+        <label class="gate-lbl" for="pass">رمز الدخول</label>
+        <input id="pass" class="pass" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="• • • •" aria-describedby="gateErr">
+        <p class="gate-err" id="gateErr" hidden>الرمز غير صحيح، جرّب من جديد.</p>
+        <button class="btn btn-primary btn-block" type="submit">دخول</button>
+      </form>
+      <p class="gate-hint">رمز النموذج التجريبي: <b class="ltr">1234</b></p>
+    </div>
+  </section>
+
+  <section id="panel" hidden aria-labelledby="panelTitle">
+    <div class="adm-head">
+      <div>
+        <h1 id="panelTitle">المنتجات</h1>
+        <p class="sub" id="admCount"></p>
+      </div>
+      <button class="btn btn-primary" id="addBtn" type="button">
+        <span data-icon="plus" aria-hidden="true"></span>
+        <span>منتج جديد</span>
+      </button>
+    </div>
+
+    <p class="adm-note">
+      <span data-icon="info" aria-hidden="true"></span>
+      <span>نموذج تجريبي: التعديلات تُحفظ على هذا الجهاز وحده. النسخة الحقيقية تحفظ في قاعدة بيانات وتظهر لكل الزوار.</span>
+    </p>
+
+    <div class="adm-list" id="list" aria-live="polite"></div>
+
+    <div class="adm-foot">
+      <button class="link-btn" id="resetBtn" type="button">
+        <span data-icon="refresh" aria-hidden="true"></span>
+        <span>استعادة منتجات النموذج الأصلية</span>
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<div class="adm-modal" id="modal" hidden>
+  <div class="adm-modal-scrim" data-close-modal></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <header class="adm-modal-head">
+      <h2 id="mTitle">منتج جديد</h2>
+      <button type="button" class="icon-btn" data-close-modal aria-label="إغلاق" data-icon="close"></button>
+    </header>
+
+    <form id="pForm" class="adm-form" novalidate>
+      <div class="photo">
+        <button class="photo-prev" type="button" id="photoPrev" aria-label="تغيير صورة المنتج">
+          <img id="photoImg" alt="صورة المنتج" width="200" height="200">
+          <span class="photo-edit"><span data-icon="image" aria-hidden="true"></span><span>تغيير</span></span>
+        </button>
+        <div class="photo-side">
+          <input type="file" id="photoFile" accept="image/*" hidden>
+          <button class="btn btn-ghost btn-sm" type="button" id="photoPick">
+            <span data-icon="phone" aria-hidden="true"></span>
+            <span>صورة من الهاتف</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" type="button" id="photoLibBtn" aria-expanded="false">
+            <span data-icon="box" aria-hidden="true"></span>
+            <span>من صور المتجر</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="photo-lib" id="photoLib" hidden></div>
+
+      <div class="fld">
+        <label for="fName">اسم المنتج <span class="req">*</span></label>
+        <input id="fName" placeholder="مثال: شاحن USB-C 20 واط" autocomplete="off">
+      </div>
+
+      <div class="row2">
+        <div class="fld">
+          <label for="fCat">القسم</label>
+          <select id="fCat"></select>
+        </div>
+        <div class="fld">
+          <label for="fNewCat">قسم جديد</label>
+          <input id="fNewCat" placeholder="اكتب اسم قسم جديد" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="fld">
+          <label for="fPrice">السعر (د.م) <span class="req">*</span></label>
+          <input id="fPrice" type="number" inputmode="numeric" min="0" step="1" placeholder="199">
+        </div>
+        <div class="fld">
+          <label for="fOld">شارة العرض: السعر قبل التخفيض</label>
+          <input id="fOld" type="number" inputmode="numeric" min="0" step="1" placeholder="بدون شارة">
+        </div>
+      </div>
+      <p class="hint">اترك «السعر قبل التخفيض» فارغًا فلا تظهر شارة «عرض». وإذا كتبت فيه سعرًا أعلى من السعر الحالي تظهر الشارة والسعر القديم مشطوبًا.</p>
+
+      <div class="fld">
+        <label for="fDesc">وصف قصير (اختياري)</label>
+        <textarea id="fDesc" placeholder="سطر أو سطران يظهران في صفحة المنتج"></textarea>
+      </div>
+
+      <p class="hint" id="minHint"></p>
+      <p class="modal-err" id="formErr" hidden></p>
+
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="submit" id="saveBtn">حفظ المنتج</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-modal>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="products.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
