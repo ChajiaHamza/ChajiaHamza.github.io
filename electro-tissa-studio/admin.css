@@ -256,6 +256,18 @@
 .prow-stock .stp button.plus{color:var(--accent)}
 .prow-stock .stp button.plus:hover{background:var(--accent-soft)}
 
+/* base pill button used inside product and stock rows */
+.mini{
+  height:34px; padding-inline:12px; border-radius:var(--r-pill); border:1px solid var(--line-2);
+  background:var(--surface-2); color:var(--ink-2); font-size:12px; font-weight:600;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;
+  transition:border-color .16s, color .16s, background .16s;
+}
+.mini svg{width:14px; height:14px}
+.mini:hover{border-color:var(--accent); color:var(--accent)}
+.mini.danger:hover{border-color:var(--bad); color:var(--bad)}
+.mini:only-child{grid-column:1 / -1}
+
 .prow-acts{grid-area:acts; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding-top:2px}
 .prow-acts .mini{height:32px; justify-content:center; font-size:11px}
 .prow-acts .mini svg{width:13px; height:13px}
