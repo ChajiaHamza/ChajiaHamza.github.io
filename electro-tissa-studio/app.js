@@ -517,7 +517,7 @@ function submitOrder(e){
   const msg = buildMessage(v, code);
   const order = { code, ts: Date.now(), waSent: false, items, total, name: v.name, phone: v.phone, city: v.city, addr: v.addr, note: v.note, msg };
   const all = readLS("et3-orders", []);
-  writeLS("et3-orders", [order, ...(Array.isArray(all) ? all : [])].slice(0, 20));
+  writeLS("et3-orders", [order, ...(Array.isArray(all) ? all : [])].slice(0, 200));
   writeLS("et3-customer", { name: v.name, phone: v.phone, city: v.city, addr: v.addr });
   lastOrder = order;
   clearCart();
