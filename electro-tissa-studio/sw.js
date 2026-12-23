@@ -1,7 +1,7 @@
 /* ELECTRO TISSA — store #2 service worker.
    Network first, so a demo never shows a stale price. The admin panel
    is never cached at all: it must always be the live file. */
-const CACHE = "et3-shell-20261223c";
+const CACHE = "et3-shell-20261224a";
 const CORE = ["./", "index.html", "app.js", "products.js", "styles.css", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", event => {
