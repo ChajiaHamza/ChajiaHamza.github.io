@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261223a">
-<link rel="stylesheet" href="admin.css?v=20261223a">
+<link rel="stylesheet" href="styles.css?v=20261223b">
+<link rel="stylesheet" href="admin.css?v=20261223b">
 </head>
 <body class="adm">
 
@@ -72,6 +72,17 @@
           <span class="tb-ico" data-icon="alert" aria-hidden="true"></span>
           <span class="tb-t">النواقص</span>
           <span class="tb-badge warn" id="badgeStock" hidden>0</span>
+          <span class="tb-badge low" id="badgeLow" hidden>0</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabCustomers" role="tab" aria-selected="false" aria-controls="viewCustomers" data-tab="customers">
+          <span class="tb-ico" data-icon="user" aria-hidden="true"></span>
+          <span class="tb-t">العملاء</span>
+          <span class="tb-count" id="countCustomers">0</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabCodes" role="tab" aria-selected="false" aria-controls="viewCodes" data-tab="codes">
+          <span class="tb-ico" data-icon="copy" aria-hidden="true"></span>
+          <span class="tb-t">الخصومات</span>
+          <span class="tb-badge warn" id="badgeCodes" hidden>0</span>
         </button>
       </div>
     </div>
@@ -200,6 +211,18 @@
         </button>
       </div>
 
+      <div class="tools-row">
+        <button type="button" class="mini" id="importBtn">
+          <span data-icon="box" aria-hidden="true"></span><span>استيراد من Excel / CSV</span>
+        </button>
+        <button type="button" class="mini" id="bulkBtn">
+          <span data-icon="chart" aria-hidden="true"></span><span>تغيير جماعي للأسعار</span>
+        </button>
+        <button type="button" class="mini" id="bulkUndo" hidden>
+          <span data-icon="refresh" aria-hidden="true"></span><span>تراجع عن تغيير الأسعار</span>
+        </button>
+      </div>
+
       <div class="plist" id="prodList" aria-live="polite"></div>
 
       <div class="adm-foot">
@@ -223,12 +246,64 @@
 
       <div class="plist" id="oosList" aria-live="polite"></div>
 
-      <h2 class="sec-t" id="lowTitle" hidden>قارب على النفاد</h2>
+      <h2 class="sec-t" id="lowTitle" hidden>تنبيه المخزون · خمس قطع أو أقل</h2>
       <div class="plist" id="lowList"></div>
 
       <p class="adm-note">
         <span data-icon="info" aria-hidden="true"></span>
         <span>المنتج الذي نفد مخزونه، أو نزل تحت حدّه الأدنى، يظهر في المتجر «نفدت الكمية» ولا يمكن طلبه. أضف إلى المخزون ليعود للبيع.</span>
+      </p>
+    </div>
+
+    <!-- ============ customers ============ -->
+    <div class="adm-view" id="viewCustomers" role="tabpanel" aria-labelledby="tabCustomers" hidden>
+      <div class="search-box">
+        <span data-icon="search" aria-hidden="true"></span>
+        <input id="custQ" type="search" placeholder="ابحث بالاسم أو رقم الهاتف" aria-label="البحث في العملاء" autocomplete="off">
+      </div>
+      <div class="list-head"><p class="sub" id="custCount"></p></div>
+      <div class="plist" id="custList" aria-live="polite"></div>
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>هذه القائمة مبنية من الطلبات المحفوظة على هذا الجهاز، مجمّعة حسب رقم الهاتف. زر واتساب يفتح محادثة مع العميل من نفس الجهاز.</span>
+      </p>
+    </div>
+
+    <!-- ============ discount codes ============ -->
+    <div class="adm-view" id="viewCodes" role="tabpanel" aria-labelledby="tabCodes" hidden>
+      <form class="card-blk code-form" id="codeForm" novalidate>
+        <div class="blk-head"><h2>رمز خصم جديد</h2><span class="blk-sub">يُطبَّق في سلة المتجر</span></div>
+        <div class="row2">
+          <div class="fld">
+            <label for="cCode">الرمز</label>
+            <input id="cCode" placeholder="مثال: TISSA10" autocomplete="off" dir="ltr">
+          </div>
+          <div class="fld">
+            <label for="cType">نوع الخصم</label>
+            <select id="cType">
+              <option value="percent">نسبة مئوية %</option>
+              <option value="amount">مبلغ ثابت (د.م)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="fld">
+            <label for="cVal">القيمة</label>
+            <input id="cVal" type="number" inputmode="numeric" min="1" step="1" placeholder="10">
+          </div>
+          <div class="fld">
+            <label for="cMin">أدنى مجموع (اختياري)</label>
+            <input id="cMin" type="number" inputmode="numeric" min="0" step="1" placeholder="بدون حد">
+          </div>
+        </div>
+        <p class="modal-err" id="codeErr" hidden></p>
+        <button class="btn btn-primary btn-block" type="submit">إضافة الرمز</button>
+      </form>
+
+      <div class="plist" id="codeList" aria-live="polite"></div>
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>الرموز تُحفظ على هذا الجهاز، ويقرأها المتجر من نفس المتصفح. الرمز الموقوف لا يُقبل في السلة.</span>
       </p>
     </div>
 
@@ -347,9 +422,75 @@
   </div>
 </div>
 
+<div class="adm-modal" id="impModal" hidden>
+  <div class="adm-modal-scrim" data-close-imp></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="impTitle">
+    <header class="adm-modal-head">
+      <h2 id="impTitle">استيراد منتجات</h2>
+      <button type="button" class="icon-btn" data-close-imp aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <div class="adm-form">
+      <p class="hint">ارفع ملف CSV أو Excel (xlsx) فيه صف عنوان. نطابق الأعمدة تلقائيًا ويمكنك تغييرها.</p>
+      <input type="file" id="impFile" accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      <button class="btn btn-ghost btn-block" type="button" id="impPick">
+        <span data-icon="box" aria-hidden="true"></span><span>اختيار ملف</span>
+      </button>
+      <p class="hint" id="impFileLbl"></p>
+      <div class="map-grid" id="impMap" hidden></div>
+      <div id="impPreview" hidden>
+        <div class="blk-head"><h2>معاينة</h2><span class="blk-sub" id="impSummary"></span></div>
+        <div class="imp-table-wrap"><table class="imp-table" id="impTable"></table></div>
+        <div id="impSkipped" class="imp-skipped"></div>
+      </div>
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="button" id="impSave" disabled>استيراد المنتجات</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-imp>إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="adm-modal" id="bulkModal" hidden>
+  <div class="adm-modal-scrim" data-close-bulk></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
+    <header class="adm-modal-head">
+      <h2 id="bulkTitle">تغيير جماعي للأسعار</h2>
+      <button type="button" class="icon-btn" data-close-bulk aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <div class="adm-form">
+      <div class="row2">
+        <div class="fld">
+          <label for="bScope">النطاق</label>
+          <select id="bScope"><option value="">كل المنتجات</option></select>
+        </div>
+        <div class="fld">
+          <label for="bMode">الطريقة</label>
+          <select id="bMode">
+            <option value="percent">نسبة مئوية %</option>
+            <option value="amount">مبلغ ثابت (د.م)</option>
+          </select>
+        </div>
+      </div>
+      <div class="fld">
+        <label for="bVal">القيمة (سالب للتخفيض، موجب للزيادة)</label>
+        <input id="bVal" type="number" inputmode="numeric" step="1" placeholder="مثال: -10 أو 20">
+      </div>
+      <p class="hint">المعاينة تُظهر السعر الحالي والسعر الجديد قبل التطبيق. بعد التطبيق يبقى زر التراجع متاحًا.</p>
+      <div id="bulkPreview"></div>
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="button" id="bulkApply" disabled>تطبيق التغيير</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-bulk>إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="printArea" aria-hidden="true"></div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=20261223a"></script>
-<script src="admin.js?v=20261223a"></script>
+<script src="products.js?v=20261223b"></script>
+<script src="admin.js?v=20261223b"></script>
+<script src="admin-plus.js?v=20261223b"></script>
 </body>
 </html>
