@@ -158,6 +158,7 @@ const FR = {
   "rel": "Dans la même catégorie", "bundle": "Offre duo", "bundle.add": "Ajouter l'offre au panier",
   "bundle.instead": "au lieu de", "bundle.save": "économie", "bundle.out": "Un des produits est indisponible.",
   "price": "Prix", "price.from": "de", "price.to": "à", "price.clear": "effacer",
+  "price.min": "Min (DH)", "price.max": "Max (DH)", "apply": "Appliquer", "clearAll": "Effacer les filtres",
   "share.wa": "Partager sur WhatsApp", "search.clear": "Effacer la recherche",
   "filters.brand": "Marque", "filters.all": "Tout",
   "msg.quick": "*Commande rapide — ", "maxqty": "Quantité maximale disponible :", "removed": "Retiré du panier",
@@ -213,7 +214,6 @@ function applyLang(){
                 : [["اختر المنتجات", "أضف ما تريد إلى السلة. لكل منتج حد أدنى للكمية مكتوب عليه."], ["أدخل المعلومات", "الاسم، الهاتف، المدينة والعنوان — حتى يعرف المتجر إلى أين يُرسل."], ["أرسل عبر واتساب", "تُنشأ رسالة تحتوي الطلب كاملًا، وتُرسلها إلى رقم المتجر."]];
   steps.forEach((li, i) => { const b = li.querySelector("b"), pEl = li.querySelector("p"); if (b && st[i]) b.textContent = st[i][0]; if (pEl && st[i]) pEl.textContent = st[i][1]; });
   setText(".shop-head h2", fr ? FR.products : "المنتجات");
-  setText(".shop-head .field-inline span", fr ? FR.sort : "ترتيب");
   const q = $("#q"); if (q) q.placeholder = fr ? FR.search : "ابحث عن منتج… نوكيا، كابل، شاحن";
   const ge = $("#gridEmpty");
   if (ge){ const b = ge.querySelector("b"), pEl = ge.querySelector("p"), btn = ge.querySelector("button");
@@ -238,14 +238,7 @@ function applyLang(){
   if (admLink) admLink.textContent = fr ? FR["ftr.admin"] : "لوحة التحكم";
   const langBtn = $("#langBtn");
   if (langBtn){ langBtn.textContent = fr ? "AR" : "FR"; langBtn.setAttribute("aria-label", fr ? "التبديل إلى العربية" : "Passer en français"); }
-  const sortOpts = $$("#sortSel option");
-  const sortLabels = fr ? ["Recommandé", "Prix : croissant", "Prix : décroissant", "Nom"] : ["المقترح", "السعر: من الأقل", "السعر: من الأعلى", "الاسم"];
-  sortOpts.forEach((o, i) => { if (sortLabels[i]) o.textContent = sortLabels[i]; });
-  const pf = $(".pf-lbl"); if (pf) pf.textContent = fr ? FR.price : "السعر";
-  const pmin = $("#priceMin"), pmax = $("#priceMax"), pclr = $("#priceClear");
-  if (pmin) pmin.placeholder = fr ? FR["price.from"] : "من";
-  if (pmax) pmax.placeholder = fr ? FR["price.to"] : "إلى";
-  if (pclr) pclr.textContent = fr ? FR["price.clear"] : "مسح";
+  paintSortBtn();
   if (typeof renderCats === "function"){ renderCats(); renderBrands(); }
   if (typeof renderGrid === "function") renderGrid();
   syncCartBar();
@@ -441,6 +434,7 @@ function filtered(){
   if (state.sort === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
   if (state.sort === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
   if (state.sort === "name") list = [...list].sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  if (state.sort === "newest") list = [...list].reverse();
   return list;
 }
 
@@ -1074,6 +1068,73 @@ function route(){
 }
 
 /* ---------------- events ---------------- */
+/* ---------------- sort + price sheet ----------------
+   One control for ordering and price: the sheet holds the four
+   choices, the من / إلى fields, one تطبيق and a clear link. The
+   button carries the chosen sort, and a lime dot marks an active
+   price range so the filter is visible without opening it. */
+const SORT_KEYS = ["featured", "price-asc", "price-desc", "newest"];
+const SORT_LABELS = {
+  ar: { featured: "المقترح", "price-asc": "الثمن من الأرخص", "price-desc": "الثمن من الأغلى", newest: "الأحدث" },
+  fr: { featured: "Recommandé", "price-asc": "Prix croissant", "price-desc": "Prix décroissant", newest: "Nouveautés" }
+};
+const sortLabel = k => (SORT_LABELS[lang] || SORT_LABELS.ar)[k] || k;
+const priceActive = () => state.min !== null || state.max !== null;
+
+function paintSortBtn(){
+  const lbl = $("#sortLabel"), dot = $("#sortDot");
+  if (!lbl) return;
+  lbl.textContent = state.sort === "featured" ? t("sort", "ترتيب") : sortLabel(state.sort);
+  if (dot) dot.hidden = !priceActive();
+}
+
+function closeSortSheet(){
+  const sheet = $("#sheet");
+  closeSheet();
+  sheet.classList.remove("sheet--bottom");
+  $("#sortBtn")?.setAttribute("aria-expanded", "false");
+}
+
+function openSortSheet(){
+  const sheet = $("#sheet");
+  const btn = $("#sortBtn");
+  sheet.classList.add("sheet--bottom");
+  btn?.setAttribute("aria-expanded", "true");
+  const rows = SORT_KEYS.map(k =>
+    `<button type="button" class="opt" data-sort="${k}" aria-pressed="${state.sort === k}"><span>${esc(sortLabel(k))}</span>${ico("check")}</button>`).join("");
+  openSheet(t("sort", "ترتيب"), `
+    <div class="opt-list">${rows}</div>
+    <div class="sheet-sep"></div>
+    <div class="pf-fields">
+      <div class="fld"><label for="mMin">${t("price.min", "من (د.م)")}</label><input id="mMin" type="number" inputmode="numeric" min="0" placeholder="0" value="${state.min === null ? "" : state.min}"></div>
+      <div class="fld"><label for="mMax">${t("price.max", "إلى (د.م)")}</label><input id="mMax" type="number" inputmode="numeric" min="0" placeholder="500" value="${state.max === null ? "" : state.max}"></div>
+    </div>
+    <button class="btn btn-primary btn-block" type="button" id="mApply">${t("apply", "تطبيق")}</button>
+    <button type="button" class="sheet-clear" id="mClear">${t("clearAll", "حيد الفلاتر")}</button>
+  `, () => {
+    setTimeout(() => { const c = document.querySelector(".sheet-head [data-close-sheet]"); if (c) c.focus({ preventScroll: true }); }, 40);
+    $$("#sheetBody .opt").forEach(o => o.addEventListener("click", () => {
+      $$("#sheetBody .opt").forEach(x => x.setAttribute("aria-pressed", x === o ? "true" : "false"));
+      $("#sortSel").value = o.getAttribute("data-sort");
+    }));
+    $("#mApply").addEventListener("click", () => {
+      const mn = $("#mMin").value.trim(), mx = $("#mMax").value.trim();
+      const nMin = Number(mn), nMax = Number(mx);
+      state.min = mn !== "" && Number.isFinite(nMin) ? nMin : null;
+      state.max = mx !== "" && Number.isFinite(nMax) ? nMax : null;
+      state.sort = $("#sortSel").value || "featured";
+      closeSortSheet();
+      renderGrid(); paintSortBtn();
+    });
+    $("#mClear").addEventListener("click", () => {
+      state.min = null; state.max = null; state.sort = "featured";
+      $("#sortSel").value = "featured";
+      closeSortSheet();
+      renderGrid(); paintSortBtn();
+    });
+  });
+}
+
 function wireEvents(){
   document.addEventListener("click", e => {
     const t = e.target;
@@ -1248,24 +1309,11 @@ function wireEvents(){
   $("#resetFilters").addEventListener("click", () => {
     state = { cat:"الكل", brand:"الكل", min:null, max:null, q:"", sort:"featured" };
     $("#q").value = ""; $("#qClear").hidden = true; $("#sortSel").value = "featured";
-    if ($("#priceMin")) $("#priceMin").value = "";
-    if ($("#priceMax")) $("#priceMax").value = "";
-    if ($("#priceClear")) $("#priceClear").hidden = true;
-    renderCats(); renderBrands(); renderGrid();
+    renderCats(); renderBrands(); renderGrid(); paintSortBtn();
   });
 
-  const applyPrice = () => {
-    const mn = Number($("#priceMin").value), mx = Number($("#priceMax").value);
-    state.min = $("#priceMin").value !== "" && Number.isFinite(mn) ? mn : null;
-    state.max = $("#priceMax").value !== "" && Number.isFinite(mx) ? mx : null;
-    $("#priceClear").hidden = state.min === null && state.max === null;
-    renderGrid();
-  };
-  $("#priceMin").addEventListener("input", applyPrice);
-  $("#priceMax").addEventListener("input", applyPrice);
-  $("#priceClear").addEventListener("click", () => {
-    $("#priceMin").value = ""; $("#priceMax").value = ""; applyPrice();
-  });
+  const sortBtn = $("#sortBtn");
+  if (sortBtn) sortBtn.addEventListener("click", openSortSheet);
   const brandsEl = $("#brands");
   if (brandsEl) brandsEl.addEventListener("click", e => {
     const b = e.target.closest("[data-brand]");
