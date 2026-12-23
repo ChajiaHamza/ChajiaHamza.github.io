@@ -125,6 +125,7 @@ function normalizeProduct(p){
     img: String(p.img || ""),
     desc: String(p.desc || ""),
     brand: String(p.brand || ""),
+    imgs: Array.isArray(p.imgs) ? p.imgs.map(String).filter(Boolean) : [],
     specs: Array.isArray(p.specs) ? p.specs.map(String) : []
   };
 }
@@ -712,11 +713,21 @@ function lock(){
 /* ---------------- product form ---------------- */
 let editingId = null;
 let draftImg = "";
+let draftImgs = [];
+let libMode = "main";
 
 function setPreview(img){
   draftImg = img || "";
   $("#photoImg").src = imgSrc(draftImg);
   $$("#photoLib .lib-item").forEach(b => b.setAttribute("aria-pressed", String(b.getAttribute("data-img") === draftImg)));
+}
+function renderGalEdit(){
+  const box = $("#galEdit");
+  if (!box) return;
+  box.innerHTML = draftImgs.length
+    ? draftImgs.map((src, i) => `<span class="gal-item"><img src="${esc(imgSrc(src))}" alt=""><button type="button" data-galrm="${i}" aria-label="إزالة الصورة">${ico("close")}</button></span>`).join("")
+    : `<span class="hint">لا توجد صور إضافية. الصورة الأساسية أعلاه.</span>`;
+  paintIcons(box);
 }
 
 function openModal(product){
@@ -742,7 +753,9 @@ function openModal(product){
     || `<option value="الهواتف">الهواتف</option>`;
 
   draftImg = product ? (product.img || "") : "";
+  draftImgs = product && Array.isArray(product.imgs) ? product.imgs.slice() : [];
   setPreview(draftImg);
+  renderGalEdit();
 
   $("#minHint").textContent = product
     ? `الحد الأدنى للكمية: ${product.min} قطعة. يمكنك تغييره، لكن النموذج يحدده عشوائيًا بين 30 و50 للمنتجات الجديدة.`
@@ -851,7 +864,7 @@ function submitForm(e){
       old: oldVal === null ? null : Math.round(oldVal),
       stock: Math.round(stockVal),
       min: Math.round(minVal),
-      desc, specs, brand, img: draftImg
+      desc, specs, brand, img: draftImg, imgs: draftImgs.slice()
     });
   } else {
     list.unshift({
@@ -860,7 +873,7 @@ function submitForm(e){
       old: oldVal === null ? null : Math.round(oldVal),
       stock: Math.round(stockVal),
       min: Math.round(minVal),
-      img: draftImg, desc, specs, brand
+      img: draftImg, desc, specs, brand, imgs: draftImgs.slice()
     });
   }
 
@@ -1130,12 +1143,33 @@ function wire(){
   });
 
   $("#photoLibBtn").addEventListener("click", () => {
+    libMode = "main";
     if ($("#photoLib").hidden) openLib();
     else { $("#photoLib").hidden = true; $("#photoLibBtn").setAttribute("aria-expanded", "false"); }
   });
+  $("#galAdd").addEventListener("click", () => {
+    libMode = "extra";
+    openLib();
+    $("#photoLib").hidden = false;
+  });
   $("#photoLib").addEventListener("click", e => {
     const b = e.target.closest("[data-img]");
-    if (b){ setPreview(b.getAttribute("data-img")); $("#photoLib").hidden = true; $("#photoLibBtn").setAttribute("aria-expanded", "false"); }
+    if (!b) return;
+    const src = b.getAttribute("data-img");
+    if (libMode === "extra"){
+      if (!draftImgs.includes(src)) draftImgs.push(src);
+      renderGalEdit();
+      return;
+    }
+    setPreview(src);
+    $("#photoLib").hidden = true;
+    $("#photoLibBtn").setAttribute("aria-expanded", "false");
+  });
+  $("#galEdit").addEventListener("click", e => {
+    const rm = e.target.closest("[data-galrm]");
+    if (!rm) return;
+    draftImgs.splice(Number(rm.getAttribute("data-galrm")), 1);
+    renderGalEdit();
   });
 
   $("#resetBtn").addEventListener("click", async () => {
