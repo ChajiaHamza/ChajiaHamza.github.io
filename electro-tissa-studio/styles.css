@@ -571,3 +571,15 @@ html[dir="ltr"] .brand-txt b{letter-spacing:.06em}
 .btn{line-height:1.2}
 .add-btn, .cat, .chip-f, .tool-btn, .mini, .link-btn, .cart-bar .btn, .stp button{align-items:center}
 .add-btn span, .cat span, .chip-f span, .tool-btn span, .mini span, .link-btn span{line-height:1.2}
+
+/* ---------- one size per control type, one gap scale ---------- */
+:root{--ctl-h:34px; --ctl-gap:8px}
+.cat, .chip-f, .mini, .tool-btn, .wish-btn, .cart-remove, .price-filter input{height:var(--ctl-h)}
+.wish-btn, .cart-remove{width:var(--ctl-h)}
+.search{height:44px}
+.link-btn{height:32px; padding-block:0; display:inline-flex; align-items:center}
+.btn-sm, .disc-row .btn{height:38px}
+.ocard-tools, .prow-acts, .tools-row, .chips, .cats, .disc-row, .card-foot{gap:var(--ctl-gap)}
+.ocard-acts{gap:var(--ctl-gap)}
+
+.disc-row input{height:38px}
