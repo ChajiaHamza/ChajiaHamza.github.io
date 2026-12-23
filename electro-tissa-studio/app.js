@@ -159,6 +159,35 @@ function bandLabel(list, i){
   const to = i + 1 < list.length ? list[i + 1].min - 1 : null;
   return to ? `${list[i].min}–${to}` : `${list[i].min}+`;
 }
+/* One price rule for the grid card and the related rail: the base price plus
+   the next band as a hint while the product is not in the cart, and the band
+   price with its running total once it is. */
+function priceView(p, qty){
+  const q = Math.max(0, Math.round(Number(qty) || 0));
+  const old = p.old && p.old > p.price ? p.old : null;
+  const list = tiersOf(p);
+  if (!list) return { price: p.price, old, list: null, q, inCart: q > 0 };
+  if (q > 0){
+    const t2 = tierAt(p, q);
+    return { price: t2.price, old, list, q, inCart: true,
+      band: bandLabel(t2.list, Math.max(0, t2.idx)), total: t2.price * q };
+  }
+  const minIdx = Math.max(0, tierAt(p, p.min).idx);
+  return { price: p.price, old, list, q, inCart: false, band: bandLabel(list, minIdx), next: list[minIdx + 1] };
+}
+/* the band line: full wording on the grid card, one short line in the rail */
+function hintHtml(v, compact){
+  if (!v.list) return "";
+  if (v.inCart){
+    return compact
+      ? `<span class="tier-chip">${t("tier.whole.short", "جملة")} <span dir="ltr">${v.band}</span></span><b class="rel-tot">${money(v.total)}</b>`
+      : `<span class="tier-chip">${t("tier.whole", "ثمن الجملة")} <span dir="ltr">${v.band}</span></span>` +
+        `<span class="tier-total">${t("tier.total", "المجموع")} <b>${money(v.total)}</b></span>`;
+  }
+  return v.next
+    ? `<span class="tier-chip is-hint">${t("tier.from", "من")} ${v.next.min} ${t("unit", "قطعة")}: ${money(v.next.price)}</span>`
+    : `<span class="tier-chip">${t("tier.whole", "ثمن الجملة")} <span dir="ltr">${v.band}</span></span>`;
+}
 /* the compact band line under a card price */
 function tierChipHtml(p, q){
   const t2 = tierAt(p, q);
@@ -230,7 +259,7 @@ const FR = {
   "wish": "Favoris", "wish.empty": "Aucun produit enregistré. Touchez le cœur d'un produit pour le garder ici.",
   "wish.add": "Ajouter au panier", "wish.remove": "Retirer des favoris",
   "rel": "Vous avez vu ?", "rel.all": "Tout voir",
-  "tier.whole": "Prix de gros", "tier.total": "Total", "tier.retail": "Prix normal",
+  "tier.whole": "Prix de gros", "tier.whole.short": "Gros", "tier.from": "dès", "tier.total": "Total", "tier.retail": "Prix normal",
   "tier.pcs": "pcs", "tier.unit": "l'unité", "tier.hint": "Le prix unitaire baisse avec la quantité",
   "ship.left": "Encore", "ship.to": "pour la livraison gratuite", "ship.done": "Livraison gratuite atteinte",
   "ship.on": "Livraison gratuite", "bundle": "Offre duo", "bundle.add": "Ajouter l'offre au panier",
@@ -525,7 +554,7 @@ function cardHtml(p){
   const out = soldOut(p);
   const hasOff = p.old && p.old > p.price;
   const maxed = qty >= p.stock;
-  const unit = unitPrice(p, qty || p.min);
+  const pv = priceView(p, qty);
   const control = out
     ? `<button class="add-btn" type="button" disabled>${t("out", "غير متوفر")}</button>`
     : qty > 0
@@ -547,10 +576,10 @@ function cardHtml(p){
       <button class="card-name" type="button" data-open="${p.id}">${esc(p.name)}</button>
       <span class="card-min">${ico("box")}<span>${t("min", "حد أدنى")} ${p.min} ${t("unit", "قطعة")}</span></span>
       <div class="card-price">
-        ${hasOff ? `<span class="price-old">${money(p.old)}</span>` : ""}
-        <span class="price">${money(unit)}</span>
+        ${pv.old ? `<span class="price-old">${money(pv.old)}</span>` : ""}
+        <span class="price">${money(pv.price)}</span>
       </div>
-      ${tiersOf(p) ? `<div class="tier-strip">${tierChipHtml(p, qty || p.min)}</div>` : ""}
+      ${hintHtml(pv) ? `<div class="tier-strip">${hintHtml(pv)}</div>` : ""}
       <div class="card-foot">
         ${control}
         <button class="share-btn" type="button" data-share-wa="${p.id}" aria-label="${t("share", "شارك")} ${esc(p.name)}" title="${t("share", "شارك المنتج")}">${ico("whatsapp")}</button>
@@ -661,15 +690,18 @@ function relatedHtml(p){
       <h2 class="rel-t">${t("rel", "شفتي هادو")}</h2>
       <a class="rel-all" href="#/">${t("rel.all", "شوف كلشي")}${ico("chevron")}</a>
     </div>
-    <div class="rel-rail">${list.map(x => `
+    <div class="rel-rail">${list.map(x => {
+      const rv = priceView(x, cart[x.id] || 0);
+      return `
       <a class="rel-card" href="#/p/${x.id}">
         <span class="rel-media">
           <img src="${imgUrl(x)}" alt="" width="180" height="180" loading="lazy">
           ${soldOut(x) ? `<span class="badge out">${t("soldout", "نفدت الكمية")}</span>` : ""}
         </span>
         <span class="rel-name">${esc(x.name)}</span>
-        <span class="rel-foot"><b>${money(unitPrice(x, x.min))}</b><i class="rel-go">${ico("arrow")}</i></span>
-      </a>`).join("")}</div>
+        <span class="rel-foot"><b>${money(rv.price)}</b>${rv.old ? `<s class="rel-old">${money(rv.old)}</s>` : ""}<i class="rel-go">${ico("arrow")}</i></span>
+        ${hintHtml(rv, true) ? `<span class="rel-hint">${hintHtml(rv, true)}</span>` : ""}
+      </a>`;}).join("")}</div>
   </section>`;
 }
 
