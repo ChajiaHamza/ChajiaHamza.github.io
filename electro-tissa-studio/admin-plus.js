@@ -528,3 +528,74 @@ function exportReport(){
 document.addEventListener("click", e => {
   if (e.target.closest("#reportBtn")) exportReport();
 });
+
+/* ---------------- bundle offers ---------------- */
+const BUNDLES_KEY = "et3-bundles";
+function readBundles(){
+  const raw = readLS(BUNDLES_KEY, []);
+  return (Array.isArray(raw) ? raw : []).filter(b => b && b.a && b.b && b.a !== b.b && Number(b.price) > 0)
+    .map(b => ({ id: String(b.id || newId()), a: String(b.a), b: String(b.b), price: Math.round(Number(b.price)) }));
+}
+function saveBundles(list){
+  try { writeLS(BUNDLES_KEY, list); return true; } catch { toast("تعذّر حفظ الحزم."); return false; }
+}
+function bundleName(id){ const p = products.find(x => x.id === id); return p ? p.name : id; }
+function renderBundles(){
+  const box = $("#bundleList");
+  if (!box) return;
+  const list = readBundles();
+  if (!list.length){
+    box.innerHTML = `<div class="adm-empty">${ico("box")}<b>لا توجد حزم بعد</b><p>اجمع منتجين بسعر أقل وستظهر الحزمة في صفحة كل واحد منهما.</p></div>`;
+    paintIcons(box);
+    return;
+  }
+  box.innerHTML = list.map(b => {
+    const pa = products.find(x => x.id === b.a), pb = products.find(x => x.id === b.b);
+    const sum = (pa ? pa.price : 0) + (pb ? pb.price : 0);
+    return `<article class="prow bundle-row">
+      <div class="prow-main">
+        <b class="prow-name">${esc(bundleName(b.a))} + ${esc(bundleName(b.b))}</b>
+        <div class="prow-meta"><span>سعر الحزمة ${money(b.price)}</span><span class="dot"></span><span>بدل ${money(sum)}</span></div>
+      </div>
+      <div class="prow-acts">
+        <button type="button" class="mini danger" data-delbundle="${esc(b.id)}">${ico("trash")}<span>حذف</span></button>
+      </div>
+    </article>`;
+  }).join("");
+  paintIcons(box);
+}
+function openBundle(){
+  const opts = products.map(p => `<option value="${esc(p.id)}">${esc(p.name)} — ${money(p.price)}</option>`).join("");
+  $("#bnA").innerHTML = opts;
+  $("#bnB").innerHTML = opts;
+  if (products.length > 1) $("#bnB").selectedIndex = 1;
+  $("#bnPrice").value = "";
+  $("#bundleModal").hidden = false;
+}
+function addBundle(){
+  const a = $("#bnA").value, b = $("#bnB").value;
+  const price = Number($("#bnPrice").value);
+  const pa = products.find(x => x.id === a), pb = products.find(x => x.id === b);
+  if (!pa || !pb || a === b){ toast("اختر منتجين مختلفين."); return; }
+  if (!Number.isFinite(price) || price <= 0){ toast("اكتب سعر حزمة صحيحًا."); return; }
+  if (price >= pa.price + pb.price){ toast("سعر الحزمة يجب أن يكون أقل من مجموع المنتجين."); return; }
+  const list = readBundles();
+  list.unshift({ id: newId(), a, b, price: Math.round(price) });
+  if (!saveBundles(list)) return;
+  renderBundles();
+  $("#bundleModal").hidden = true;
+  toast("أُضيفت الحزمة.");
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#bundleBtn")) openBundle();
+  if (e.target.closest("#bnSave")) addBundle();
+  if (e.target.closest("[data-close-bundle]")) $("#bundleModal").hidden = true;
+  const del = e.target.closest("[data-delbundle]");
+  if (del){
+    const id = del.getAttribute("data-delbundle");
+    saveBundles(readBundles().filter(b => b.id !== id));
+    renderBundles();
+    toast("حُذفت الحزمة.");
+  }
+});
+setTimeout(renderBundles, 0);
