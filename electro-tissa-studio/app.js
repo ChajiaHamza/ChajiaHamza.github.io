@@ -50,6 +50,7 @@ const CODES_KEY = "et3-codes";        /* discount codes, written by the admin */
 const DISC_KEY = "et3-discount";      /* the code this customer applied */
 const BUNDLES_KEY = "et3-bundles";    /* two-product offers, written by the admin */
 const BUNDLE_KEY = "et3-bundle";      /* the bundle this customer took */
+const SETTINGS_KEY = "et3-settings";  /* free-shipping threshold, written by the admin */
 let PRODUCTS = [];
 let CATS = ["الكل"];
 
@@ -67,6 +68,17 @@ const imgUrl = p => !p.img ? PLACEHOLDER_IMG : (/^(https?:|data:|blob:)/i.test(p
 
 function readLS(k, fb){ try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } }
 function writeLS(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+/* Store settings come from the admin panel. A missing key means the demo
+   default; 0 switches the free-shipping bar off. */
+const SHIP_FREE_DEFAULT = 15000;
+function readSettings(){
+  const raw = readLS(SETTINGS_KEY, null);
+  if (!raw || typeof raw !== "object") return { shipFree: SHIP_FREE_DEFAULT };
+  const v = Number(raw.shipFree);
+  if (!Number.isFinite(v) || v < 0) return { shipFree: SHIP_FREE_DEFAULT };
+  return { shipFree: Math.round(v) };
+}
 
 /* ---------------- product store ---------------- */
 function normalizeProduct(p){
@@ -89,7 +101,12 @@ function normalizeProduct(p){
     brand: String(p.brand || ""),
     published: p.published !== false,
     imgs: Array.isArray(p.imgs) ? p.imgs.map(String).filter(Boolean) : [],
-    specs: Array.isArray(p.specs) ? p.specs.map(String) : []
+    specs: Array.isArray(p.specs) ? p.specs.map(String) : [],
+    tiers: Array.isArray(p.tiers)
+      ? p.tiers.map(t => ({ min: Math.round(Number(t && t.min) || 0), price: Math.round(Number(t && t.price) || 0) }))
+          .filter(t => t.min > 0 && t.price > 0).sort((a, b) => a.min - b.min)
+      : [],
+    tiersOff: p.tiersOff === true
   };
 }
 function loadProducts(){
@@ -109,6 +126,63 @@ refreshCats();
 
 /* A product is on sale only while its stock covers its own minimum. */
 const soldOut = p => !!p && Number(p.stock) < Number(p.min);
+
+/* ---------------- wholesale price bands ----------------
+   The admin sets the bands per product. A product with no bands of its own
+   uses the default 30–49 / 50–99 / 100+ priced off its own price, and any
+   product can switch the whole thing off. */
+const TIER_MINS = [30, 50, 100];
+const TIER_FACTORS = [0.8, 0.76, 0.72];
+function tiersOf(p){
+  if (!p || p.tiersOff) return null;
+  let list = Array.isArray(p.tiers)
+    ? p.tiers.map(t => ({ min: Math.max(1, Math.round(Number(t && t.min) || 0)), price: Math.round(Number(t && t.price) || 0) })).filter(t => t.price > 0)
+    : [];
+  if (!list.length){
+    const base = Number(p.price) || 0;
+    if (base <= 0) return null;
+    list = TIER_MINS.map((m, i) => ({ min: m, price: Math.max(1, Math.round(base * TIER_FACTORS[i])) }));
+  }
+  return list.sort((a, b) => a.min - b.min);
+}
+function tierAt(p, q){
+  const list = tiersOf(p);
+  if (!list) return null;
+  const n = Math.max(1, Math.round(Number(q) || 0));
+  let idx = -1;
+  list.forEach((t, i) => { if (n >= t.min) idx = i; });
+  return { list, idx, price: idx < 0 ? p.price : list[idx].price };
+}
+function unitPrice(p, q){ const t = tierAt(p, q); return t ? t.price : (p ? p.price : 0); }
+function lineTotal(p, q){ return unitPrice(p, q) * Math.max(0, Number(q) || 0); }
+function bandLabel(list, i){
+  const to = i + 1 < list.length ? list[i + 1].min - 1 : null;
+  return to ? `${list[i].min}–${to}` : `${list[i].min}+`;
+}
+/* the compact band line under a card price */
+function tierChipHtml(p, q){
+  const t2 = tierAt(p, q);
+  if (!t2) return "";
+  const n = Math.max(1, Math.round(Number(q) || 0));
+  const label = t2.idx < 0 ? t("tier.retail", "ثمن عادي") : bandLabel(t2.list, t2.idx);
+  return `<span class="tier-chip">${t("tier.whole", "ثمن الجملة")} <span dir="ltr">${label}</span></span>` +
+    `<span class="tier-total">${t("tier.total", "المجموع")} <b>${money(t2.price * n)}</b></span>`;
+}
+/* the full band table on the product page */
+function tierTableHtml(p, q){
+  const t2 = tierAt(p, q);
+  if (!t2) return "";
+  const n = Math.max(1, Math.round(Number(q) || 0));
+  const rows = t2.list.map((b, i) => `<div class="tier-row${i === t2.idx ? " is-on" : ""}">
+      <span class="tier-band"><i class="tier-dot"></i><span dir="ltr">${bandLabel(t2.list, i)}</span></span>
+      <b>${money(b.price)}</b>
+    </div>`).join("");
+  return `<div class="tier-table">
+    <h4>${ico("box")}<span>${t("tier.whole", "ثمن الجملة")}</span><i>${t("tier.hint", "الثمن كينقص مع الكمية")}</i></h4>
+    ${rows}
+    <div class="tier-sum"><span>${t("tier.total", "المجموع")} · ${n} ${t("unit", "قطعة")}</span><b>${money(t2.price * n)}</b></div>
+  </div>`;
+}
 
 /* ---------------- interface language (ar / fr) ----------------
    Only the interface is translated; the catalogue text stays as the
@@ -155,7 +229,11 @@ const FR = {
   "done.wa": "Rouvrir WhatsApp", "done.copy": "Copier le message", "done.more": "Voir d'autres produits",
   "wish": "Favoris", "wish.empty": "Aucun produit enregistré. Touchez le cœur d'un produit pour le garder ici.",
   "wish.add": "Ajouter au panier", "wish.remove": "Retirer des favoris",
-  "rel": "Dans la même catégorie", "bundle": "Offre duo", "bundle.add": "Ajouter l'offre au panier",
+  "rel": "Vous avez vu ?", "rel.all": "Tout voir",
+  "tier.whole": "Prix de gros", "tier.total": "Total", "tier.retail": "Prix normal",
+  "tier.pcs": "pcs", "tier.unit": "l'unité", "tier.hint": "Le prix unitaire baisse avec la quantité",
+  "ship.left": "Encore", "ship.to": "pour la livraison gratuite", "ship.done": "Livraison gratuite atteinte",
+  "ship.on": "Livraison gratuite", "bundle": "Offre duo", "bundle.add": "Ajouter l'offre au panier",
   "bundle.instead": "au lieu de", "bundle.save": "économie", "bundle.out": "Un des produits est indisponible.",
   "price": "Prix", "price.from": "de", "price.to": "à", "price.clear": "effacer",
   "price.min": "Min (DH)", "price.max": "Max (DH)", "apply": "Appliquer", "clearAll": "Effacer les filtres",
@@ -293,7 +371,7 @@ function loadCart(){
 }
 function saveCart(){ writeLS("et3-cart", cart); }
 const cartCount = () => Object.values(cart).reduce((a, b) => a + b, 0);
-const cartTotal = () => Object.entries(cart).reduce((t, [id, q]) => t + (byId(id)?.price || 0) * q, 0);
+const cartTotal = () => Object.entries(cart).reduce((t, [id, q]) => t + lineTotal(byId(id), q), 0);
 const cartLines = () => Object.entries(cart).filter(([id, q]) => q > 0 && byId(id) && !soldOut(byId(id)));
 
 /* ---------------- discount codes ---------------- */
@@ -447,6 +525,7 @@ function cardHtml(p){
   const out = soldOut(p);
   const hasOff = p.old && p.old > p.price;
   const maxed = qty >= p.stock;
+  const unit = unitPrice(p, qty || p.min);
   const control = out
     ? `<button class="add-btn" type="button" disabled>${t("out", "غير متوفر")}</button>`
     : qty > 0
@@ -469,8 +548,9 @@ function cardHtml(p){
       <span class="card-min">${ico("box")}<span>${t("min", "حد أدنى")} ${p.min} ${t("unit", "قطعة")}</span></span>
       <div class="card-price">
         ${hasOff ? `<span class="price-old">${money(p.old)}</span>` : ""}
-        <span class="price">${money(p.price)}</span>
+        <span class="price">${money(unit)}</span>
       </div>
+      ${tiersOf(p) ? `<div class="tier-strip">${tierChipHtml(p, qty || p.min)}</div>` : ""}
       <div class="card-foot">
         ${control}
         <button class="share-btn" type="button" data-share-wa="${p.id}" aria-label="${t("share", "شارك")} ${esc(p.name)}" title="${t("share", "شارك المنتج")}">${ico("whatsapp")}</button>
@@ -510,6 +590,11 @@ function syncCart(){
   renderGrid();
   if (location.hash.startsWith("#/cart")) renderCart();
   if (location.hash.startsWith("#/checkout")) renderCheckoutSummary();
+  /* the product page prices off the quantity, so keep it in step */
+  if (location.hash.startsWith("#/p/")){
+    const id = location.hash.split("/")[2];
+    if (byId(id) && !$("#view-product").hidden) renderProduct(id);
+  }
   syncCartBar();
 }
 
@@ -546,7 +631,7 @@ function productUrl(id){
 function shareWa(id){
   const p = byId(id);
   if (!p) return;
-  const msg = `${p.name} — ${money(p.price)}\n${productUrl(p.id)}\nمن متجر ${CONFIG.name}`;
+  const msg = `${p.name} — ${money(unitPrice(p, p.min))}\n${productUrl(p.id)}\nمن متجر ${CONFIG.name}`;
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
 }
 function bundleHtml(p){
@@ -568,18 +653,51 @@ function bundleHtml(p){
 }
 
 function relatedHtml(p){
-  const list = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
+  const same = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id);
+  const list = (same.length ? same : PRODUCTS.filter(x => x.id !== p.id)).slice(0, 6);
   if (!list.length) return "";
   return `<section class="rel">
-    <h2 class="rel-t">${t("rel", "من نفس القسم")}</h2>
-    <div class="rel-grid">${list.map(x => `
+    <div class="rel-head">
+      <h2 class="rel-t">${t("rel", "شفتي هادو")}</h2>
+      <a class="rel-all" href="#/">${t("rel.all", "شوف كلشي")}${ico("chevron")}</a>
+    </div>
+    <div class="rel-rail">${list.map(x => `
       <a class="rel-card" href="#/p/${x.id}">
-        <img src="${imgUrl(x)}" alt="" width="120" height="120" loading="lazy">
+        <span class="rel-media">
+          <img src="${imgUrl(x)}" alt="" width="180" height="180" loading="lazy">
+          ${soldOut(x) ? `<span class="badge out">${t("soldout", "نفدت الكمية")}</span>` : ""}
+        </span>
         <span class="rel-name">${esc(x.name)}</span>
-        <b>${money(x.price)}</b>
+        <span class="rel-foot"><b>${money(unitPrice(x, x.min))}</b><i class="rel-go">${ico("arrow")}</i></span>
       </a>`).join("")}</div>
   </section>`;
 }
+
+/* ---------------- product gallery ---------------- */
+let galImgs = [], galIdx = 0;
+function gallerySet(list){
+  const same = list.length === galImgs.length && list.every((v, i) => v === galImgs[i]);
+  const keep = same ? galIdx : 0;
+  galImgs = list.slice();
+  galIdx = keep;
+}
+function paintGallery(){
+  if (!galImgs.length) return;
+  const main = $("#pvMain");
+  if (main) main.src = galImgs[galIdx];
+  $$(".pv-thumb").forEach((b, i) => {
+    const on = i === galIdx;
+    b.classList.toggle("is-on", on);
+    b.setAttribute("aria-current", on ? "true" : "false");
+  });
+  const c = $("#pvCount");
+  if (c) c.textContent = `${galIdx + 1} / ${galImgs.length}`;
+  const prev = $('[data-gal-step="-1"]'), next = $('[data-gal-step="1"]');
+  if (prev) prev.disabled = galIdx === 0;
+  if (next) next.disabled = galIdx >= galImgs.length - 1;
+}
+function setGallery(i){ if (!galImgs.length) return; galIdx = Math.min(galImgs.length - 1, Math.max(0, i)); paintGallery(); }
+function stepGallery(d){ setGallery(galIdx + d); }
 
 function renderProduct(id){
   const p = byId(id);
@@ -588,7 +706,9 @@ function renderProduct(id){
   const qty = cart[p.id] || p.min;
   const hasOff = p.old && p.old > p.price;
   const out = soldOut(p);
+  const unit = unitPrice(p, qty);
   const gallery = [imgUrl(p)].concat((p.imgs || []).filter(Boolean).map(src => /^(https?:|data:|blob:)/i.test(src) ? src : CONFIG.img + src));
+  gallerySet(gallery);
   view.innerHTML = `
   <div class="wrap">
     <nav class="crumbs" aria-label="المسار">
@@ -597,9 +717,15 @@ function renderProduct(id){
       <span>${esc(p.name)}</span>
     </nav>
     <div class="pv">
-      <div class="pv-media">
-        <img id="pvMain" src="${imgUrl(p)}" alt="${esc(p.name)}" width="560" height="560">
-        ${gallery.length > 1 ? `<div class="pv-thumbs">${gallery.map((g, i) => `<button type="button" class="pv-thumb${i === 0 ? " is-on" : ""}" data-gal="${i}" aria-label="صورة ${i + 1}"><img src="${g}" alt="" width="80" height="80"></button>`).join("")}</div>` : ""}
+      <div class="pv-media${gallery.length > 1 ? " has-gal" : ""}">
+        <div class="pv-stage">
+          <img id="pvMain" src="${imgUrl(p)}" alt="${esc(p.name)}" width="560" height="560">
+          ${gallery.length > 1 ? `
+            <span class="pv-count" id="pvCount" dir="ltr" aria-hidden="true">1 / ${gallery.length}</span>
+            <button type="button" class="pv-nav prev" data-gal-step="-1" aria-label="${t("gal.prev", "الصورة السابقة")}">${ico("chevron")}</button>
+            <button type="button" class="pv-nav next" data-gal-step="1" aria-label="${t("gal.next", "الصورة التالية")}">${ico("chevron")}</button>` : ""}
+        </div>
+        ${gallery.length > 1 ? `<div class="pv-thumbs" role="group" aria-label="${t("gal.thumbs", "صور المنتج")}">${gallery.map((g, i) => `<button type="button" class="pv-thumb${i === 0 ? " is-on" : ""}" data-gal="${i}" aria-label="${t("gal.photo", "صورة")} ${i + 1}"><img src="${g}" alt="" width="80" height="80"></button>`).join("")}</div>` : ""}
       </div>
       <div>
         <span class="pv-cat">${esc(catLabel(p.cat))}</span>
@@ -608,9 +734,10 @@ function renderProduct(id){
           <button class="wish-btn big${inWish(p.id) ? " is-on" : ""}" type="button" data-wish="${p.id}" aria-pressed="${inWish(p.id)}" aria-label="حفظ في المفضلة">${ico("heart")}</button>
         </div>
         <div class="pv-price">
-          <span class="price">${money(p.price)}</span>
-          ${hasOff ? `<span class="price-old">${money(p.old)}</span><span class="save">${t("save", "توفير")} ${money(p.old - p.price)}</span>` : ""}
+          <span class="price">${money(unit)}</span>
+          ${hasOff ? `<span class="price-old">${money(p.old)}</span><span class="save">${t("save", "توفير")} ${money(p.old - unit)}</span>` : ""}
         </div>
+        ${tierTableHtml(p, qty)}
         <p class="pv-desc">${esc(p.desc || "")}</p>
         <ul class="pv-desc">${(p.specs || []).map(s => `<li>${esc(s)}</li>`).join("")}</ul>
 
@@ -640,9 +767,27 @@ function renderProduct(id){
     </div>
   </div>`;
   view.hidden = false;
+  paintGallery();
 }
 
 /* ---------------- cart view ---------------- */
+function shipBarHtml(total){
+  const free = readSettings().shipFree;
+  if (!(free > 0)) return "";
+  const left = Math.max(0, free - total);
+  const pct = Math.min(100, Math.round((total / free) * 100));
+  if (left === 0){
+    return `<div class="ship-bar is-done">
+      <div class="ship-row"><span>${ico("check")}${t("ship.done", "وصلت للشحن المجاني")}</span><b>${money(total)}</b></div>
+      <div class="ship-track"><i style="width:100%"></i></div>
+    </div>`;
+  }
+  return `<div class="ship-bar">
+    <div class="ship-row"><span>${t("ship.left", "باقي ليك")} <b>${money(left)}</b> ${t("ship.to", "وتوصل للشحن المجاني")}</span><b>${pct}%</b></div>
+    <div class="ship-track"><i style="width:${pct}%"></i></div>
+  </div>`;
+}
+
 function renderCart(){
   const view = $("#view-cart");
   const lines = cartLines();
@@ -669,7 +814,7 @@ function renderCart(){
         <button class="cart-thumb" type="button" data-open="${p.id}" aria-label="عرض ${esc(p.name)}"><img src="${imgUrl(p)}" alt="" width="88" height="88"></button>
         <div class="cart-main">
           <button class="cart-name" type="button" data-open="${p.id}">${esc(p.name)}</button>
-          <div class="cart-meta">${money(p.price)} ${t("perUnit", "للوحدة")}</div>
+          <div class="cart-meta">${money(unitPrice(p, qty))} ${t("perUnit", "للوحدة")}${tiersOf(p) ? ` · ${t("tier.whole", "ثمن الجملة")} <span dir="ltr">${bandLabel(tierAt(p, qty).list, Math.max(0, tierAt(p, qty).idx))}</span>` : ""}</div>
           <span class="cart-min">${ico("box")}<span>${t("min", "حد أدنى")} ${p.min} ${t("unit", "قطعة")}</span></span>
           <div class="cart-side">
             <div class="stp" data-stp="${p.id}">
@@ -677,7 +822,7 @@ function renderCart(){
               <span class="q" data-q>${qty}</span>
               <button type="button" data-step="1" aria-label="زيادة الكمية" ${qty >= p.stock ? "disabled" : ""}>${ico("plus")}</button>
             </div>
-            <span class="cart-line">${money(p.price * qty)}</span>
+            <span class="cart-line">${money(lineTotal(p, qty))}</span>
           </div>
         </div>
         <div style="display:flex; align-items:center; justify-content:flex-end">
@@ -692,6 +837,7 @@ function renderCart(){
         <div><h1>${t("cart.t", "سلة الطلبات")}</h1><p class="sub">${cartCount()} ${t("count.many", "منتجات")} · ${money(total)}</p></div>
         <button class="link-btn" type="button" data-clear>${ico("trash")}<span>${t("cart.clear", "إفراغ السلة")}</span></button>
       </div>
+      ${shipBarHtml(total)}
       <div class="cart-layout">
         <div class="cart-list">${rows}</div>
         <aside class="summary" aria-label="${t("summary", "ملخص الطلب")}">
@@ -774,7 +920,7 @@ function renderCheckoutSummary(){
   const lines = cartLines();
   itemsEl.innerHTML = lines.map(([id, q]) => {
     const p = byId(id);
-    return `<div class="co-item"><span>${esc(p.name)} × ${q}</span><b>${money(p.price * q)}</b></div>`;
+    return `<div class="co-item"><span>${esc(p.name)} × ${q}</span><b>${money(lineTotal(p, q))}</b></div>`;
   }).join("");
   const subT = cartTotal();
   const sub = $("#coSub"), tot = $("#coTotal");
@@ -816,7 +962,7 @@ function nextCode(){
 function buildMessage(v, code){
   const lines = cartLines().map(([id, q]) => {
     const p = byId(id);
-    return `• ${p.name} × ${q} = ${money(p.price * q)}`;
+    return `• ${p.name} × ${q} = ${money(lineTotal(p, q))}`;
   });
   const subT = cartTotal();
   const d = discountInfo();
@@ -855,7 +1001,7 @@ function submitOrder(e){
   const code = nextCode();
   const items = cartLines().map(([id, q]) => {
     const p = byId(id);
-    return { id, name: p.name, qty: q, unit: p.price, subtotal: p.price * q };
+    return { id, name: p.name, qty: q, unit: unitPrice(p, q), subtotal: lineTotal(p, q) };
   });
   const total = cartPayable();
   const d = discountInfo();
@@ -975,7 +1121,7 @@ function openWish(){
       <a class="wish-thumb" href="#/p/${p.id}"><img src="${imgUrl(p)}" alt="" width="64" height="64"></a>
       <div class="wish-main">
         <a class="wish-name" href="#/p/${p.id}">${esc(p.name)}</a>
-        <b>${money(p.price)}</b>
+        <b>${money(unitPrice(p, p.min))}</b>
       </div>
       <div class="wish-acts">
         ${out ? `<span class="wish-out">نفدت الكمية</span>` : `<button type="button" class="btn btn-ghost btn-sm" data-wish-add="${p.id}">${t("wish.add", "أضف إلى السلة")}</button>`}
@@ -1199,8 +1345,8 @@ function wireEvents(){
       const q = qEl ? Number(qEl.textContent) : p.min;
       const msg = [
         t("msg.quick", "*طلب سريع من موقع ") + `${CONFIG.name}*`, "",
-        `• ${p.name} × ${q} = ${money(p.price * q)}`, "",
-        t("msg.total", "المجموع: ") + money(p.price * q),
+        `• ${p.name} × ${q} = ${money(lineTotal(p, q))}`, "",
+        t("msg.total", "المجموع: ") + money(lineTotal(p, q)),
         t("msg.deliv", "التوصيل: يُؤكَّد عبر واتساب"), "",
         t("msg.foot", "— من الموقع (نموذج تجريبي)")
       ].join("\n");
@@ -1223,15 +1369,9 @@ function wireEvents(){
     }
 
     const gal = t.closest("[data-gal]");
-    if (gal){
-      const pv = $("#pvMain");
-      const img = gal.querySelector("img");
-      if (pv && img){
-        pv.src = img.src;
-        $$(".pv-thumb").forEach(b => b.classList.toggle("is-on", b === gal));
-      }
-      return;
-    }
+    if (gal){ setGallery(Number(gal.getAttribute("data-gal")) || 0); return; }
+    const galStep = t.closest("[data-gal-step]");
+    if (galStep){ stepGallery(Number(galStep.getAttribute("data-gal-step")) || 0); return; }
 
     const shWa = t.closest("[data-share-wa]");
     if (shWa){ shareWa(shWa.getAttribute("data-share-wa")); return; }
@@ -1277,6 +1417,21 @@ function wireEvents(){
   });
   $("#sortSel").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
   $("#cartBtn").addEventListener("click", () => { location.hash = "#/cart"; });
+  /* swipe the product gallery */
+  let gsx = null;
+  document.addEventListener("touchstart", e => {
+    const st = e.target && e.target.closest ? e.target.closest(".pv-stage") : null;
+    gsx = st ? e.touches[0].clientX : null;
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    if (gsx === null) return;
+    const dx = (e.changedTouches[0] ? e.changedTouches[0].clientX : gsx) - gsx;
+    gsx = null;
+    if (Math.abs(dx) < 40) return;
+    const rtl = document.documentElement.dir === "rtl";
+    stepGallery((rtl ? dx > 0 : dx < 0) ? 1 : -1);
+  }, { passive: true });
+
   $("#langBtn").addEventListener("click", () => {
     lang = lang === "fr" ? "ar" : "fr";
     writeLS(LANG_KEY, lang);
