@@ -125,6 +125,7 @@ function normalizeProduct(p){
     img: String(p.img || ""),
     desc: String(p.desc || ""),
     brand: String(p.brand || ""),
+    published: p.published !== false,
     imgs: Array.isArray(p.imgs) ? p.imgs.map(String).filter(Boolean) : [],
     specs: Array.isArray(p.specs) ? p.specs.map(String) : []
   };
@@ -498,7 +499,8 @@ function productRow(p){
     <img class="prow-thumb" src="${esc(imgSrc(p.img))}" alt="" width="56" height="56" loading="lazy">
     <div class="prow-main">
       <b class="prow-name">${esc(p.name)}</b>
-      <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>الحد الأدنى ${p.min}</span>${soldOut(p) ? `<span class="dot"></span><span style="color:var(--bad)">نفد المخزون</span>` : ""}${p.specs && p.specs.length ? `<span class="dot"></span><span>${p.specs.length} مواصفات</span>` : ""}</div>
+      <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>الحد الأدنى ${p.min}</span>${soldOut(p) ? `<span class="dot"></span><span style="color:var(--bad)">نفد المخزون</span>` : ""}${p.specs && p.specs.length ? `<span class="dot"></span><span>${p.specs.length} مواصفات</span>` : ""}
+        <button type="button" class="mini tiny${p.published === false ? " is-off" : " is-on"}" data-pub="${esc(p.id)}">${p.published === false ? "مسودة · انشر" : "منشور"}</button></div>
       <div class="prow-price"><span class="now">${money(p.price)}</span>${off ? `<span class="was">${money(p.old)}</span><span class="chip">عرض</span>` : ""}</div>
     </div>
     <div class="prow-stock"><span class="lbl">المخزون</span>${stockCtl(p)}</div>
@@ -1104,6 +1106,16 @@ function wire(){
     const id = (e.target.closest("[data-id]") || {}).getAttribute
       ? e.target.closest("[data-id]").getAttribute("data-id") : null;
     if (!id) return;
+    const pubBtn = e.target.closest("[data-pub]");
+    if (pubBtn){
+      const p = products.find(x => x.id === pubBtn.getAttribute("data-pub"));
+      if (!p) return;
+      p.published = p.published === false;
+      if (!persist()) return;
+      renderAll();
+      toast(p.published ? "نُشر المنتج في المتجر" : "أُخفي المنتج من المتجر (مسودة)");
+      return;
+    }
     const typeBtn = e.target.closest("[data-type-stock]");
     if (typeBtn){ startTypeStock(typeBtn); return; }
     const stepBtn = e.target.closest("[data-stock]");
