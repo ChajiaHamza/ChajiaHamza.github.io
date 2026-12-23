@@ -124,6 +124,7 @@ function normalizeProduct(p){
     min: Number.isFinite(min) && min > 0 ? Math.round(min) : NEW_MIN_RANGE[0],
     img: String(p.img || ""),
     desc: String(p.desc || ""),
+    brand: String(p.brand || ""),
     specs: Array.isArray(p.specs) ? p.specs.map(String) : []
   };
 }
@@ -729,6 +730,7 @@ function openModal(product){
   $("#fPrice").value = product ? product.price : "";
   $("#fOld").value = product && product.old ? product.old : "";
   $("#fDesc").value = product ? (product.desc || "") : "";
+  $("#fBrand").value = product ? (product.brand || "") : "";
   $("#fSpecs").value = product ? (product.specs || []).join("\n") : "";
   $("#fNewCat").value = "";
   $("#fStock").value = product ? product.stock : NEW_STOCK;
@@ -825,6 +827,7 @@ function submitForm(e){
   const stockVal = stockRaw === "" ? NEW_STOCK : Number(stockRaw);
   const minVal = Number($("#fMin").value);
   const desc = $("#fDesc").value.trim();
+  const brand = $("#fBrand").value.trim();
   const specs = $("#fSpecs").value.split("\n").map(l => l.trim()).filter(Boolean);
 
   if (!name){ err.textContent = "اكتب اسم المنتج."; err.hidden = false; $("#fName").focus(); return; }
@@ -848,7 +851,7 @@ function submitForm(e){
       old: oldVal === null ? null : Math.round(oldVal),
       stock: Math.round(stockVal),
       min: Math.round(minVal),
-      desc, specs, img: draftImg
+      desc, specs, brand, img: draftImg
     });
   } else {
     list.unshift({
@@ -857,7 +860,7 @@ function submitForm(e){
       old: oldVal === null ? null : Math.round(oldVal),
       stock: Math.round(stockVal),
       min: Math.round(minVal),
-      img: draftImg, desc, specs
+      img: draftImg, desc, specs, brand
     });
   }
 
