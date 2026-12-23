@@ -159,6 +159,24 @@ const FR = {
   "price": "Prix", "price.from": "de", "price.to": "à", "price.clear": "effacer",
   "share.wa": "Partager sur WhatsApp", "search.clear": "Effacer la recherche",
   "filters.brand": "Marque", "filters.all": "Tout",
+  "msg.quick": "*Commande rapide — ", "maxqty": "Quantité maximale disponible :", "removed": "Retiré du panier",
+  "wish.added": "Ajouté aux favoris", "wish.removed": "Retiré des favoris",
+  "disc.unknown": "Code inconnu", "disc.off": "Code désactivé", "disc.min": "Montant minimum pour ce code :",
+  "promo": "Promo", "soldout": "Épuisé", "save": "Économisez", "perUnit": "l'unité",
+  "inStock": "en stock", "quick": "Commande rapide sur WhatsApp", "share": "Partager le produit",
+  "viewCart": "Voir le panier", "summary": "Récapitulatif", "afterSend": "Après l'envoi, suivez la commande avec le numéro",
+  "demoNote": "Prix de démonstration. La boutique confirme le prix et la livraison sur WhatsApp avant l'envoi.",
+  "menu.track": "Suivre la commande", "menu.wa": "WhatsApp de la boutique", "menu.note": "Prix de démonstration · Paiement à la livraison · Commande sur WhatsApp",
+  "tr.title": "Suivi de la commande", "tr.code": "Numéro de commande", "tr.phone": "Téléphone de la commande", "tr.search": "Chercher la commande",
+  "tr.intro": "Ce suivi lit les commandes enregistrées dans ce navigateur seulement : il fonctionne sur l'appareil et le navigateur qui ont créé la commande. Depuis un autre appareil, suivez la commande avec la boutique sur WhatsApp.",
+  "tr.t1": "Message de commande créé sur cet appareil", "tr.t2a": "Message envoyé à la boutique sur WhatsApp", "tr.t2b": "Message pas encore envoyé — envoyez-le sur WhatsApp",
+  "tr.t3": "La boutique confirme le prix et la livraison sur WhatsApp", "tr.t4": "Livraison",
+  "tr.marked": "Message marqué comme envoyé. La boutique confirme la commande sur WhatsApp.",
+  "tr.mark": "J'ai envoyé le message sur WhatsApp", "tr.markNote": "La commande n'arrive qu'après l'envoi du message. Ce bouton ne met à jour que cet écran.",
+  "tr.local": "Cet état est enregistré dans ce navigateur seulement. La boutique suit la livraison sur WhatsApp.",
+  "tr.follow": "Suivre sur WhatsApp", "tr.enter": "Entrez le numéro de commande et le téléphone.",
+  "tr.none": "Aucune commande avec ce numéro et ce téléphone dans ce navigateur.", "tr.none.d": "Une commande créée sur un autre appareil n'apparaît pas ici. Suivez-la avec la boutique sur WhatsApp.",
+  "tr.total": "Total", "tr.open": "Chercher", "tr.ask": "Bonjour, je souhaite des informations sur la commande ",
   "count.none": "Aucun produit", "count.one": "1 produit", "count.two": "2 produits", "count.many": "produits",
   "msg.title": "*Nouvelle commande — ", "msg.sub": "Sous-total : ", "msg.deliv": "Livraison : confirmée sur WhatsApp",
   "msg.code": "Code promo : ", "msg.disc": "Remise : − ", "msg.bundle": "Offre duo : − ", "msg.total": "Total : ",
@@ -248,8 +266,8 @@ function inWish(id){ return readWish().includes(id); }
 function toggleWish(id){
   const list = readWish();
   const i = list.indexOf(id);
-  if (i >= 0){ list.splice(i, 1); toast("أُزيل من المفضلة"); }
-  else { list.unshift(id); toast("أُضيف إلى المفضلة"); }
+  if (i >= 0){ list.splice(i, 1); toast(t("wish.removed", "أُزيل من المفضلة")); }
+  else { list.unshift(id); toast(t("wish.added", "أُضيف إلى المفضلة")); }
   writeLS(WISH_KEY, list);
   renderGrid();
   const pv = $("#view-product");
@@ -338,9 +356,9 @@ function discountLine(){
   const d = discountInfo();
   if (!d) return "";
   if (d.state === "ok") return `<div class="s-row disc"><span>خصم ${esc(d.code)}</span><b>− ${money(d.amount)}</b></div>`;
-  const msg = d.state === "unknown" ? "رمز غير معروف"
-    : d.state === "off" ? "الرمز موقوف حاليًا"
-    : `أدنى مجموع لهذا الرمز ${d.min} د.م`;
+  const msg = d.state === "unknown" ? t("disc.unknown", "رمز غير معروف")
+    : d.state === "off" ? t("disc.off", "الرمز موقوف حاليًا")
+    : `${t("disc.min", "أدنى مجموع لهذا الرمز")} ${d.min} د.م`;
   return `<div class="s-row disc bad"><span>رمز ${esc(d.code)}</span><b>${esc(msg)}</b></div>`;
 }
 
@@ -360,7 +378,7 @@ function addToCart(id, qty){
   if (soldOut(p)){ toast("نفدت الكمية"); return; }
   const n = Math.max(Number(qty) || p.min, p.min);
   cart[id] = Math.min(n, p.stock);
-  saveCart(); syncCart(); toast(`${p.name} — ${cart[id]} في السلة`);
+  saveCart(); syncCart(); toast(`${p.name} — ${cart[id]} ${t("bar.in", "في السلة")}`);
 }
 function setQty(id, qty){
   const p = byId(id); if (!p) return;
@@ -379,10 +397,10 @@ function stepQty(id, d){
   if (d > 0 && cur === 0) return addToCart(id, p.min);
   const next = cur + d;
   if (next < p.min){ setQty(id, p.min); return; }
-  if (next > p.stock){ toast(`أقصى كمية متوفرة هي ${p.stock}`); return; }
+  if (next > p.stock){ toast(`${t("maxqty", "أقصى كمية متوفرة هي")} ${p.stock}`); return; }
   cart[id] = next; saveCart(); syncCart();
 }
-function removeLine(id){ delete cart[id]; saveCart(); syncCart(); toast("أُزيل من السلة"); }
+function removeLine(id){ delete cart[id]; saveCart(); syncCart(); toast(t("removed", "أُزيل من السلة")); }
 function clearCart(){ cart = {}; setAppliedCode(""); try { writeLS(BUNDLE_KEY, ""); } catch {} saveCart(); syncCart(); }
 
 /* ---------------- rendering: icons + shell ---------------- */
@@ -396,7 +414,8 @@ function paintIcons(root = document){
 function renderCats(){
   $("#cats").innerHTML = CATS.map(c => {
     const icon = c === "الكل" ? "box" : (CAT_ICONS[c] || "box");
-    return `<button type="button" class="cat" data-cat="${esc(c)}" aria-pressed="${state.cat === c}">${ico(icon)}<span>${esc(c)}</span></button>`;
+    const label = c === "الكل" ? t("filters.all", "الكل") : c;
+    return `<button type="button" class="cat" data-cat="${esc(c)}" aria-pressed="${state.cat === c}">${ico(icon)}<span>${esc(label)}</span></button>`;
   }).join("");
 }
 
@@ -405,7 +424,7 @@ function renderBrands(){
   if (!box) return;
   const list = brandList();
   box.hidden = list.length < 2;
-  box.innerHTML = ["الكل", ...list].map(b => `<button type="button" class="brand${state.brand === b ? " is-on" : ""}" data-brand="${esc(b)}" aria-pressed="${state.brand === b}">${esc(b)}</button>`).join("");
+  box.innerHTML = ["الكل", ...list].map(b => `<button type="button" class="brand${state.brand === b ? " is-on" : ""}" data-brand="${esc(b)}" aria-pressed="${state.brand === b}">${esc(b === "الكل" ? t("filters.all", "الكل") : b)}</button>`).join("");
 }
 
 function filtered(){
@@ -442,7 +461,7 @@ function cardHtml(p){
   <article class="card${out ? " is-out" : ""}" data-id="${p.id}">
     <button class="card-media" type="button" data-open="${p.id}" aria-label="عرض ${esc(p.name)}">
       <img src="${imgUrl(p)}" alt="${esc(p.name)}" width="560" height="560" loading="lazy" decoding="async">
-      ${out ? `<span class="badge out">نفدت الكمية</span>` : hasOff ? `<span class="badge">عرض</span>` : ""}
+      ${out ? `<span class="badge out">${t("soldout", "نفدت الكمية")}</span>` : hasOff ? `<span class="badge">${t("promo", "عرض")}</span>` : ""}
     </button>
     <button class="wish-btn${inWish(p.id) ? " is-on" : ""}" type="button" data-wish="${p.id}" aria-pressed="${inWish(p.id)}" aria-label="حفظ ${esc(p.name)} في المفضلة">${ico("heart")}</button>
     <div class="card-body">
@@ -455,7 +474,7 @@ function cardHtml(p){
       </div>
       <div class="card-foot">
         ${control}
-        <button class="share-btn" type="button" data-share-wa="${p.id}" aria-label="شارك ${esc(p.name)} على واتساب" title="شارك على واتساب">${ico("whatsapp")}</button>
+        <button class="share-btn" type="button" data-share-wa="${p.id}" aria-label="${t("share", "شارك")} ${esc(p.name)}" title="${t("share", "شارك المنتج")}">${ico("whatsapp")}</button>
       </div>
     </div>
   </article>`;
@@ -571,7 +590,7 @@ function renderProduct(id){
   view.innerHTML = `
   <div class="wrap">
     <nav class="crumbs" aria-label="المسار">
-      <a href="#/">الرئيسية</a>${ico("chevron")}
+      <a href="#/">${t("ftr.home", "الرئيسية")}</a>${ico("chevron")}
       <a href="#/" data-cat-link="${esc(p.cat)}">${esc(p.cat)}</a>${ico("chevron")}
       <span>${esc(p.name)}</span>
     </nav>
@@ -588,7 +607,7 @@ function renderProduct(id){
         </div>
         <div class="pv-price">
           <span class="price">${money(p.price)}</span>
-          ${hasOff ? `<span class="price-old">${money(p.old)}</span><span class="save">توفير ${money(p.old - p.price)}</span>` : ""}
+          ${hasOff ? `<span class="price-old">${money(p.old)}</span><span class="save">${t("save", "توفير")} ${money(p.old - p.price)}</span>` : ""}
         </div>
         <p class="pv-desc">${esc(p.desc || "")}</p>
         <ul class="pv-desc">${(p.specs || []).map(s => `<li>${esc(s)}</li>`).join("")}</ul>
@@ -601,19 +620,19 @@ function renderProduct(id){
               <span class="q" data-q>${qty}</span>
               <button type="button" data-step="1" aria-label="زيادة الكمية" ${qty >= p.stock ? "disabled" : ""}>${ico("plus")}</button>
             </div>
-            <span class="hint">حد أدنى ${p.min} قطعة · المتبقي ${p.stock} في المخزون</span>
+            <span class="hint">${t("min", "حد أدنى")} ${p.min} ${t("unit", "قطعة")} · ${p.stock} ${t("inStock", "في المخزون")}</span>
           </div>
           <button class="btn btn-primary btn-block" type="button" data-add="${p.id}">${ico("cart")}<span>${t("add", "أضف إلى السلة")}</span></button>
-          <button class="btn btn-wa btn-block" type="button" data-wa-one="${p.id}">${ico("whatsapp")}<span>طلب سريع عبر واتساب</span></button>`}
+          <button class="btn btn-wa btn-block" type="button" data-wa-one="${p.id}">${ico("whatsapp")}<span>${t("quick", "طلب سريع عبر واتساب")}</span></button>`}
         </div>
 
-        <div class="pv-note" style="margin-top:16px">${ico("info")}<span>الأسعار تجريبية في هذا النموذج. المتجر هو من يؤكد السعر والتوصيل عبر واتساب قبل الإرسال.</span></div>
+        <div class="pv-note" style="margin-top:16px">${ico("info")}<span>${t("demoNote", "الأسعار تجريبية في هذا النموذج. المتجر هو من يؤكد السعر والتوصيل عبر واتساب قبل الإرسال.")}</span></div>
 
         ${bundleHtml(p)}
         ${relatedHtml(p)}
         <div class="pv-links" style="margin-top:16px">
-          <button class="link-btn" type="button" data-share="${p.id}">${ico("share")}<span>شارك المنتج</span></button>
-          <a class="link-btn" href="#/cart">${ico("cart")}<span>عرض السلة</span></a>
+          <button class="link-btn" type="button" data-share="${p.id}">${ico("share")}<span>${t("share", "شارك المنتج")}</span></button>
+          <a class="link-btn" href="#/cart">${ico("cart")}<span>${t("viewCart", "عرض السلة")}</span></a>
         </div>
       </div>
     </div>
@@ -648,8 +667,8 @@ function renderCart(){
         <button class="cart-thumb" type="button" data-open="${p.id}" aria-label="عرض ${esc(p.name)}"><img src="${imgUrl(p)}" alt="" width="88" height="88"></button>
         <div class="cart-main">
           <button class="cart-name" type="button" data-open="${p.id}">${esc(p.name)}</button>
-          <div class="cart-meta">${money(p.price)} للوحدة</div>
-          <span class="cart-min">${ico("box")}<span>حد أدنى ${p.min} قطعة</span></span>
+          <div class="cart-meta">${money(p.price)} ${t("perUnit", "للوحدة")}</div>
+          <span class="cart-min">${ico("box")}<span>${t("min", "حد أدنى")} ${p.min} ${t("unit", "قطعة")}</span></span>
           <div class="cart-side">
             <div class="stp" data-stp="${p.id}">
               <button type="button" data-step="-1" aria-label="تقليل الكمية" ${qty <= p.min ? "disabled" : ""}>${ico("minus")}</button>
@@ -668,13 +687,13 @@ function renderCart(){
   view.innerHTML = `
     <div class="wrap">
       <div class="page-head">
-        <div><h1>${t("cart.t", "سلة الطلبات")}</h1><p class="sub">${cartCount()} · ${money(total)}</p></div>
+        <div><h1>${t("cart.t", "سلة الطلبات")}</h1><p class="sub">${cartCount()} ${t("count.many", "منتجات")} · ${money(total)}</p></div>
         <button class="link-btn" type="button" data-clear>${ico("trash")}<span>${t("cart.clear", "إفراغ السلة")}</span></button>
       </div>
       <div class="cart-layout">
         <div class="cart-list">${rows}</div>
-        <aside class="summary" aria-label="ملخص الطلب">
-          <h2>${t("co.order", "ملخص الطلب")}</h2>
+        <aside class="summary" aria-label="${t("summary", "ملخص الطلب")}">
+          <h2>${t("summary", "ملخص الطلب")}</h2>
           <div class="s-row"><span>${t("cart.sub", "المجموع الفرعي")}</span><b>${money(total)}</b></div>
           <div class="s-row"><span>${t("cart.deliv", "التوصيل")}</span><b>${t("cart.deliv.v", "يُؤكَّد عبر واتساب")}</b></div>
           ${discountLine()}
@@ -868,7 +887,7 @@ function renderDone(){
         <button class="btn btn-ghost" type="button" id="doneCopy">${ico("copy")}<span>${t("done.copy", "انسخ الرسالة")}</span></button>
         <a class="btn btn-ghost" href="#/">${ico("arrow")}<span>${t("done.more", "عرض منتجات أخرى")}</span></a>
       </div>
-      ${o ? `<p class="note" style="margin-top:22px;font-size:11.5px;color:var(--ink-3)">بعد الإرسال، تابع الطلب برقم <b class="ltr">${esc(o.code)}</b> من «تتبّع الطلب» في القائمة، وأكّد فيه أنك أرسلت الرسالة.</p>` : ""}
+      ${o ? `<p class="note" style="margin-top:22px;font-size:11.5px;color:var(--ink-3)">${t("afterSend", "بعد الإرسال، تابع الطلب برقم")} <b class="ltr">${esc(o.code)}</b></p>` : ""}
     </div>`;
   view.hidden = false;
   $("#doneWa")?.addEventListener("click", () => o && waOpen(o.msg));
@@ -899,16 +918,16 @@ function closeSheet(){
 }
 
 function openMenu(){
-  const items = CATS.map(c => `<button type="button" data-cat-menu="${esc(c)}">${ico(c === "الكل" ? "box" : (CAT_ICONS[c] || "box"))}<span>${esc(c)}</span></button>`).join("");
+  const items = CATS.map(c => `<button type="button" data-cat-menu="${esc(c)}">${ico(c === "الكل" ? "box" : (CAT_ICONS[c] || "box"))}<span>${esc(c === "الكل" ? t("filters.all", "الكل") : c)}</span></button>`).join("");
   openSheet(t("sheet.menu", "القائمة"), `
     <div class="menu-list">
       <a href="#/">${ico("arrow")}<span>${t("ftr.home", "الرئيسية")}</span></a>
       ${items}
       <button type="button" data-open-wish>${ico("heart")}<span>${t("wish", "المفضلة")} · ${readWish().length}</span></button>
-      <button type="button" data-open-track>${ico("parcel")}<span>تتبّع الطلب</span></button>
-      <a href="https://wa.me/${CONFIG.wa}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>واتساب المتجر · <span class="ltr">${CONFIG.phoneDisplay}</span></span></a>
+      <button type="button" data-open-track>${ico("parcel")}<span>${t("menu.track", "تتبّع الطلب")}</span></button>
+      <a href="https://wa.me/${CONFIG.wa}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>${t("menu.wa", "واتساب المتجر")} · <span class="ltr">${CONFIG.phoneDisplay}</span></span></a>
     </div>
-    <p class="note" style="margin-top:16px;font-size:11.5px;color:var(--ink-3)">أسعار تجريبية للنموذج · الدفع عند الاستلام · الطلب عبر واتساب</p>`);
+    <p class="note" style="margin-top:16px;font-size:11.5px;color:var(--ink-3)">${t("menu.note", "أسعار تجريبية للنموذج · الدفع عند الاستلام · الطلب عبر واتساب")}</p>`);
   $("#menuBtn")?.setAttribute("aria-expanded", "true");
 }
 
@@ -920,21 +939,21 @@ function trackOrderHtml(o){
     <div class="track-head"><b>${esc(o.code)}</b><span style="font-size:11px;color:var(--ink-3)">${esc(dt)}</span></div>
     <div style="font-size:12.5px;margin-top:4px">${esc(o.name)} · ${esc(o.city)}</div>
     <div class="timeline">
-      <div class="tl done"><span class="pip"></span><span>أُنشئت رسالة الطلب على هذا الجهاز</span></div>
-      <div class="tl ${sent ? "done" : ""}"><span class="pip"></span><span>${sent ? "أُرسلت الرسالة إلى المتجر عبر واتساب" : "لم تُرسل الرسالة بعد — أرسلها في واتساب لإتمام الطلب"}</span></div>
-      <div class="tl"><span class="pip"></span><span>المتجر يؤكد السعر والتوصيل عبر واتساب</span></div>
-      <div class="tl"><span class="pip"></span><span>التوصيل</span></div>
+      <div class="tl done"><span class="pip"></span><span>${t("tr.t1", "أُنشئت رسالة الطلب على هذا الجهاز")}</span></div>
+      <div class="tl ${sent ? "done" : ""}"><span class="pip"></span><span>${sent ? t("tr.t2a", "أُرسلت الرسالة إلى المتجر عبر واتساب") : t("tr.t2b", "لم تُرسل الرسالة بعد — أرسلها في واتساب لإتمام الطلب")}</span></div>
+      <div class="tl"><span class="pip"></span><span>${t("tr.t3", "المتجر يؤكد السعر والتوصيل عبر واتساب")}</span></div>
+      <div class="tl"><span class="pip"></span><span>${t("tr.t4", "التوصيل")}</span></div>
     </div>
     <div class="track-items">
       ${o.items.map(i => `<div class="co-item"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.subtotal)}</b></div>`).join("")}
-      <div class="co-item" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span>المجموع</span><b>${money(o.total)}</b></div>
+      <div class="co-item" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span>${t("tr.total", "المجموع")}</span><b>${money(o.total)}</b></div>
     </div>
     ${sent
-      ? `<p class="track-note" style="color:var(--ok)">سجّلت أن الرسالة أُرسلت. المتجر يؤكد الطلب والتوصيل عبر واتساب.</p>`
-      : `<button class="btn btn-primary btn-block" type="button" style="margin-top:12px" data-mark-sent="${esc(o.code)}">${ico("check")}<span>أرسلتُ الرسالة في واتساب</span></button>
-         <p class="track-note">لا يصل الطلب إلى المتجر حتى ترسل الرسالة في واتساب. هذا الزر يحدّث الحالة هنا فقط.</p>`}
-    <p class="track-note">هذه الحالة محفوظة في هذا المتصفح وحده. المتجر هو من يتابع التوصيل عبر واتساب.</p>
-    <a class="btn btn-wa btn-block" style="margin-top:12px" href="${waHref}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>تابع عبر واتساب</span></a>
+      ? `<p class="track-note" style="color:var(--ok)">${t("tr.marked", "سجّلت أن الرسالة أُرسلت. المتجر يؤكد الطلب والتوصيل عبر واتساب.")}</p>`
+      : `<button class="btn btn-primary btn-block" type="button" style="margin-top:12px" data-mark-sent="${esc(o.code)}">${ico("check")}<span>${t("tr.mark", "أرسلتُ الرسالة في واتساب")}</span></button>
+         <p class="track-note">${t("tr.markNote", "لا يصل الطلب إلى المتجر حتى ترسل الرسالة في واتساب. هذا الزر يحدّث الحالة هنا فقط.")}</p>`}
+    <p class="track-note">${t("tr.local", "هذه الحالة محفوظة في هذا المتصفح وحده. المتجر هو من يتابع التوصيل عبر واتساب.")}</p>
+    <a class="btn btn-wa btn-block" style="margin-top:12px" href="${waHref}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>${t("tr.follow", "تابع عبر واتساب")}</span></a>
   </div>`;
 }
 
@@ -977,12 +996,12 @@ function openTrack(){
   const orders = readLS("et3-orders", []);
   const list = Array.isArray(orders) ? orders : [];
   const last = list[0];
-  openSheet("تتبّع الطلب", `
-    <p class="track-note" style="margin:0 0 14px;font-size:11.5px;color:var(--ink-2)">هذا التتبّع يقرأ الطلبات المحفوظة في هذا المتصفح فقط، لذلك يعمل على نفس الجهاز ونفس المتصفح الذي أُنشئ فيه الطلب. من جهاز آخر، تابع الطلب مع المتجر عبر واتساب.</p>
+  openSheet(t("tr.title", "تتبّع الطلب"), `
+    <p class="track-note" style="margin:0 0 14px;font-size:11.5px;color:var(--ink-2)">${t("tr.intro", "هذا التتبّع يقرأ الطلبات المحفوظة في هذا المتصفح فقط، لذلك يعمل على نفس الجهاز ونفس المتصفح الذي أُنشئ فيه الطلب. من جهاز آخر، تابع الطلب مع المتجر عبر واتساب.")}</p>
     <form class="track-form" id="trackForm" novalidate>
-      <div class="fld"><label for="tCode">رقم الطلب</label><input id="tCode" placeholder="ET-2026-0001" value="${last ? esc(last.code) : ""}"></div>
-      <div class="fld"><label for="tPhone">رقم الهاتف الذي طلبت به</label><input id="tPhone" inputmode="tel" placeholder="06XXXXXXXX" dir="ltr" value="${last ? esc(last.phone) : ""}"></div>
-      <button class="btn btn-primary btn-block" type="submit">${ico("search")}<span>ابحث عن الطلب</span></button>
+      <div class="fld"><label for="tCode">${t("tr.code", "رقم الطلب")}</label><input id="tCode" placeholder="ET-2026-0001" value="${last ? esc(last.code) : ""}"></div>
+      <div class="fld"><label for="tPhone">${t("tr.phone", "رقم الهاتف الذي طلبت به")}</label><input id="tPhone" inputmode="tel" placeholder="06XXXXXXXX" dir="ltr" value="${last ? esc(last.phone) : ""}"></div>
+      <button class="btn btn-primary btn-block" type="submit">${ico("search")}<span>${t("tr.search", "ابحث عن الطلب")}</span></button>
     </form>
     <div id="trackOut"></div>`,
     () => {
@@ -992,15 +1011,15 @@ function openTrack(){
         const ph = digits($("#tPhone").value).slice(-8);
         const out = $("#trackOut");
         if (!code || ph.length < 8){
-          out.innerHTML = `<p class="note" style="color:var(--bad);margin-top:12px;font-size:12px">أدخل رقم الطلب ورقم الهاتف.</p>`;
+          out.innerHTML = `<p class="note" style="color:var(--bad);margin-top:12px;font-size:12px">${t("tr.enter", "أدخل رقم الطلب ورقم الهاتف.")}</p>`;
           return;
         }
         const found = list.find(o => String(o.code).toUpperCase() === code && digits(o.phone).slice(-8) === ph);
         if (!found){
           out.innerHTML = `<div class="track-res">
-            <p style="font-size:12.5px;color:var(--ink-2)">لم نجد طلبًا بهذا الرقم والهاتف في هذا المتصفح.</p>
-            <p class="track-note">إن أنشأت الطلب من جهاز أو متصفح آخر فلن يظهر هنا. تابع الطلب مع المتجر عبر واتساب برقم الطلب.</p>
-            <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، أرغب في الاستفسار عن الطلب رقم " + code)}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>تابع عبر واتساب</span></a>
+            <p style="font-size:12.5px;color:var(--ink-2)">${t("tr.none", "لم نجد طلبًا بهذا الرقم والهاتف في هذا المتصفح.")}</p>
+            <p class="track-note">${t("tr.none.d", "إن أنشأت الطلب من جهاز أو متصفح آخر فلن يظهر هنا. تابع الطلب مع المتجر عبر واتساب برقم الطلب.")}</p>
+            <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، أرغب في الاستفسار عن الطلب رقم " + code)}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>${t("tr.follow", "تابع عبر واتساب")}</span></a>
           </div>`;
           return;
         }
@@ -1110,11 +1129,11 @@ function wireEvents(){
       const qEl = $(`[data-stp="${id}"] .q`);
       const q = qEl ? Number(qEl.textContent) : p.min;
       const msg = [
-        `*طلب سريع من موقع ${CONFIG.name}*`, "",
+        t("msg.quick", "*طلب سريع من موقع ") + `${CONFIG.name}*`, "",
         `• ${p.name} × ${q} = ${money(p.price * q)}`, "",
-        `المجموع: ${money(p.price * q)}`,
-        "التوصيل: يُؤكَّد عبر واتساب", "",
-        "— من الموقع (نموذج تجريبي)"
+        t("msg.total", "المجموع: ") + money(p.price * q),
+        t("msg.deliv", "التوصيل: يُؤكَّد عبر واتساب"), "",
+        t("msg.foot", "— من الموقع (نموذج تجريبي)")
       ].join("\n");
       waOpen(msg);
       return;
