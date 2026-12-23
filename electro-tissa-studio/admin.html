@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261223h">
-<link rel="stylesheet" href="admin.css?v=20261223h">
+<link rel="stylesheet" href="styles.css?v=20261223i">
+<link rel="stylesheet" href="admin.css?v=20261223i">
 </head>
 <body class="adm">
 
@@ -224,12 +224,17 @@
         <button type="button" class="mini" id="bulkBtn">
           <span data-icon="chart" aria-hidden="true"></span><span>تغيير جماعي للأسعار</span>
         </button>
+        <button type="button" class="mini" id="bundleBtn">
+          <span data-icon="box" aria-hidden="true"></span><span>عرض حزمة</span>
+        </button>
         <button type="button" class="mini" id="bulkUndo" hidden>
           <span data-icon="refresh" aria-hidden="true"></span><span>تراجع عن تغيير الأسعار</span>
         </button>
       </div>
 
       <div class="plist" id="prodList" aria-live="polite"></div>
+      <h2 class="sec-t" id="bundleTitle">حزم العروض</h2>
+      <div class="plist" id="bundleList"></div>
 
       <div class="adm-foot">
         <button class="link-btn" id="exportBtn" type="button">
@@ -504,12 +509,32 @@
   </div>
 </div>
 
+<div class="adm-modal" id="bundleModal" hidden>
+  <div class="adm-modal-scrim" data-close-bundle></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="bundleTitleM">
+    <header class="adm-modal-head">
+      <h2 id="bundleTitleM">عرض حزمة</h2>
+      <button type="button" class="icon-btn" data-close-bundle aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <div class="adm-form">
+      <div class="fld"><label for="bnA">المنتج الأول</label><select id="bnA"></select></div>
+      <div class="fld"><label for="bnB">المنتج الثاني</label><select id="bnB"></select></div>
+      <div class="fld"><label for="bnPrice">سعر الحزمة (د.م)</label><input id="bnPrice" type="number" inputmode="numeric" min="1" step="1" placeholder="مثال: 249"></div>
+      <p class="hint">تظهر الحزمة في صفحة المنتجين، ويُخصم الفرق تلقائيًا في السلة عندما يكون المنتجان فيها.</p>
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="button" id="bnSave">إضافة الحزمة</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-bundle>إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="printArea" aria-hidden="true"></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=20261223h"></script>
-<script src="admin.js?v=20261223h"></script>
-<script src="admin-plus.js?v=20261223h"></script>
+<script src="products.js?v=20261223i"></script>
+<script src="admin.js?v=20261223i"></script>
+<script src="admin-plus.js?v=20261223i"></script>
 </body>
 </html>
