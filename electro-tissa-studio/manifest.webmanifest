@@ -1,0 +1,17 @@
+{
+  "name": "ELECTRO TISSA — متجر الهواتف والإكسسوارات",
+  "short_name": "ELECTRO TISSA",
+  "description": "نموذج متجر هواتف وإكسسوارات في بني ملال: منتجات، سلة، وطلب عبر واتساب.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07080A",
+  "theme_color": "#07080A",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
