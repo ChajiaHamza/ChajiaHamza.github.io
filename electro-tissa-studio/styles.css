@@ -100,7 +100,7 @@ input,select,textarea{font:inherit; color:inherit}
 .only-sm{display:none}
 
 /* categories */
-.cats{display:flex; flex-wrap:wrap; gap:8px; overflow-x:auto; scrollbar-width:none; padding:0; max-width:100%; margin:0}
+.cats{display:flex; flex-wrap:nowrap; gap:8px; overflow-x:auto; scrollbar-width:none; padding:0; max-width:100%; margin:0; -webkit-overflow-scrolling:touch}
 .cats::-webkit-scrollbar{display:none}
 /* search + categories now open the products section */
 .shop-controls{display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin-bottom:20px}
@@ -487,11 +487,11 @@ a:active, button:active{opacity:.88}
 .rel-card b{font-family:var(--font-d); font-size:13px; color:var(--ink)}
 
 /* ---------- wishlist + brand + price filters ---------- */
-.filters-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px}
+.filters-row{display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:10px}
 .brands{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; flex:1; min-width:0}
 .brands::-webkit-scrollbar{display:none}
-.brand{height:30px; padding-inline:12px; border-radius:var(--r-pill); border:1px solid var(--line-2); background:transparent; color:var(--ink-2); font-size:12px; cursor:pointer; white-space:nowrap}
-.brand.is-on{background:var(--surface); border-color:var(--accent); color:var(--accent)}
+.brand-chip{height:30px; padding-inline:12px; border-radius:var(--r-pill); border:1px solid var(--line-2); background:transparent; color:var(--ink-2); font-size:12px; cursor:pointer; white-space:nowrap}
+.brand-chip.is-on{background:var(--surface); border-color:var(--accent); color:var(--accent)}
 .price-filter{display:flex; align-items:center; gap:6px; flex-shrink:0}
 .pf-lbl{font-size:11.5px; color:var(--ink-3)}
 .pf-dash{color:var(--ink-3)}
