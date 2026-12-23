@@ -158,7 +158,11 @@ const FR = {
   "bundle.instead": "au lieu de", "bundle.save": "économie", "bundle.out": "Un des produits est indisponible.",
   "price": "Prix", "price.from": "de", "price.to": "à", "price.clear": "effacer",
   "share.wa": "Partager sur WhatsApp", "search.clear": "Effacer la recherche",
-  "filters.brand": "Marque", "filters.all": "Tout"
+  "filters.brand": "Marque", "filters.all": "Tout",
+  "msg.title": "*Nouvelle commande — ", "msg.sub": "Sous-total : ", "msg.deliv": "Livraison : confirmée sur WhatsApp",
+  "msg.code": "Code promo : ", "msg.disc": "Remise : − ", "msg.bundle": "Offre duo : − ", "msg.total": "Total : ",
+  "msg.name": "Nom : ", "msg.phone": "Téléphone : ", "msg.city": "Ville : ", "msg.addr": "Adresse : ",
+  "msg.note": "Remarque : ", "msg.code2": "N° de commande : ", "msg.foot": "— depuis le site (démonstration)"
 };
 function t(key, ar){ return lang === "fr" ? (FR[key] || ar) : ar; }
 function applyLang(){
@@ -750,9 +754,9 @@ function renderCheckoutSummary(){
     const p = byId(id);
     return `<div class="co-item"><span>${esc(p.name)} × ${q}</span><b>${money(p.price * q)}</b></div>`;
   }).join("");
-  const t = cartTotal();
+  const subT = cartTotal();
   const sub = $("#coSub"), tot = $("#coTotal");
-  if (sub) sub.textContent = money(t);
+  if (sub) sub.textContent = money(subT);
   if (tot) tot.textContent = money(cartPayable());
   const holder = $("#coDiscount");
   if (holder) holder.innerHTML = discountLine() + bundleLine();
@@ -792,29 +796,29 @@ function buildMessage(v, code){
     const p = byId(id);
     return `• ${p.name} × ${q} = ${money(p.price * q)}`;
   });
-  const t = cartTotal();
+  const subT = cartTotal();
   const d = discountInfo();
   const used = d && d.state === "ok";
   return [
-    `*طلب جديد من موقع ${CONFIG.name}*`,
+    t("msg.title", "*طلب جديد من موقع ") + `${CONFIG.name}*`,
     "",
     ...lines,
     "",
-    `المجموع الفرعي: ${money(t)}`,
-    "التوصيل: يُؤكَّد عبر واتساب",
-    used ? `رمز الخصم: ${d.code}` : "",
-    used ? `الخصم: − ${money(d.amount)}` : "",
-    appliedBundle() ? `عرض الحزمة: − ${money(bundleSaving())}` : "",
-    `المجموع: ${money(cartPayable())}`,
+    t("msg.sub", "المجموع الفرعي: ") + money(subT),
+    t("msg.deliv", "التوصيل: يُؤكَّد عبر واتساب"),
+    used ? t("msg.code", "رمز الخصم: ") + d.code : "",
+    used ? t("msg.disc", "الخصم: − ") + money(d.amount) : "",
+    appliedBundle() ? t("msg.bundle", "عرض الحزمة: − ") + money(bundleSaving()) : "",
+    t("msg.total", "المجموع: ") + money(cartPayable()),
     "",
-    `الاسم: ${v.name}`,
-    `الهاتف: ${v.phone}`,
-    `المدينة: ${v.city}`,
-    `العنوان: ${v.addr}`,
-    v.note ? `ملاحظة: ${v.note}` : "",
+    t("msg.name", "الاسم: ") + v.name,
+    t("msg.phone", "الهاتف: ") + v.phone,
+    t("msg.city", "المدينة: ") + v.city,
+    t("msg.addr", "العنوان: ") + v.addr,
+    v.note ? t("msg.note", "ملاحظة: ") + v.note : "",
     "",
-    `رقم الطلب: ${code}`,
-    "— من الموقع (نموذج تجريبي)"
+    t("msg.code2", "رقم الطلب: ") + code,
+    t("msg.foot", "— من الموقع (نموذج تجريبي)")
   ].filter(l => l !== "").join("\n");
 }
 
