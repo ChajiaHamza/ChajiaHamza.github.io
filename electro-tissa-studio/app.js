@@ -36,7 +36,7 @@ const CONFIG = {
   phoneDisplay: "0662 841 113",
   wa: "212662841113",
   currency: "د.م",
-  img: "https://chajiahamza.github.io/electro-tissa/images/"
+  img: "../electro-tissa/images/"   /* photos live in this repo, under electro-tissa/images */
 };
 
 const DEFAULT_PRODUCTS = Array.isArray(window.ET_DEFAULT_PRODUCTS) ? window.ET_DEFAULT_PRODUCTS : [];
@@ -85,15 +85,19 @@ function normalizeProduct(p){
 }
 function loadProducts(){
   const saved = readLS(ADMIN_KEY, null);
-  if (Array.isArray(saved) && saved.length){
-    const list = saved.map(normalizeProduct).filter(Boolean);
-    if (list.length) return list;
+  /* The demo list is a fallback for a missing key only. An empty saved
+     list is an empty shop: clearing the catalogue stays cleared. */
+  if (saved === null || !Array.isArray(saved)){
+    return DEFAULT_PRODUCTS.map(p => Object.assign({}, p, { specs: (p.specs || []).slice() }));
   }
-  return DEFAULT_PRODUCTS.map(p => Object.assign({}, p, { specs: (p.specs || []).slice() }));
+  return saved.map(normalizeProduct).filter(Boolean);
 }
 function refreshCats(){ CATS = ["الكل", ...new Set(PRODUCTS.map(p => p.cat))]; }
 PRODUCTS = loadProducts();
 refreshCats();
+
+/* A product is on sale only while its stock covers its own minimum. */
+const soldOut = p => !!p && Number(p.stock) < Number(p.min);
 
 /* ---------------- state ---------------- */
 let cart = {};
@@ -106,14 +110,14 @@ function loadCart(){
   if (saved && typeof saved === "object"){
     Object.entries(saved).forEach(([id, q]) => {
       const p = byId(id); const n = Number(q) || 0;
-      if (p && n > 0) cart[id] = Math.max(n, p.min);
+      if (p && !soldOut(p) && n > 0) cart[id] = Math.max(n, p.min);
     });
   }
 }
 function saveCart(){ writeLS("et3-cart", cart); }
 const cartCount = () => Object.values(cart).reduce((a, b) => a + b, 0);
 const cartTotal = () => Object.entries(cart).reduce((t, [id, q]) => t + (byId(id)?.price || 0) * q, 0);
-const cartLines = () => Object.entries(cart).filter(([id, q]) => q > 0 && byId(id));
+const cartLines = () => Object.entries(cart).filter(([id, q]) => q > 0 && byId(id) && !soldOut(byId(id)));
 
 /* ---------------- toast ---------------- */
 let toastT = null;
@@ -128,12 +132,14 @@ function toast(msg){
 /* ---------------- cart ops ---------------- */
 function addToCart(id, qty){
   const p = byId(id); if (!p) return;
+  if (soldOut(p)){ toast("نفدت الكمية"); return; }
   const n = Math.max(Number(qty) || p.min, p.min);
   cart[id] = Math.min(n, p.stock);
   saveCart(); syncCart(); toast(`${p.name} — ${cart[id]} في السلة`);
 }
 function setQty(id, qty){
   const p = byId(id); if (!p) return;
+  if (soldOut(p)){ delete cart[id]; saveCart(); syncCart(); return; }
   let n = Number(qty);
   if (!Number.isFinite(n)) n = p.min;
   if (n < p.min) n = p.min;
@@ -143,6 +149,7 @@ function setQty(id, qty){
 }
 function stepQty(id, d){
   const p = byId(id); if (!p) return;
+  if (soldOut(p)){ delete cart[id]; saveCart(); syncCart(); return; }
   const cur = cart[id] || 0;
   if (d > 0 && cur === 0) return addToCart(id, p.min);
   const next = cur + d;
@@ -183,7 +190,7 @@ function filtered(){
 
 function cardHtml(p){
   const qty = cart[p.id] || 0;
-  const out = p.stock <= 0;
+  const out = soldOut(p);
   const hasOff = p.old && p.old > p.price;
   const maxed = qty >= p.stock;
   const control = out
@@ -218,8 +225,13 @@ function renderGrid(){
   const list = filtered();
   const grid = $("#grid");
   grid.innerHTML = list.map(cardHtml).join("");
-  $("#resultCount").textContent = list.length === 1 ? "منتج واحد" : `${list.length} منتجات`;
-  $("#gridEmpty").hidden = list.length > 0;
+  const total = PRODUCTS.length;
+  $("#resultCount").textContent = total === 0
+    ? "لا توجد منتجات"
+    : (list.length === 1 ? "منتج واحد" : (list.length === 2 ? "منتجان" : `${list.length} منتجات`));
+  const noProducts = $("#gridNoProducts");
+  if (noProducts) noProducts.hidden = total > 0;
+  $("#gridEmpty").hidden = total === 0 || list.length > 0;
   wireImages(grid);
 }
 
@@ -273,7 +285,7 @@ function renderProduct(id){
   if (!p){ location.hash = "#/"; return; }
   const qty = cart[p.id] || p.min;
   const hasOff = p.old && p.old > p.price;
-  const out = p.stock <= 0;
+  const out = soldOut(p);
   view.innerHTML = `
   <div class="wrap">
     <nav class="crumbs" aria-label="المسار">
@@ -464,6 +476,8 @@ function validateCo(){
     vals[f] = input.value.trim();
     if (!good) ok = false;
   });
+  /* the customer's note is optional, and it travels with the order */
+  vals.note = ($("#fNote") && $("#fNote").value ? $("#fNote").value : "").trim();
   return ok ? vals : null;
 }
 
