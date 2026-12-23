@@ -896,7 +896,7 @@ function paintTierState(){
   const box = $("#tierBox");
   if (box) box.classList.toggle("is-off", !on);
   const txt = $("#tierSwTxt");
-  if (txt) txt.textContent = on ? "مفعّل" : "مطفي";
+  if (txt) txt.textContent = on ? "شغّال" : "مطفي";
   const hint = $("#tierHint");
   if (hint) hint.textContent = on
     ? "الثمن كيتبدل حسب الكمية فالكارط، صفحة المنتج والسلة. الشرائح مرتبة من الصغيرة للكبيرة."
