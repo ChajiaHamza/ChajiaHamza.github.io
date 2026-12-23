@@ -583,3 +583,6 @@ html[dir="ltr"] .brand-txt b{letter-spacing:.06em}
 .ocard-acts{gap:var(--ctl-gap)}
 
 .disc-row input{height:38px}
+
+/* ---------- directional icons mirror in LTR ---------- */
+html[dir="ltr"] svg.ico-dir{transform:scaleX(-1)}
