@@ -48,6 +48,8 @@ const CAT_ICONS = { "الهواتف":"phone", "الكابلات":"cable", "ال�
 const ADMIN_KEY = "et3-products";
 const CODES_KEY = "et3-codes";        /* discount codes, written by the admin */
 const DISC_KEY = "et3-discount";      /* the code this customer applied */
+const BUNDLES_KEY = "et3-bundles";    /* two-product offers, written by the admin */
+const BUNDLE_KEY = "et3-bundle";      /* the bundle this customer took */
 let PRODUCTS = [];
 let CATS = ["الكل"];
 
@@ -177,7 +179,36 @@ function discountInfo(){
   const amount = c.type === "percent" ? Math.round(sub * c.value / 100) : Math.min(c.value, sub);
   return { code, state: "ok", amount, payable: Math.max(0, sub - amount), type: c.type, value: c.value };
 }
-function cartPayable(){ const d = discountInfo(); return d && d.state === "ok" ? d.payable : cartTotal(); }
+/* ---------------- bundle offers ---------------- */
+function readBundles(){
+  const raw = readLS(BUNDLES_KEY, []);
+  return (Array.isArray(raw) ? raw : []).filter(b => b && b.a && b.b && Number(b.price) > 0)
+    .map(b => ({ id: String(b.id || (b.a + "-" + b.b)), a: String(b.a), b: String(b.b), price: Math.round(Number(b.price)) }));
+}
+function bundlesFor(id){ return readBundles().filter(b => b.a === id || b.b === id); }
+function appliedBundle(){
+  const id = readLS(BUNDLE_KEY, "");
+  if (!id) return null;
+  const b = readBundles().find(x => x.id === id);
+  if (!b) return null;
+  const pa = byId(b.a), pb = byId(b.b);
+  if (!pa || !pb) return null;
+  if (!cart[b.a] || !cart[b.b]) return null;
+  const sum = pa.price + pb.price;
+  const saving = Math.max(0, sum - b.price);
+  return saving ? { id: b.id, a: b.a, b: b.b, price: b.price, sum, saving } : null;
+}
+function bundleSaving(){ const b = appliedBundle(); return b ? b.saving : 0; }
+function cartPayable(){
+  const d = discountInfo();
+  const afterCode = d && d.state === "ok" ? d.payable : cartTotal();
+  return Math.max(0, afterCode - bundleSaving());
+}
+function bundleLine(){
+  const b = appliedBundle();
+  if (!b) return "";
+  return `<div class="s-row disc"><span>عرض الحزمة (${esc((byId(b.a)||{}).name || "")} + ${esc((byId(b.b)||{}).name || "")})</span><b>− ${money(b.saving)}</b></div>`;
+}
 function discountLine(){
   const d = discountInfo();
   if (!d) return "";
@@ -227,7 +258,7 @@ function stepQty(id, d){
   cart[id] = next; saveCart(); syncCart();
 }
 function removeLine(id){ delete cart[id]; saveCart(); syncCart(); toast("أُزيل من السلة"); }
-function clearCart(){ cart = {}; setAppliedCode(""); saveCart(); syncCart(); }
+function clearCart(){ cart = {}; setAppliedCode(""); try { writeLS(BUNDLE_KEY, ""); } catch {} saveCart(); syncCart(); }
 
 /* ---------------- rendering: icons + shell ---------------- */
 function paintIcons(root = document){
@@ -372,6 +403,24 @@ function shareWa(id){
   const msg = `${p.name} — ${money(p.price)}\n${productUrl(p.id)}\nمن متجر ${CONFIG.name}`;
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
 }
+function bundleHtml(p){
+  const list = bundlesFor(p.id);
+  if (!list.length) return "";
+  return list.map(b => {
+    const other = byId(b.a === p.id ? b.b : b.a);
+    if (!other) return "";
+    const sum = p.price + other.price;
+    const saving = Math.max(0, sum - b.price);
+    const out = soldOut(p) || soldOut(other);
+    return `<section class="bundle-box">
+      <div class="bundle-head"><span class="bundle-tag">عرض الحزمة</span><b>${money(b.price)}</b></div>
+      <p class="bundle-desc">${esc(p.name)} + ${esc(other.name)} — بدل ${money(sum)}${saving ? ` · توفير ${money(saving)}` : ""}</p>
+      ${out ? `<p class="bundle-out">أحد المنتجين غير متوفر حاليًا.</p>`
+        : `<button class="btn btn-primary btn-block" type="button" data-bundle-add="${esc(b.id)}">${ico("cart")}<span>أضف الحزمة إلى السلة</span></button>`}
+    </section>`;
+  }).join("");
+}
+
 function relatedHtml(p){
   const list = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
   if (!list.length) return "";
@@ -435,6 +484,7 @@ function renderProduct(id){
 
         <div class="pv-note" style="margin-top:16px">${ico("info")}<span>الأسعار تجريبية في هذا النموذج. المتجر هو من يؤكد السعر والتوصيل عبر واتساب قبل الإرسال.</span></div>
 
+        ${bundleHtml(p)}
         ${relatedHtml(p)}
         <div class="pv-links" style="margin-top:16px">
           <button class="link-btn" type="button" data-share="${p.id}">${ico("share")}<span>شارك المنتج</span></button>
@@ -503,6 +553,7 @@ function renderCart(){
           <div class="s-row"><span>المجموع الفرعي</span><b>${money(total)}</b></div>
           <div class="s-row"><span>التوصيل</span><b>يُؤكَّد عبر واتساب</b></div>
           ${discountLine()}
+          ${bundleLine()}
           <div class="s-row total"><span>المجموع</span><b>${money(payable)}</b></div>
           <div class="disc-box">
             <label for="discCode">رمز الخصم</label>
@@ -584,7 +635,7 @@ function renderCheckoutSummary(){
   if (sub) sub.textContent = money(t);
   if (tot) tot.textContent = money(cartPayable());
   const holder = $("#coDiscount");
-  if (holder) holder.innerHTML = discountLine();
+  if (holder) holder.innerHTML = discountLine() + bundleLine();
 }
 
 function validateCo(){
@@ -633,7 +684,8 @@ function buildMessage(v, code){
     "التوصيل: يُؤكَّد عبر واتساب",
     used ? `رمز الخصم: ${d.code}` : "",
     used ? `الخصم: − ${money(d.amount)}` : "",
-    `المجموع: ${money(used ? d.payable : t)}`,
+    appliedBundle() ? `عرض الحزمة: − ${money(bundleSaving())}` : "",
+    `المجموع: ${money(cartPayable())}`,
     "",
     `الاسم: ${v.name}`,
     `الهاتف: ${v.phone}`,
@@ -662,9 +714,11 @@ function submitOrder(e){
   const total = cartPayable();
   const d = discountInfo();
   const used = d && d.state === "ok";
+  const bun = appliedBundle();
   const msg = buildMessage(v, code);
   const order = { code, ts: Date.now(), waSent: false, items, total,
     discount: used ? d.amount : 0, discountCode: used ? d.code : "",
+    bundle: bun ? bun.saving : 0, bundleId: bun ? bun.id : "",
     name: v.name, phone: v.phone, city: v.city, addr: v.addr, note: v.note, msg };
   const all = readLS("et3-orders", []);
   writeLS("et3-orders", [order, ...(Array.isArray(all) ? all : [])].slice(0, 200));
@@ -938,6 +992,20 @@ function wireEvents(){
         "— من الموقع (نموذج تجريبي)"
       ].join("\n");
       waOpen(msg);
+      return;
+    }
+
+    const bunBtn = t.closest("[data-bundle-add]");
+    if (bunBtn){
+      const b = readBundles().find(x => x.id === bunBtn.getAttribute("data-bundle-add"));
+      if (!b) return;
+      const pa = byId(b.a), pb = byId(b.b);
+      if (!pa || !pb) return;
+      addToCart(pa.id, pa.min);
+      addToCart(pb.id, pb.min);
+      try { writeLS(BUNDLE_KEY, b.id); } catch {}
+      syncCart();
+      toast(`أُضيفت الحزمة: ${money(b.price)} بدل ${money(pa.price + pb.price)}`);
       return;
     }
 
