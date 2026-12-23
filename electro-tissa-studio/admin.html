@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261223k">
-<link rel="stylesheet" href="admin.css?v=20261223k">
+<link rel="stylesheet" href="styles.css?v=20261224a">
+<link rel="stylesheet" href="admin.css?v=20261224a">
 </head>
 <body class="adm">
 
@@ -83,6 +83,10 @@
           <span class="tb-ico" data-icon="copy" aria-hidden="true"></span>
           <span class="tb-t">الخصومات</span>
           <span class="tb-badge warn" id="badgeCodes" hidden>0</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabSettings" role="tab" aria-selected="false" aria-controls="viewSettings" data-tab="settings">
+          <span class="tb-ico" data-icon="sliders" aria-hidden="true"></span>
+          <span class="tb-t">الإعدادات</span>
         </button>
       </div>
     </div>
@@ -318,6 +322,44 @@
       </p>
     </div>
 
+    <!-- ============ settings ============ -->
+    <div class="adm-view" id="viewSettings" role="tabpanel" aria-labelledby="tabSettings" hidden>
+      <div class="blk-head"><h2>إعدادات المتجر</h2><span class="blk-sub">تُطبَّق على واجهة المتجر</span></div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="bag" aria-hidden="true"></span>
+          <div>
+            <b>الشحن المجاني</b>
+            <p>المبلغ الذي يبدأ منه الشحن المجاني في سلة الطلب. الشريط كيتعمّر مع كل منتج كتزيدو، وكل سلة جديدة كتبدا من الصفر.</p>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="fld">
+            <label for="setShipFree">المبلغ (د.م)</label>
+            <input id="setShipFree" type="number" inputmode="numeric" min="0" step="500" placeholder="15000">
+          </div>
+          <button class="btn btn-primary" type="button" id="setShipSave">حفظ</button>
+        </div>
+        <p class="hint" id="setShipHint"></p>
+      </div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="box" aria-hidden="true"></span>
+          <div>
+            <b>ثمن الجملة</b>
+            <p>كيتضبط لكل منتج من نافذة «تعديل المنتج»: الشرائح، الثمن ديال كل شريحة، وإمكانية تطفيه لهاد المنتج.</p>
+          </div>
+        </div>
+        <ul class="set-list">
+          <li>الشرائح الافتراضية: 30–49، 50–99، 100 وفوق.</li>
+          <li>الثمن الافتراضي: 80% و76% و72% من ثمن المنتج.</li>
+          <li>منتج بلا شرائح ديالو كيستعمل هاد القيم تلقائيًا.</li>
+        </ul>
+      </div>
+    </div>
+
   </section>
 
 </main>
@@ -397,6 +439,25 @@
         </div>
       </div>
       <p class="hint">اترك «السعر قبل التخفيض» فارغًا فلا تظهر شارة «عرض».</p>
+
+      <div class="tier-box" id="tierBox">
+        <div class="tier-box-head">
+          <div>
+            <b>ثمن الجملة</b>
+            <p>ثمن مختلف حسب الكمية، كيبان فالكارط وصفحة المنتج والسلة.</p>
+          </div>
+          <label class="sw">
+            <input type="checkbox" id="fTiersOn" checked>
+            <span class="sw-ui" aria-hidden="true"></span>
+            <span class="sw-t" id="tierSwTxt">مفعّل</span>
+          </label>
+        </div>
+        <div class="tier-rows" id="tierRows"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="tierAdd">
+          <span data-icon="plus" aria-hidden="true"></span><span>زيد شريحة</span>
+        </button>
+        <p class="hint" id="tierHint"></p>
+      </div>
 
       <div class="row2">
         <div class="fld">
@@ -533,8 +594,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=20261223k"></script>
-<script src="admin.js?v=20261223k"></script>
-<script src="admin-plus.js?v=20261223k"></script>
+<script src="products.js?v=20261224a"></script>
+<script src="admin.js?v=20261224a"></script>
+<script src="admin-plus.js?v=20261224a"></script>
 </body>
 </html>
