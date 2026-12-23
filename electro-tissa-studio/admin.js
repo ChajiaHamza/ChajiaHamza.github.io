@@ -600,6 +600,7 @@ function switchTab(name){
     const on = b.dataset.tab === name;
     b.classList.toggle("is-on", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
+    if (on && b.scrollIntoView) b.scrollIntoView({ inline: "center", block: "nearest" });
   });
   try { sessionStorage.setItem(TAB_KEY, name); } catch {}
   if (name === "orders"){ orders = loadOrders(); renderOrders(); renderBadges(); }
