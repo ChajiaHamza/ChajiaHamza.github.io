@@ -252,6 +252,16 @@ function renderBadges(){
   bs.hidden = oos === 0;
   bs.textContent = String(oos);
   $("#countProducts").textContent = String(products.length);
+  const cust = $("#countCustomers");
+  if (cust && typeof customerRows === "function") cust.textContent = String(customerRows().length);
+  const lowN = products.filter(p => p.stock <= 5).length;
+  const bl = $("#badgeLow");
+  if (bl){ bl.hidden = lowN === 0; bl.textContent = String(lowN); }
+  const bc = $("#badgeCodes");
+  if (bc && typeof readCodes === "function"){
+    const codesN = readCodes().filter(c => c.on).length;
+    bc.hidden = codesN === 0; bc.textContent = String(codesN);
+  }
 }
 
 /* ---------------- statistics ---------------- */
@@ -404,6 +414,7 @@ function orderCard(o){
       <button type="button" class="tool-btn" data-copy>${ico("copy")}<span>نسخ</span></button>
       ${wa ? `<a class="tool-btn wa" href="https://wa.me/${esc(wa)}?text=${waMsg}" target="_blank" rel="noopener noreferrer">${ico("wa")}<span>واتساب</span></a>
       <a class="tool-btn" href="tel:${esc(phone)}">${ico("call")}<span>اتصال</span></a>` : ""}
+      <button type="button" class="tool-btn" data-print>${ico("box")}<span>طباعة</span></button>
       <button type="button" class="tool-btn danger" data-del>${ico("trash")}<span>حذف</span></button>
     </div>
   </article>`;
@@ -545,7 +556,7 @@ function stockRow(p){
 
 function renderStock(){
   const oos = products.filter(soldOut);
-  const low = products.filter(p => !soldOut(p) && p.stock > 0 && p.stock <= 5);
+  const low = products.filter(p => p.stock <= 5);
   $("#oosBig").textContent = String(oos.length);
   $("#oosLbl").textContent = oos.length === 0
     ? "لا توجد منتجات ناقصة"
@@ -559,7 +570,11 @@ function renderStock(){
   }
   paintIcons(box);
 
-  $("#lowTitle").hidden = low.length === 0;
+  const lowTitle = $("#lowTitle");
+  lowTitle.hidden = low.length === 0;
+  lowTitle.textContent = low.length
+    ? `تنبيه المخزون · خمس قطع أو أقل (${low.length})`
+    : "تنبيه المخزون";
   $("#lowList").innerHTML = low.length ? low.map(stockRow).join("") : "";
   paintIcons($("#lowList"));
 }
@@ -571,11 +586,13 @@ function renderAll(){
   renderOrders();
   renderProducts();
   renderStock();
+  if (typeof renderCustomers === "function") renderCustomers();
+  if (typeof renderCodes === "function") renderCodes();
 }
 
 /* ---------------- tabs ---------------- */
 function switchTab(name){
-  if (!["stats", "orders", "products", "stock"].includes(name)) name = "stats";
+  if (!["stats", "orders", "products", "stock", "customers", "codes"].includes(name)) name = "stats";
   tab = name;
   const id = "view" + name.charAt(0).toUpperCase() + name.slice(1);
   $$("#panel .adm-view").forEach(v => { v.hidden = v.id !== id; });
@@ -589,6 +606,8 @@ function switchTab(name){
   if (name === "stats") renderStats();
   if (name === "products"){ products = currentProducts(); renderProducts(); renderBadges(); }
   if (name === "stock"){ products = currentProducts(); renderStock(); renderBadges(); }
+  if (name === "customers"){ orders = loadOrders(); renderCustomers(); renderBadges(); }
+  if (name === "codes") renderCodes();
   window.scrollTo(0, 0);
 }
 
@@ -1045,6 +1064,7 @@ function wire(){
     const code = card.getAttribute("data-code");
     const setBtn = e.target.closest("[data-set]");
     if (setBtn){ setOrderStatus(code, setBtn.getAttribute("data-set")); return; }
+    if (e.target.closest("[data-print]")){ printOrder(code); return; }
     if (e.target.closest("[data-del]")){ deleteOrder(code); return; }
     const copyBtn = e.target.closest("[data-copy]");
     if (copyBtn){
