@@ -253,7 +253,10 @@ function cardHtml(p){
         ${hasOff ? `<span class="price-old">${money(p.old)}</span>` : ""}
         <span class="price">${money(p.price)}</span>
       </div>
-      <div class="card-foot">${control}</div>
+      <div class="card-foot">
+        ${control}
+        <button class="share-btn" type="button" data-share-wa="${p.id}" aria-label="شارك ${esc(p.name)} على واتساب" title="شارك على واتساب">${ico("whatsapp")}</button>
+      </div>
     </div>
   </article>`;
 }
@@ -316,6 +319,29 @@ function ensureCartBar(){
 }
 
 /* ---------------- product view ---------------- */
+function productUrl(id){
+  return location.origin + location.pathname.replace(/index\.html$/, "") + "#/p/" + id;
+}
+function shareWa(id){
+  const p = byId(id);
+  if (!p) return;
+  const msg = `${p.name} — ${money(p.price)}\n${productUrl(p.id)}\nمن متجر ${CONFIG.name}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+}
+function relatedHtml(p){
+  const list = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
+  if (!list.length) return "";
+  return `<section class="rel">
+    <h2 class="rel-t">من نفس القسم</h2>
+    <div class="rel-grid">${list.map(x => `
+      <a class="rel-card" href="#/p/${x.id}">
+        <img src="${imgUrl(x)}" alt="" width="120" height="120" loading="lazy">
+        <span class="rel-name">${esc(x.name)}</span>
+        <b>${money(x.price)}</b>
+      </a>`).join("")}</div>
+  </section>`;
+}
+
 function renderProduct(id){
   const p = byId(id);
   const view = $("#view-product");
@@ -358,6 +384,7 @@ function renderProduct(id){
 
         <div class="pv-note" style="margin-top:16px">${ico("info")}<span>الأسعار تجريبية في هذا النموذج. المتجر هو من يؤكد السعر والتوصيل عبر واتساب قبل الإرسال.</span></div>
 
+        ${relatedHtml(p)}
         <div class="pv-links" style="margin-top:16px">
           <button class="link-btn" type="button" data-share="${p.id}">${ico("share")}<span>شارك المنتج</span></button>
           <a class="link-btn" href="#/cart">${ico("cart")}<span>عرض السلة</span></a>
@@ -829,6 +856,9 @@ function wireEvents(){
       waOpen(msg);
       return;
     }
+
+    const shWa = t.closest("[data-share-wa]");
+    if (shWa){ shareWa(shWa.getAttribute("data-share-wa")); return; }
 
     const sh = t.closest("[data-share]");
     if (sh){
