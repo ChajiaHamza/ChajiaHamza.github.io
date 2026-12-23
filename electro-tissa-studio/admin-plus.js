@@ -478,3 +478,53 @@ function plusWire(){
   renderCustomers();
 }
 plusWire();
+
+/* ---------------- weekly report (CSV) ---------------- */
+function reportRows(){
+  const from = periodFrom();
+  const inPeriod = liveOrders().filter(o => o.ts >= from);
+  const revenue = inPeriod.reduce((a, o) => a + o.total, 0);
+  const counts = new Map();
+  inPeriod.forEach(o => o.items.forEach(it => {
+    const n = String(it && it.name || "").trim();
+    if (n) counts.set(n, (counts.get(n) || 0) + (Number(it.qty) || 0));
+  }));
+  const best = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const rows = [];
+  rows.push(["تقرير ELECTRO TISSA"]);
+  rows.push(["المدة", periodLabel()]);
+  rows.push(["من", fmtDate(from)]);
+  rows.push(["إلى", fmtDate(Date.now())]);
+  rows.push(["عدد الطلبات", inPeriod.length]);
+  rows.push(["قيمة الطلبات (د.م)", revenue]);
+  rows.push(["متوسط الطلب (د.م)", inPeriod.length ? Math.round(revenue / inPeriod.length) : 0]);
+  rows.push([]);
+  rows.push(["الأكثر مبيعًا", "الكمية"]);
+  best.forEach(([n, q]) => rows.push([n, q]));
+  rows.push([]);
+  rows.push(["الطلبات", "التاريخ", "الحالة", "الزبون", "الهاتف", "المدينة", "المجموع"]);
+  inPeriod.forEach(o => rows.push([o.code, fmtDate(o.ts), STATUS[stKey(o)].label, o.name || "", o.phone || "", o.city || "", o.total]));
+  rows.push([]);
+  rows.push(["المخزون", "القسم", "السعر", "المخزون", "الحد الأدنى", "الحالة"]);
+  products.forEach(p => rows.push([p.name, p.cat, p.price, p.stock, p.min,
+    soldOut(p) ? "نفد" : (p.stock <= 5 ? "منخفض" : "متوفر")]));
+  return rows;
+}
+function exportReport(){
+  const esc2 = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+  const csv = "\uFEFF" + reportRows().map(r => r.map(esc2).join(",")).join("\r\n");
+  const pad = n => String(n).padStart(2, "0");
+  const d = new Date();
+  try {
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `electro-tissa-report-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast("صُدّر التقرير كملف CSV.");
+  } catch (err) { toast("تعذّر إنشاء التقرير."); }
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#reportBtn")) exportReport();
+});
