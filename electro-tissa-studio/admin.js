@@ -43,6 +43,7 @@ const ICONS = {
   user: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',
   pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
   call: '<path d="M7 4h3l1.5 4-2 1.5a11 11 0 0 0 5 5L16 12.5 20 14v3a2 2 0 0 1-2.2 2A15 15 0 0 1 5 6.2 2 2 0 0 1 7 4Z"/>',
+  sliders: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/>',
   wa: '<path d="M20 11.7a8 8 0 0 1-11.9 7L4 20l1.3-4A8 8 0 1 1 20 11.7Z"/><path d="M9.2 8.6c-.5.6-.4 1.7.4 2.8.8 1.1 2 1.9 2.8 1.9.8 0 1.2-.6 1.3-1l-1.6-.8-.7.6c-.5-.3-1.2-1-1.5-1.5l.6-.7-.7-1.6c-.4 0-.5 0-.6.3Z"/>'
 };
 
@@ -499,7 +500,7 @@ function productRow(p){
     <img class="prow-thumb" src="${esc(imgSrc(p.img))}" alt="" width="56" height="56" loading="lazy">
     <div class="prow-main">
       <b class="prow-name">${esc(p.name)}</b>
-      <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>الحد الأدنى ${p.min}</span>${soldOut(p) ? `<span class="dot"></span><span style="color:var(--bad)">نفد المخزون</span>` : ""}${p.specs && p.specs.length ? `<span class="dot"></span><span>${p.specs.length} مواصفات</span>` : ""}
+      <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>الحد الأدنى ${p.min}</span>${p.tiersOff === true ? "" : `<span class="dot"></span><span class="chip-tier">جملة ${Array.isArray(p.tiers) && p.tiers.length ? p.tiers.length : 3}</span>`}${soldOut(p) ? `<span class="dot"></span><span style="color:var(--bad)">نفد المخزون</span>` : ""}${p.specs && p.specs.length ? `<span class="dot"></span><span>${p.specs.length} مواصفات</span>` : ""}
         <button type="button" class="mini tiny${p.published === false ? " is-off" : " is-on"}" data-pub="${esc(p.id)}">${p.published === false ? "مسودة · انشر" : "منشور"}</button></div>
       <div class="prow-price"><span class="now">${money(p.price)}</span>${off ? `<span class="was">${money(p.old)}</span><span class="chip">عرض</span>` : ""}</div>
     </div>
@@ -592,11 +593,12 @@ function renderAll(){
   renderStock();
   if (typeof renderCustomers === "function") renderCustomers();
   if (typeof renderCodes === "function") renderCodes();
+  if (typeof renderSettings === "function") renderSettings();
 }
 
 /* ---------------- tabs ---------------- */
 function switchTab(name){
-  if (!["stats", "orders", "products", "stock", "customers", "codes"].includes(name)) name = "stats";
+  if (!["stats", "orders", "products", "stock", "customers", "codes", "settings"].includes(name)) name = "stats";
   tab = name;
   const id = "view" + name.charAt(0).toUpperCase() + name.slice(1);
   $$("#panel .adm-view").forEach(v => { v.hidden = v.id !== id; });
@@ -613,6 +615,7 @@ function switchTab(name){
   if (name === "stock"){ products = currentProducts(); renderStock(); renderBadges(); }
   if (name === "customers"){ orders = loadOrders(); renderCustomers(); renderBadges(); }
   if (name === "codes") renderCodes();
+  if (name === "settings") renderSettings();
   window.scrollTo(0, 0);
 }
 
@@ -739,6 +742,14 @@ function openModal(product){
   $("#photoLib").hidden = true;
   $("#photoLibBtn").setAttribute("aria-expanded", "false");
 
+  const tList = product && Array.isArray(product.tiers) && product.tiers.length
+    ? product.tiers.map(t => ({ min: t.min, price: t.price }))
+    : defaultTiers(product ? product.price : 0);
+  const tiersOn = $("#fTiersOn");
+  if (tiersOn) tiersOn.checked = !(product && product.tiersOff === true);
+  renderTierRows(tList);
+  paintTierState();
+
   $("#fName").value = product ? product.name : "";
   $("#fPrice").value = product ? product.price : "";
   $("#fOld").value = product && product.old ? product.old : "";
@@ -827,6 +838,71 @@ async function usePhonePhoto(file){
   }
 }
 
+/* ---------------- store settings ---------------- */
+const SETTINGS_KEY = "et3-settings";
+const SHIP_FREE_DEFAULT = 15000;
+function readStoreSettings(){
+  const raw = readLS(SETTINGS_KEY, null);
+  if (!raw || typeof raw !== "object") return { shipFree: SHIP_FREE_DEFAULT };
+  const v = Number(raw.shipFree);
+  return { shipFree: Number.isFinite(v) && v >= 0 ? Math.round(v) : SHIP_FREE_DEFAULT };
+}
+function paintShipHint(v){
+  const el = $("#setShipHint");
+  if (!el) return;
+  el.textContent = v > 0
+    ? `الشحن المجاني كيبدا من ${money(v)}. الشريط كيتعمّر فالسلة حتى يوصل لهاد المبلغ.`
+    : "الشحن المجاني مطفي: شريط التقدّم ما كيبانش فالسلة.";
+}
+function renderSettings(){
+  const input = $("#setShipFree");
+  if (!input) return;
+  const v = readStoreSettings().shipFree;
+  if (document.activeElement !== input) input.value = v;
+  paintShipHint(v);
+}
+
+/* ---------------- wholesale bands editor ---------------- */
+const TIER_MINS = [30, 50, 100];
+const TIER_FACTORS = [0.8, 0.76, 0.72];
+const TIER_MAX = 6;
+function defaultTiers(price){
+  const base = Number(price) || 0;
+  return TIER_MINS.map((m, i) => ({ min: m, price: base > 0 ? Math.max(1, Math.round(base * TIER_FACTORS[i])) : "" }));
+}
+function tierRowHtml(t2, i){
+  return `<div class="tier-edit-row" data-trow="${i}">
+    <div class="fld"><label>من (قطعة)</label><input type="number" inputmode="numeric" min="1" step="1" data-tmin value="${t2.min === "" ? "" : t2.min}"></div>
+    <div class="fld"><label>الثمن للقطعة (د.م)</label><input type="number" inputmode="numeric" min="1" step="1" data-tprice value="${t2.price === "" ? "" : t2.price}"></div>
+    <button type="button" class="icon-btn tier-del" data-tdel="${i}" aria-label="حذف الشريحة" data-icon="trash"></button>
+  </div>`;
+}
+function renderTierRows(list){
+  const box = $("#tierRows");
+  if (!box) return;
+  box.innerHTML = list.map(tierRowHtml).join("");
+  paintIcons(box);
+  const addBtn = $("#tierAdd");
+  if (addBtn) addBtn.disabled = list.length >= TIER_MAX;
+}
+function readTierRows(){
+  return $$("#tierRows .tier-edit-row").map(r => ({
+    min: Math.round(Number(r.querySelector("[data-tmin]").value) || 0),
+    price: Math.round(Number(r.querySelector("[data-tprice]").value) || 0)
+  }));
+}
+function paintTierState(){
+  const on = $("#fTiersOn") ? $("#fTiersOn").checked : true;
+  const box = $("#tierBox");
+  if (box) box.classList.toggle("is-off", !on);
+  const txt = $("#tierSwTxt");
+  if (txt) txt.textContent = on ? "مفعّل" : "مطفي";
+  const hint = $("#tierHint");
+  if (hint) hint.textContent = on
+    ? "الثمن كيتبدل حسب الكمية فالكارط، صفحة المنتج والسلة. الشرائح مرتبة من الصغيرة للكبيرة."
+    : "ثمن الجملة مطفي لهاد المنتج: كيبان غير الثمن العادي.";
+}
+
 function submitForm(e){
   e.preventDefault();
   const err = $("#formErr");
@@ -844,6 +920,8 @@ function submitForm(e){
   const desc = $("#fDesc").value.trim();
   const brand = $("#fBrand").value.trim();
   const specs = $("#fSpecs").value.split("\n").map(l => l.trim()).filter(Boolean);
+  const tiersOn = $("#fTiersOn") ? $("#fTiersOn").checked : true;
+  const tierRows = readTierRows().filter(t => t.min > 0 && t.price > 0);
 
   if (!name){ err.textContent = "اكتب اسم المنتج."; err.hidden = false; $("#fName").focus(); return; }
   if (!Number.isFinite(price) || price <= 0){ err.textContent = "اكتب سعرًا صحيحًا أكبر من صفر."; err.hidden = false; $("#fPrice").focus(); return; }
@@ -855,6 +933,13 @@ function submitForm(e){
   }
   if (!Number.isFinite(stockVal) || stockVal < 0){ err.textContent = "المخزون يجب أن يكون 0 أو أكثر."; err.hidden = false; $("#fStock").focus(); return; }
   if (!Number.isFinite(minVal) || minVal < 1){ err.textContent = "حد أدنى للطلب يجب أن يكون 1 أو أكثر."; err.hidden = false; $("#fMin").focus(); return; }
+  for (let i = 1; i < tierRows.length; i++){
+    if (tierRows[i].min <= tierRows[i - 1].min){
+      err.textContent = "شرائح ثمن الجملة لازم تكون مرتبة: كل «من» أكبر من الشريحة لي قبلها.";
+      err.hidden = false;
+      return;
+    }
+  }
 
   const list = products.map(p => Object.assign({}, p));
   if (editingId){
@@ -866,7 +951,8 @@ function submitForm(e){
       old: oldVal === null ? null : Math.round(oldVal),
       stock: Math.round(stockVal),
       min: Math.round(minVal),
-      desc, specs, brand, img: draftImg, imgs: draftImgs.slice()
+      desc, specs, brand, img: draftImg, imgs: draftImgs.slice(),
+      tiers: tierRows, tiersOff: !tiersOn
     });
   } else {
     list.unshift({
@@ -875,7 +961,8 @@ function submitForm(e){
       old: oldVal === null ? null : Math.round(oldVal),
       stock: Math.round(stockVal),
       min: Math.round(minVal),
-      img: draftImg, desc, specs, brand, imgs: draftImgs.slice()
+      img: draftImg, desc, specs, brand, imgs: draftImgs.slice(),
+      tiers: tierRows, tiersOff: !tiersOn
     });
   }
 
@@ -1141,6 +1228,41 @@ function wire(){
   $("#lowList").addEventListener("click", productClick);
 
   $("#pForm").addEventListener("submit", submitForm);
+
+  const tierAddBtn = $("#tierAdd");
+  if (tierAddBtn) tierAddBtn.addEventListener("click", () => {
+    const rows = readTierRows();
+    if (rows.length >= TIER_MAX) return;
+    const last = rows[rows.length - 1];
+    renderTierRows(rows.concat([{
+      min: last ? last.min + 50 : 30,
+      price: last && last.price ? Math.max(1, last.price - Math.round(last.price * 0.04)) : ""
+    }]));
+  });
+  const tierRowsBox = $("#tierRows");
+  if (tierRowsBox) tierRowsBox.addEventListener("click", e => {
+    const del = e.target.closest("[data-tdel]");
+    if (!del) return;
+    const rows = readTierRows();
+    if (rows.length <= 1){ toast("لازم تبقى شريحة وحدة على الأقل."); return; }
+    rows.splice(Number(del.getAttribute("data-tdel")), 1);
+    renderTierRows(rows);
+  });
+  const tiersOnBox = $("#fTiersOn");
+  if (tiersOnBox) tiersOnBox.addEventListener("change", paintTierState);
+  const priceField = $("#fPrice");
+  if (priceField) priceField.addEventListener("change", () => {
+    const rows = readTierRows();
+    if (!rows.some(r => r.price > 0)) renderTierRows(defaultTiers(Number(priceField.value) || 0));
+  });
+  const shipSave = $("#setShipSave");
+  if (shipSave) shipSave.addEventListener("click", () => {
+    const v = Math.round(Number($("#setShipFree").value) || 0);
+    if (!Number.isFinite(v) || v < 0){ toast("اكتب مبلغًا صحيحًا."); return; }
+    try { writeLS(SETTINGS_KEY, { shipFree: v }); } catch { toast("تعذّر الحفظ."); return; }
+    paintShipHint(v);
+    toast(v > 0 ? `الشحن المجاني من ${money(v)}` : "طُفّي الشحن المجاني");
+  });
   $$("[data-close-modal]").forEach(el => el.addEventListener("click", closeModal));
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && !$("#modal").hidden) closeModal();
