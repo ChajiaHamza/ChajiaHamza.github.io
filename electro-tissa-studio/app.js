@@ -421,10 +421,10 @@ function renderCats(){
 
 function renderBrands(){
   const box = $("#brands");
-  if (!box) return;
+  if (!box) return;   /* the brand row was removed; categories carry the filter */
   const list = brandList();
   box.hidden = list.length < 2;
-  box.innerHTML = ["الكل", ...list].map(b => `<button type="button" class="brand${state.brand === b ? " is-on" : ""}" data-brand="${esc(b)}" aria-pressed="${state.brand === b}">${esc(b === "الكل" ? t("filters.all", "الكل") : b)}</button>`).join("");
+  box.innerHTML = ["الكل", ...list].map(b => `<button type="button" class="brand-chip${state.brand === b ? " is-on" : ""}" data-brand="${esc(b)}" aria-pressed="${state.brand === b}">${esc(b === "الكل" ? t("filters.all", "الكل") : b)}</button>`).join("");
 }
 
 function filtered(){
@@ -1265,7 +1265,8 @@ function wireEvents(){
   $("#priceClear").addEventListener("click", () => {
     $("#priceMin").value = ""; $("#priceMax").value = ""; applyPrice();
   });
-  $("#brands").addEventListener("click", e => {
+  const brandsEl = $("#brands");
+  if (brandsEl) brandsEl.addEventListener("click", e => {
     const b = e.target.closest("[data-brand]");
     if (!b) return;
     state.brand = b.getAttribute("data-brand");
