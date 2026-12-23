@@ -411,3 +411,49 @@
 
 /* fade used by the dialog */
 @keyframes fade{from{opacity:0} to{opacity:1}}
+
+/* ---------- phase two ---------- */
+.adm-tabs{display:flex; overflow-x:auto; scrollbar-width:none}
+.adm-tabs::-webkit-scrollbar{display:none}
+.adm-tab{flex:1 0 auto; min-width:64px}
+@media (min-width:700px){ .adm-tabs{display:grid; grid-template-columns:repeat(6,1fr)} .adm-tab{min-width:0} }
+.tb-badge.low{background:var(--accent); color:var(--on-accent); inset-inline-start:6px; inset-inline-end:auto}
+.tools-row{display:flex; gap:8px; flex-wrap:wrap}
+.tools-row .mini{height:36px; font-size:11.5px}
+.code-form{display:grid; gap:10px}
+.code-row .prow-acts, .cust-row .prow-acts{grid-template-columns:repeat(2,1fr)}
+.cust-row .prow-price .was{text-decoration:none; font-size:11px}
+.mini.is-on{background:var(--accent-soft); border-color:rgba(201,243,79,.4); color:var(--accent)}
+.mini.is-off{color:var(--ink-3)}
+.mini.wa:hover{border-color:var(--wa); color:var(--wa)}
+
+/* import + bulk tables */
+.map-grid{display:grid; grid-template-columns:1fr; gap:8px}
+@media (min-width:560px){ .map-grid{grid-template-columns:1fr 1fr} }
+.map-row{display:grid; gap:4px; font-size:11px; color:var(--ink-2)}
+.map-row select{height:36px; border:1px solid var(--line-2); border-radius:var(--r-sm); background:var(--surface-2); color:var(--ink); padding-inline:8px; font-size:12px}
+.imp-table-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:var(--r-sm)}
+.imp-table{width:100%; border-collapse:collapse; font-size:11.5px}
+.imp-table th, .imp-table td{padding:7px 8px; text-align:start; border-bottom:1px solid var(--line); white-space:nowrap}
+.imp-table th{color:var(--ink-3); font-weight:600; background:var(--surface-2)}
+.imp-table td.is-new{color:var(--accent); font-weight:600}
+.skip-list{display:grid; gap:4px; font-size:11px; color:var(--ink-3); padding-inline-start:16px}
+
+/* printable slip */
+#printArea{display:none}
+@media print{
+  body.is-printing > *{display:none !important}
+  body.is-printing #printArea{display:block !important}
+  body.is-printing{background:#fff; color:#000}
+  .slip{font-family:var(--font-b), sans-serif; color:#000; width:148mm; margin:0 auto; padding:6mm 0}
+  .slip-head{display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid #000; padding-bottom:4mm; margin-bottom:4mm}
+  .slip-head b{font-size:15pt; letter-spacing:.08em}
+  .slip-head span{font-size:9pt}
+  .slip-meta{display:flex; justify-content:space-between; font-size:10pt; margin-bottom:3mm}
+  .slip-cust{display:grid; gap:1mm; font-size:10pt; margin-bottom:4mm}
+  .slip-table{width:100%; border-collapse:collapse; font-size:10pt}
+  .slip-table th, .slip-table td{border-bottom:1px solid #999; padding:2mm 1mm; text-align:start}
+  .slip-total{display:flex; justify-content:space-between; font-size:12pt; font-weight:700; margin-top:3mm; border-top:2px solid #000; padding-top:2mm}
+  .slip-note{font-size:9pt; margin-top:3mm; border:1px dashed #999; padding:2mm}
+  .slip-foot{font-size:8pt; margin-top:6mm; text-align:center; color:#444}
+}
