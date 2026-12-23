@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="styles.css?v=20261223w">
+<link rel="stylesheet" href="styles.css?v=20261223y">
 </head>
 <body>
 <a class="skip" href="#main">تجاوز إلى المحتوى</a>
@@ -99,15 +99,16 @@
           <p class="shop-sub" id="resultCount">8 منتجات</p>
         </div>
         <div class="shop-tools">
-          <label class="field-inline">
-            <span>ترتيب</span>
-            <select id="sortSel">
-              <option value="featured">المقترح</option>
-              <option value="price-asc">السعر: من الأقل</option>
-              <option value="price-desc">السعر: من الأعلى</option>
-              <option value="name">الاسم</option>
-            </select>
-          </label>
+          <button type="button" class="sort-btn" id="sortBtn" aria-haspopup="dialog" aria-expanded="false">
+            <span id="sortLabel">ترتيب</span>
+            <i class="sort-dot" id="sortDot" hidden aria-hidden="true"></i>
+          </button>
+          <select id="sortSel" hidden aria-hidden="true" tabindex="-1">
+            <option value="featured">المقترح</option>
+            <option value="price-asc">الثمن من الأرخص</option>
+            <option value="price-desc">الثمن من الأغلى</option>
+            <option value="newest">الأحدث</option>
+          </select>
         </div>
       </div>
       <div class="shop-controls">
@@ -117,15 +118,6 @@
           <button type="button" class="search-clear" id="qClear" hidden aria-label="مسح البحث" data-icon="close"></button>
         </form>
         <nav class="cats" id="cats" aria-label="الأقسام"></nav>
-      </div>
-      <div class="filters-row">
-        <div class="price-filter">
-          <span class="pf-lbl">السعر</span>
-          <input id="priceMin" type="number" inputmode="numeric" min="0" placeholder="من" aria-label="أقل سعر">
-          <span class="pf-dash">—</span>
-          <input id="priceMax" type="number" inputmode="numeric" min="0" placeholder="إلى" aria-label="أعلى سعر">
-          <button type="button" class="pf-clear" id="priceClear" hidden aria-label="مسح فلتر السعر">مسح</button>
-        </div>
       </div>
       <div class="grid" id="grid" aria-live="polite"></div>
       <div class="empty" id="gridEmpty" hidden>
@@ -200,7 +192,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="products.js?v=20261223w"></script>
-<script src="app.js?v=20261223w"></script>
+<script src="app.js?v=20261223y"></script>
 <script>
 /* installable shell: the service worker never caches the admin panel */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
