@@ -557,9 +557,17 @@ html[dir="ltr"] .brand-txt b{letter-spacing:.06em}
 
 /* ---------- hero CTA pair: one line, one size, even gap ---------- */
 .hero-cta{flex-wrap:nowrap; gap:10px; justify-content:center}
-.hero-cta .btn{padding-block:0; padding-inline:20px; align-items:center; line-height:1; white-space:nowrap}
+.hero-cta .btn{padding-block:0; padding-inline:20px; align-items:center; line-height:1.2; white-space:nowrap}
 @media (max-width:430px){
   .hero-cta{gap:8px}
   .hero-cta .btn{padding-inline:12px; font-size:12px; gap:5px}
   .hero-cta .btn svg{width:14px; height:14px}
 }
+
+/* ---------- icon + label on one line, everywhere ---------- */
+.btn svg, .icon-btn svg, .link-btn svg, .tool-btn svg, .mini svg, .add-btn svg,
+.cat svg, .cart-btn svg, .lang-btn svg, .chip-f svg, .share-btn svg, .cart-bar svg,
+.stp button svg, .brand svg, .photo-prev svg, .adm-tab svg{display:block; flex-shrink:0}
+.btn{line-height:1.2}
+.add-btn, .cat, .chip-f, .tool-btn, .mini, .link-btn, .cart-bar .btn, .stp button{align-items:center}
+.add-btn span, .cat span, .chip-f span, .tool-btn span, .mini span, .link-btn span{line-height:1.2}
