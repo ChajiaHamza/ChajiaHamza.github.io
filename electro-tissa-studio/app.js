@@ -83,6 +83,8 @@ function normalizeProduct(p){
     min: Number.isFinite(min) && min > 0 ? Math.round(min) : 30,
     img: String(p.img || ""),
     desc: String(p.desc || ""),
+    brand: String(p.brand || ""),
+    imgs: Array.isArray(p.imgs) ? p.imgs.map(String).filter(Boolean) : [],
     specs: Array.isArray(p.specs) ? p.specs.map(String) : []
   };
 }
@@ -388,6 +390,7 @@ function renderProduct(id){
   const qty = cart[p.id] || p.min;
   const hasOff = p.old && p.old > p.price;
   const out = soldOut(p);
+  const gallery = [imgUrl(p)].concat((p.imgs || []).filter(Boolean).map(src => /^(https?:|data:|blob:)/i.test(src) ? src : CONFIG.img + src));
   view.innerHTML = `
   <div class="wrap">
     <nav class="crumbs" aria-label="المسار">
@@ -396,7 +399,10 @@ function renderProduct(id){
       <span>${esc(p.name)}</span>
     </nav>
     <div class="pv">
-      <div class="pv-media"><img src="${imgUrl(p)}" alt="${esc(p.name)}" width="560" height="560"></div>
+      <div class="pv-media">
+        <img id="pvMain" src="${imgUrl(p)}" alt="${esc(p.name)}" width="560" height="560">
+        ${gallery.length > 1 ? `<div class="pv-thumbs">${gallery.map((g, i) => `<button type="button" class="pv-thumb${i === 0 ? " is-on" : ""}" data-gal="${i}" aria-label="صورة ${i + 1}"><img src="${g}" alt="" width="80" height="80"></button>`).join("")}</div>` : ""}
+      </div>
       <div>
         <span class="pv-cat">${esc(p.cat)}</span>
         <div class="pv-title-row">
@@ -929,6 +935,17 @@ function wireEvents(){
         "— من الموقع (نموذج تجريبي)"
       ].join("\n");
       waOpen(msg);
+      return;
+    }
+
+    const gal = t.closest("[data-gal]");
+    if (gal){
+      const pv = $("#pvMain");
+      const img = gal.querySelector("img");
+      if (pv && img){
+        pv.src = img.src;
+        $$(".pv-thumb").forEach(b => b.classList.toggle("is-on", b === gal));
+      }
       return;
     }
 
