@@ -84,6 +84,7 @@ function normalizeProduct(p){
     img: String(p.img || ""),
     desc: String(p.desc || ""),
     brand: String(p.brand || ""),
+    published: p.published !== false,
     imgs: Array.isArray(p.imgs) ? p.imgs.map(String).filter(Boolean) : [],
     specs: Array.isArray(p.specs) ? p.specs.map(String) : []
   };
@@ -93,10 +94,12 @@ function loadProducts(){
   /* The demo list is a fallback for a missing key only. An empty saved
      list is an empty shop: clearing the catalogue stays cleared. */
   if (saved === null || !Array.isArray(saved)){
-    return DEFAULT_PRODUCTS.map(p => Object.assign({}, p, { specs: (p.specs || []).slice() }));
+    return storefront(DEFAULT_PRODUCTS.map(p => Object.assign({}, p, { specs: (p.specs || []).slice() })));
   }
-  return saved.map(normalizeProduct).filter(Boolean);
+  return storefront(saved.map(normalizeProduct).filter(Boolean));
 }
+/* drafts stay out of the storefront until they are published */
+function storefront(list){ return list.filter(p => p.published !== false); }
 function refreshCats(){ CATS = ["الكل", ...new Set(PRODUCTS.map(p => p.cat))]; }
 PRODUCTS = loadProducts();
 refreshCats();
