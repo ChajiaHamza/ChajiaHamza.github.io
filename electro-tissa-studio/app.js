@@ -27,6 +27,7 @@ const ICONS = {
   phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
   cable: '<path d="M6 3v5a2 2 0 0 0 2 2h1v11"/><path d="M18 21v-5a2 2 0 0 0-2-2h-1"/><path d="M4.5 3h3M16.5 21h3"/>',
   charger: '<path d="M9 3v4M15 3v4"/><path d="M6 7h12v3a6 6 0 0 1-12 0V7Z"/><path d="M12 16v5"/>',
+  heart: '<path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20Z"/>',
   watch: '<circle cx="12" cy="12" r="5"/><path d="M9.5 7 9 3h6l-.5 4M9.5 17 9 21h6l-.5-4"/><path d="M12 10v2.5l1.5 1"/>'
 };
 
@@ -103,7 +104,33 @@ const soldOut = p => !!p && Number(p.stock) < Number(p.min);
 
 /* ---------------- state ---------------- */
 let cart = {};
-let state = { cat: "الكل", q: "", sort: "featured" };
+let state = { cat: "الكل", brand: "الكل", min: null, max: null, q: "", sort: "featured" };
+const WISH_KEY = "et3-wish";
+
+/* ---------------- wishlist ---------------- */
+function readWish(){
+  const raw = readLS(WISH_KEY, []);
+  return Array.isArray(raw) ? raw.filter(id => byId(id)) : [];
+}
+function inWish(id){ return readWish().includes(id); }
+function toggleWish(id){
+  const list = readWish();
+  const i = list.indexOf(id);
+  if (i >= 0){ list.splice(i, 1); toast("أُزيل من المفضلة"); }
+  else { list.unshift(id); toast("أُضيف إلى المفضلة"); }
+  writeLS(WISH_KEY, list);
+  renderGrid();
+  const pv = $("#view-product");
+  if (pv && !pv.hidden && location.hash.startsWith("#/p/")) renderProduct(location.hash.split("/")[2]);
+}
+function brandOf(p){
+  if (p.brand) return String(p.brand);
+  const m = String(p.name || "").match(/[A-Za-z][A-Za-z0-9+\-]{1,}/);
+  return m ? m[0].toUpperCase() : "أخرى";
+}
+function brandList(){
+  return [...new Set(PRODUCTS.map(brandOf))];
+}
 let lastOrder = null;
 
 function loadCart(){
@@ -212,12 +239,23 @@ function renderCats(){
   }).join("");
 }
 
+function renderBrands(){
+  const box = $("#brands");
+  if (!box) return;
+  const list = brandList();
+  box.hidden = list.length < 2;
+  box.innerHTML = ["الكل", ...list].map(b => `<button type="button" class="brand${state.brand === b ? " is-on" : ""}" data-brand="${esc(b)}" aria-pressed="${state.brand === b}">${esc(b)}</button>`).join("");
+}
+
 function filtered(){
   const q = state.q.trim().toLowerCase();
   let list = PRODUCTS.filter(p => {
     const inCat = state.cat === "الكل" || p.cat === state.cat;
+    const inBrand = state.brand === "الكل" || brandOf(p) === state.brand;
+    const inMin = state.min === null || p.price >= state.min;
+    const inMax = state.max === null || p.price <= state.max;
     const hay = (p.name + " " + p.cat + " " + (p.desc || "") + " " + (p.specs || []).join(" ")).toLowerCase();
-    return inCat && (!q || hay.includes(q));
+    return inCat && inBrand && inMin && inMax && (!q || hay.includes(q));
   });
   if (state.sort === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
   if (state.sort === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
@@ -243,8 +281,9 @@ function cardHtml(p){
   <article class="card${out ? " is-out" : ""}" data-id="${p.id}">
     <button class="card-media" type="button" data-open="${p.id}" aria-label="عرض ${esc(p.name)}">
       <img src="${imgUrl(p)}" alt="${esc(p.name)}" width="560" height="560" loading="lazy" decoding="async">
-      ${out ? `<span class="badge out">نفذت الكمية</span>` : hasOff ? `<span class="badge">عرض</span>` : ""}
+      ${out ? `<span class="badge out">نفدت الكمية</span>` : hasOff ? `<span class="badge">عرض</span>` : ""}
     </button>
+    <button class="wish-btn${inWish(p.id) ? " is-on" : ""}" type="button" data-wish="${p.id}" aria-pressed="${inWish(p.id)}" aria-label="حفظ ${esc(p.name)} في المفضلة">${ico("heart")}</button>
     <div class="card-body">
       <span class="card-cat">${esc(p.cat)}</span>
       <button class="card-name" type="button" data-open="${p.id}">${esc(p.name)}</button>
@@ -360,7 +399,10 @@ function renderProduct(id){
       <div class="pv-media"><img src="${imgUrl(p)}" alt="${esc(p.name)}" width="560" height="560"></div>
       <div>
         <span class="pv-cat">${esc(p.cat)}</span>
-        <h1>${esc(p.name)}</h1>
+        <div class="pv-title-row">
+          <h1>${esc(p.name)}</h1>
+          <button class="wish-btn big${inWish(p.id) ? " is-on" : ""}" type="button" data-wish="${p.id}" aria-pressed="${inWish(p.id)}" aria-label="حفظ في المفضلة">${ico("heart")}</button>
+        </div>
         <div class="pv-price">
           <span class="price">${money(p.price)}</span>
           ${hasOff ? `<span class="price-old">${money(p.old)}</span><span class="save">توفير ${money(p.old - p.price)}</span>` : ""}
@@ -674,6 +716,7 @@ function openMenu(){
     <div class="menu-list">
       <a href="#/">${ico("arrow")}<span>الرئيسية</span></a>
       ${items}
+      <button type="button" data-open-wish>${ico("heart")}<span>المفضلة · ${readWish().length}</span></button>
       <button type="button" data-open-track>${ico("parcel")}<span>تتبّع الطلب</span></button>
       <a href="https://wa.me/${CONFIG.wa}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>واتساب المتجر · <span class="ltr">${CONFIG.phoneDisplay}</span></span></a>
     </div>
@@ -712,6 +755,34 @@ function paintTrack(o){
   if (!out) return;
   out.innerHTML = trackOrderHtml(o);
   paintIcons(out);
+}
+
+function openWish(){
+  const list = readWish();
+  const body = list.length ? `<div class="wish-list">${list.map(id => {
+    const p = byId(id);
+    const out = soldOut(p);
+    return `<div class="wish-row">
+      <a class="wish-thumb" href="#/p/${p.id}"><img src="${imgUrl(p)}" alt="" width="64" height="64"></a>
+      <div class="wish-main">
+        <a class="wish-name" href="#/p/${p.id}">${esc(p.name)}</a>
+        <b>${money(p.price)}</b>
+      </div>
+      <div class="wish-acts">
+        ${out ? `<span class="wish-out">نفدت الكمية</span>` : `<button type="button" class="btn btn-ghost btn-sm" data-wish-add="${p.id}">أضف إلى السلة</button>`}
+        <button type="button" class="wish-rm" data-wish-rm="${p.id}" aria-label="إزالة من المفضلة">${ico("trash")}</button>
+      </div>
+    </div>`;
+  }).join("")}</div>`
+  : `<p class="track-note" style="margin:0">لا توجد منتجات محفوظة بعد. اضغط القلب على أي منتج لحفظه هنا.</p>`;
+  openSheet("المفضلة", body, () => {
+    $("#sheetBody").addEventListener("click", e => {
+      const add = e.target.closest("[data-wish-add]");
+      if (add){ addToCart(add.getAttribute("data-wish-add"), byId(add.getAttribute("data-wish-add")).min); closeSheet(); return; }
+      const rm = e.target.closest("[data-wish-rm]");
+      if (rm){ toggleWish(rm.getAttribute("data-wish-rm")); closeSheet(); openWish(); }
+    });
+  });
 }
 
 function openTrack(){
@@ -803,6 +874,9 @@ function wireEvents(){
       if (!$("#view-home").hidden) $("#products")?.scrollIntoView({ behavior:"smooth", block:"start" });
       return;
     }
+    const wishBtn = t.closest("[data-wish]");
+    if (wishBtn){ e.preventDefault(); e.stopPropagation(); toggleWish(wishBtn.getAttribute("data-wish")); return; }
+
     const catMenu = t.closest("[data-cat-menu]");
     if (catMenu){
       state.cat = catMenu.getAttribute("data-cat-menu");
@@ -810,6 +884,7 @@ function wireEvents(){
       return;
     }
     if (t.closest("[data-open-track]")){ closeSheet(); openTrack(); return; }
+    if (t.closest("[data-open-wish]")){ closeSheet(); openWish(); return; }
     if (t.closest("[data-close-sheet]")){ closeSheet(); return; }
 
     const openBtn = t.closest("[data-open]");
@@ -928,9 +1003,31 @@ function wireEvents(){
   $("#heroShopBtn").addEventListener("click", e => { e.preventDefault(); $("#products")?.scrollIntoView({ behavior:"smooth", block:"start" }); });
   $("#menuBtn").addEventListener("click", openMenu);
   $("#resetFilters").addEventListener("click", () => {
-    state = { cat:"الكل", q:"", sort:"featured" };
+    state = { cat:"الكل", brand:"الكل", min:null, max:null, q:"", sort:"featured" };
     $("#q").value = ""; $("#qClear").hidden = true; $("#sortSel").value = "featured";
-    renderCats(); renderGrid();
+    if ($("#priceMin")) $("#priceMin").value = "";
+    if ($("#priceMax")) $("#priceMax").value = "";
+    if ($("#priceClear")) $("#priceClear").hidden = true;
+    renderCats(); renderBrands(); renderGrid();
+  });
+
+  const applyPrice = () => {
+    const mn = Number($("#priceMin").value), mx = Number($("#priceMax").value);
+    state.min = $("#priceMin").value !== "" && Number.isFinite(mn) ? mn : null;
+    state.max = $("#priceMax").value !== "" && Number.isFinite(mx) ? mx : null;
+    $("#priceClear").hidden = state.min === null && state.max === null;
+    renderGrid();
+  };
+  $("#priceMin").addEventListener("input", applyPrice);
+  $("#priceMax").addEventListener("input", applyPrice);
+  $("#priceClear").addEventListener("click", () => {
+    $("#priceMin").value = ""; $("#priceMax").value = ""; applyPrice();
+  });
+  $("#brands").addEventListener("click", e => {
+    const b = e.target.closest("[data-brand]");
+    if (!b) return;
+    state.brand = b.getAttribute("data-brand");
+    renderBrands(); renderGrid();
   });
   $("#askWaBtn").addEventListener("click", e => {
     e.preventDefault();
@@ -958,6 +1055,7 @@ function boot(){
   loadCart();
   ensureCartBar();
   renderCats();
+  renderBrands();
   renderGrid();
   syncCart();
   syncFacts();
