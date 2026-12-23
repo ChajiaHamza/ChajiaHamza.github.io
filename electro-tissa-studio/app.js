@@ -45,6 +45,8 @@ const CAT_ICONS = { "الهواتف":"phone", "الكابلات":"cable", "ال�
    under ADMIN_KEY on this device. With no admin edit the store runs
    on DEFAULT_PRODUCTS exactly as before. */
 const ADMIN_KEY = "et3-products";
+const CODES_KEY = "et3-codes";        /* discount codes, written by the admin */
+const DISC_KEY = "et3-discount";      /* the code this customer applied */
 let PRODUCTS = [];
 let CATS = ["الكل"];
 
@@ -119,6 +121,41 @@ const cartCount = () => Object.values(cart).reduce((a, b) => a + b, 0);
 const cartTotal = () => Object.entries(cart).reduce((t, [id, q]) => t + (byId(id)?.price || 0) * q, 0);
 const cartLines = () => Object.entries(cart).filter(([id, q]) => q > 0 && byId(id) && !soldOut(byId(id)));
 
+/* ---------------- discount codes ---------------- */
+function readCodes(){
+  const raw = readLS(CODES_KEY, []);
+  return (Array.isArray(raw) ? raw : []).filter(c => c && c.code).map(c => ({
+    code: String(c.code).toUpperCase().trim(),
+    type: c.type === "amount" ? "amount" : "percent",
+    value: Math.max(0, Number(c.value) || 0),
+    min: Math.max(0, Number(c.min) || 0),
+    on: c.on !== false
+  }));
+}
+function appliedCode(){ const c = readLS(DISC_KEY, ""); return typeof c === "string" ? c.toUpperCase().trim() : ""; }
+function setAppliedCode(code){ try { writeLS(DISC_KEY, code || ""); } catch {} }
+function discountInfo(){
+  const code = appliedCode();
+  const sub = cartTotal();
+  if (!code) return null;
+  const c = readCodes().find(x => x.code === code);
+  if (!c) return { code, state: "unknown", amount: 0, payable: sub };
+  if (!c.on) return { code, state: "off", amount: 0, payable: sub };
+  if (c.min && sub < c.min) return { code, state: "min", min: c.min, amount: 0, payable: sub };
+  const amount = c.type === "percent" ? Math.round(sub * c.value / 100) : Math.min(c.value, sub);
+  return { code, state: "ok", amount, payable: Math.max(0, sub - amount), type: c.type, value: c.value };
+}
+function cartPayable(){ const d = discountInfo(); return d && d.state === "ok" ? d.payable : cartTotal(); }
+function discountLine(){
+  const d = discountInfo();
+  if (!d) return "";
+  if (d.state === "ok") return `<div class="s-row disc"><span>خصم ${esc(d.code)}</span><b>− ${money(d.amount)}</b></div>`;
+  const msg = d.state === "unknown" ? "رمز غير معروف"
+    : d.state === "off" ? "الرمز موقوف حاليًا"
+    : `أدنى مجموع لهذا الرمز ${d.min} د.م`;
+  return `<div class="s-row disc bad"><span>رمز ${esc(d.code)}</span><b>${esc(msg)}</b></div>`;
+}
+
 /* ---------------- toast ---------------- */
 let toastT = null;
 function toast(msg){
@@ -158,7 +195,7 @@ function stepQty(id, d){
   cart[id] = next; saveCart(); syncCart();
 }
 function removeLine(id){ delete cart[id]; saveCart(); syncCart(); toast("أُزيل من السلة"); }
-function clearCart(){ cart = {}; saveCart(); syncCart(); }
+function clearCart(){ cart = {}; setAppliedCode(""); saveCart(); syncCart(); }
 
 /* ---------------- rendering: icons + shell ---------------- */
 function paintIcons(root = document){
@@ -266,7 +303,7 @@ function syncCartBar(){
   const cnt = $(".cart-bar .cnt");
   if (cnt) cnt.textContent = `${n} في السلة`;
   const tot = $(".cart-bar .sum b");
-  if (tot) tot.textContent = money(cartTotal());
+  if (tot) tot.textContent = money(cartPayable());
 }
 
 function ensureCartBar(){
@@ -350,6 +387,7 @@ function renderCart(){
     return;
   }
   const total = cartTotal();
+  const payable = cartPayable();
   const rows = lines.map(([id, qty]) => {
     const p = byId(id);
     return `
@@ -386,7 +424,16 @@ function renderCart(){
           <h2>ملخص الطلب</h2>
           <div class="s-row"><span>المجموع الفرعي</span><b>${money(total)}</b></div>
           <div class="s-row"><span>التوصيل</span><b>يُؤكَّد عبر واتساب</b></div>
-          <div class="s-row total"><span>المجموع</span><b>${money(total)}</b></div>
+          ${discountLine()}
+          <div class="s-row total"><span>المجموع</span><b>${money(payable)}</b></div>
+          <div class="disc-box">
+            <label for="discCode">رمز الخصم</label>
+            <div class="disc-row">
+              <input id="discCode" dir="ltr" autocomplete="off" placeholder="TISSA10" value="${esc(appliedCode())}">
+              <button type="button" id="discApply" class="btn btn-ghost btn-sm">تطبيق</button>
+            </div>
+            <p class="disc-msg" id="discMsg"></p>
+          </div>
           <p class="note">يُرسل الطلب عبر واتساب المتجر، ويؤكد المتجر السعر والتوصيل قبل الدفع. لا يوجد أي دفع إلكتروني في هذا النموذج.</p>
           <a class="btn btn-primary btn-block" href="#/checkout">${ico("arrow")}<span>إتمام الطلب</span></a>
           <button class="link-btn" type="button" data-go="#/">عرض المزيد من المنتجات</button>
@@ -431,6 +478,7 @@ function renderCheckout(){
           <div class="items" id="coItems"></div>
           <div class="s-row"><span>المجموع الفرعي</span><b id="coSub"></b></div>
           <div class="s-row"><span>التوصيل</span><b>يُؤكَّد عبر واتساب</b></div>
+          <div id="coDiscount"></div>
           <div class="s-row total"><span>المجموع</span><b id="coTotal"></b></div>
           <button class="btn btn-primary btn-block" type="submit" form="coForm" id="coSubmit">${ico("whatsapp")}<span>أرسل الطلب عبر واتساب</span></button>
           <p class="note">سنفتح واتساب برسالة تحتوي طلبك. فقط أرسلها إلى المتجر.</p>
@@ -456,7 +504,9 @@ function renderCheckoutSummary(){
   const t = cartTotal();
   const sub = $("#coSub"), tot = $("#coTotal");
   if (sub) sub.textContent = money(t);
-  if (tot) tot.textContent = money(t);
+  if (tot) tot.textContent = money(cartPayable());
+  const holder = $("#coDiscount");
+  if (holder) holder.innerHTML = discountLine();
 }
 
 function validateCo(){
@@ -494,6 +544,8 @@ function buildMessage(v, code){
     return `• ${p.name} × ${q} = ${money(p.price * q)}`;
   });
   const t = cartTotal();
+  const d = discountInfo();
+  const used = d && d.state === "ok";
   return [
     `*طلب جديد من موقع ${CONFIG.name}*`,
     "",
@@ -501,7 +553,9 @@ function buildMessage(v, code){
     "",
     `المجموع الفرعي: ${money(t)}`,
     "التوصيل: يُؤكَّد عبر واتساب",
-    `المجموع: ${money(t)}`,
+    used ? `رمز الخصم: ${d.code}` : "",
+    used ? `الخصم: − ${money(d.amount)}` : "",
+    `المجموع: ${money(used ? d.payable : t)}`,
     "",
     `الاسم: ${v.name}`,
     `الهاتف: ${v.phone}`,
@@ -527,9 +581,13 @@ function submitOrder(e){
     const p = byId(id);
     return { id, name: p.name, qty: q, unit: p.price, subtotal: p.price * q };
   });
-  const total = cartTotal();
+  const total = cartPayable();
+  const d = discountInfo();
+  const used = d && d.state === "ok";
   const msg = buildMessage(v, code);
-  const order = { code, ts: Date.now(), waSent: false, items, total, name: v.name, phone: v.phone, city: v.city, addr: v.addr, note: v.note, msg };
+  const order = { code, ts: Date.now(), waSent: false, items, total,
+    discount: used ? d.amount : 0, discountCode: used ? d.code : "",
+    name: v.name, phone: v.phone, city: v.city, addr: v.addr, note: v.note, msg };
   const all = readLS("et3-orders", []);
   writeLS("et3-orders", [order, ...(Array.isArray(all) ? all : [])].slice(0, 200));
   writeLS("et3-customer", { name: v.name, phone: v.phone, city: v.city, addr: v.addr });
@@ -813,6 +871,27 @@ function wireEvents(){
   });
   $("#sortSel").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
   $("#cartBtn").addEventListener("click", () => { location.hash = "#/cart"; });
+  document.addEventListener("click", e => {
+    if (!e.target.closest("#discApply")) return;
+    const input = $("#discCode");
+    if (!input) return;
+    const code = String(input.value || "").toUpperCase().replace(/\s+/g, "");
+    setAppliedCode(code);
+    renderCart();
+    const d = discountInfo();
+    toast(!code ? "أُزيل رمز الخصم"
+      : d && d.state === "ok" ? `طُبِّق الخصم: − ${money(d.amount)}`
+      : d && d.state === "min" ? `هذا الرمز يحتاج مجموعًا لا يقل عن ${d.min} د.م`
+      : d && d.state === "off" ? "هذا الرمز موقوف حاليًا"
+      : "رمز غير معروف");
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target && e.target.id === "discCode"){
+      e.preventDefault();
+      const btn = $("#discApply");
+      if (btn) btn.click();
+    }
+  });
   $("#trackBtn").addEventListener("click", openTrack);
   $("#ftrTrackBtn").addEventListener("click", openTrack);
   $("#heroTrackBtn").addEventListener("click", openTrack);
