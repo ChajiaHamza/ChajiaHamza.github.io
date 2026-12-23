@@ -13,7 +13,7 @@ const SESSION_KEY = "et3-admin-open";
 const TAB_KEY = "et3-admin-tab";
 const SOUND_KEY = "et3-admin-sound";
 const PERIOD_KEY = "et3-admin-period";
-const IMG_BASE = "https://chajiahamza.github.io/electro-tissa/images/";
+const IMG_BASE = "../electro-tissa/images/";   /* the photos live in this repo, under electro-tissa/images */
 const NEW_MIN_RANGE = [30, 50];      /* min order qty for a new product */
 const NEW_STOCK = 60;
 const PHOTO_MAX = 720;               /* px, longest side after resize */
@@ -53,6 +53,15 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 const ico = (name, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 const money = n => `${Number(n) || 0} د.م`;
+/* Arabic counting: 1 → one, 2 → two, 3-10 → plural, 11+ → singular accusative. */
+function countOf(n, one, two, few, many){
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return `${n} ${few}`;
+  return `${n} ${many}`;
+}
+/* A product is on sale only while its stock covers its own minimum. */
+const soldOut = p => Number(p.stock) < Number(p.min);
 
 const STATUS = {
   new:    { label: "جديد",       cls: "sb-new" },
@@ -80,6 +89,22 @@ function toast(msg){
   el.classList.add("is-on");
   clearTimeout(toastT);
   toastT = setTimeout(() => el.classList.remove("is-on"), 2400);
+}
+
+/* The panel's own confirmation dialog, instead of the browser's. */
+let confirmResolve = null;
+function askConfirm(title, msg, okLabel){
+  $("#cTitle").textContent = title;
+  $("#cMsg").textContent = msg;
+  $("#cYes").textContent = okLabel || "تأكيد";
+  $("#confirm").hidden = false;
+  return new Promise(resolve => { confirmResolve = resolve; });
+}
+function answerConfirm(value){
+  $("#confirm").hidden = true;
+  const resolve = confirmResolve;
+  confirmResolve = null;
+  if (resolve) resolve(value);
 }
 
 /* ---------------- product data ---------------- */
@@ -110,11 +135,11 @@ function defaults(){
 
 function currentProducts(){
   const saved = readLS(ADMIN_KEY, null);
-  if (Array.isArray(saved) && saved.length){
-    const list = saved.map(normalizeProduct).filter(Boolean);
-    if (list.length) return list;
-  }
-  return defaults();
+  /* the demo list is a fallback for a missing key only: an empty saved
+     list is an empty shop, and clearing the catalogue stays cleared. */
+  if (saved === null) return defaults();
+  if (!Array.isArray(saved)) return defaults();
+  return saved.map(normalizeProduct).filter(Boolean);
 }
 
 function persist(){
@@ -122,7 +147,7 @@ function persist(){
     writeLS(ADMIN_KEY, products);
     return true;
   } catch (err) {
-    toast("لم تُحفظ: مساحة هذا المتصفح امتلأت. جرّب صورة أصغر.");
+    toast("لم يُحفظ: امتلأت مساحة هذا المتصفح. جرّب صورة أصغر.");
     return false;
   }
 }
@@ -180,7 +205,7 @@ let orderQ = "";
 let prodQ = "";
 let prodCat = "";
 let prodSort = "featured";
-let period = "today";
+let period = "week";
 let soundOn = true;
 let seenCodes = null;
 let pollT = null;
@@ -220,7 +245,7 @@ const liveOrders = () => orders.filter(o => stKey(o) !== "cancel");
 /* ---------------- badges ---------------- */
 function renderBadges(){
   const nw = orders.filter(o => stKey(o) === "new").length;
-  const oos = products.filter(p => p.stock <= 0).length;
+  const oos = products.filter(soldOut).length;
   const bo = $("#badgeOrders"), bs = $("#badgeStock");
   bo.hidden = nw === 0;
   bo.textContent = nw > 9 ? "9+" : String(nw);
@@ -239,8 +264,8 @@ function renderStats(){
   $("#heroPeriod").textContent = periodLabel();
   $("#statValue").innerHTML = `${value} <i>د.م</i>`;
   $("#statValueSub").textContent = count === 0
-    ? "لا طلبات في هذه المدة"
-    : (count === 1 ? "طلبية واحدة في هذه المدة" : `${count} طلبات في هذه المدة`);
+    ? "لا توجد طلبات في هذه المدة"
+    : countOf(count, "طلبية واحدة في هذه المدة", "طلبتان في هذه المدة", "طلبات في هذه المدة", "طلبًا في هذه المدة");
 
   $("#statToday").textContent = String(liveOrders().filter(o => o.ts >= dayStart(0)).length);
   $("#statWeek").textContent = String(liveOrders().filter(o => o.ts >= dayStart(6)).length);
@@ -248,7 +273,7 @@ function renderStats(){
   $("#statAll").textContent = String(orders.length);
 
   $("#statProducts").textContent = String(products.length);
-  $("#statOos").textContent = String(products.filter(p => p.stock <= 0).length);
+  $("#statOos").textContent = String(products.filter(soldOut).length);
 
   $$("#periodRow .period-btn").forEach(b => b.classList.toggle("is-on", b.dataset.period === period));
   renderChart();
@@ -273,7 +298,10 @@ function renderChart(){
       <span class="clab">${WEEKDAYS[date.getDay()]}</span>
     </div>`;
   }).join("");
-  $("#chartSub").textContent = days.reduce((a, d) => a + d.n, 0) + " طلب في 7 أيام";
+  const week = days.reduce((a, d) => a + d.n, 0);
+  $("#chartSub").textContent = week === 0
+    ? "لا توجد طلبات في آخر 7 أيام"
+    : countOf(week, "طلب واحد في آخر 7 أيام", "طلبان في آخر 7 أيام", "طلبات في آخر 7 أيام", "طلبًا في آخر 7 أيام");
 }
 
 function renderTop(list){
@@ -286,7 +314,7 @@ function renderTop(list){
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
   $("#topSub").textContent = periodLabel();
   if (!top.length){
-    $("#topList").innerHTML = `<p class="empty-mini">ما كاين حتى بيع فهاد المدة.</p>`;
+    $("#topList").innerHTML = `<p class="empty-mini">لا توجد مبيعات في هذه المدة.</p>`;
     return;
   }
   const max = top[0][1] || 1;
@@ -361,11 +389,13 @@ function orderCard(o){
       <div>${ico("call")}<span dir="ltr">${esc(phone || "—")}</span></div>
       ${o.city ? `<div>${ico("pin")}<span>${esc(o.city)}${o.addr ? " — " + esc(o.addr) : ""}</span></div>` : ""}
     </div>
+    ${o.note ? `<div class="ocard-note">${ico("info")}<div><b>ملاحظة العميل</b><span>${esc(o.note)}</span></div></div>` : ""}
     <ul class="ocard-items">
-      ${o.items.map(it => `<li><span>${esc(it.name)} × ${it.qty}</span><b>${money(it.subtotal ?? (Number(it.unit) || 0) * (Number(it.qty) || 0))}</b></li>`).join("") || `<li><span>بلا منتجات</span></li>`}
+      ${o.items.map(it => `<li><span>${esc(it.name)} × ${it.qty}</span>${o.items.length > 1 ? `<b>${money(it.subtotal ?? (Number(it.unit) || 0) * (Number(it.qty) || 0))}</b>` : ""}</li>`).join("") || `<li><span>بلا منتجات</span></li>`}
     </ul>
     <div class="ocard-total"><span>المجموع</span><b>${money(o.total)}</b></div>
     <div class="ocard-acts">
+      <button type="button" data-set="new" class="${key === "new" ? "is-on" : ""}">جديد</button>
       <button type="button" data-set="way" class="${key === "way" ? "is-on" : ""}">في الطريق</button>
       <button type="button" data-set="done" class="${key === "done" ? "is-on" : ""}">تم الاستلام</button>
       <button type="button" data-set="cancel" class="${key === "cancel" ? "is-on" : ""}">ملغاة</button>
@@ -396,14 +426,17 @@ function renderOrders(){
     return String(o.name || "").toLowerCase().includes(q)
       || String(o.phone || "").includes(q)
       || String(o.code || "").toLowerCase().includes(q)
-      || String(o.city || "").toLowerCase().includes(q);
+      || String(o.city || "").toLowerCase().includes(q)
+      || String(o.addr || "").toLowerCase().includes(q)
+      || String(o.note || "").toLowerCase().includes(q)
+      || o.items.some(it => String(it && it.name || "").toLowerCase().includes(q));
   });
 
   const box = $("#ordersList");
   if (!list.length){
     box.innerHTML = orders.length
-      ? `<div class="adm-empty">${ico("search")}<b>ما لقينا حتى طلبية</b><p>جرّب كلمة أخرى أو بدّل التصفية.</p></div>`
-      : `<div class="adm-empty">${ico("bag")}<b>ما كاين حتى طلبية بعد</b><p>كل طلبية تُنشأ من المتجر على هذا الجهاز تبان هنا أوتوماتيكيًا، مع تنبيه.</p></div>`;
+      ? `<div class="adm-empty">${ico("search")}<b>لا توجد طلبية بهذا الوصف</b><p>جرّب كلمة أخرى، أو غيّر التصفية.</p></div>`
+      : `<div class="adm-empty">${ico("bag")}<b>لا توجد طلبات بعد</b><p>كل طلبية تُنشأ من المتجر على هذا الجهاز تظهر هنا تلقائيًا، مع تنبيه.</p></div>`;
     paintIcons(box);
     return;
   }
@@ -426,22 +459,33 @@ function sortedProducts(){
   return list;
 }
 
+/* Quick restock steps. A step that would leave the product on sale under
+   its own minimum is hidden, so the shop never reopens below the minimum. */
+function restockRow(p){
+  const adds = [10, 25, 50].filter(add => p.stock + add >= p.min);
+  if (!adds.length) return "";
+  return `<div class="restock">${adds.map(a => `<button type="button" data-restock="${esc(p.id)}" data-add="${a}">+${a}</button>`).join("")}</div>`;
+}
+
 function stockCtl(p){
-  return `<div class="stp" role="group" aria-label="المخزون">
-    <button type="button" data-stock="${esc(p.id)}" data-step="-1" aria-label="نقص المخزون">${ico("minus")}</button>
-    <span class="q${p.stock <= 0 ? " zero" : ""}">${p.stock}</span>
-    <button type="button" class="plus" data-stock="${esc(p.id)}" data-step="1" aria-label="زيد المخزون">${ico("plus")}</button>
+  return `<div class="stock-box">
+    <div class="stp" role="group" aria-label="المخزون">
+      <button type="button" data-stock="${esc(p.id)}" data-step="-1" aria-label="إنقاص المخزون">${ico("minus")}</button>
+      <button type="button" class="q${p.stock <= 0 ? " zero" : ""}" data-type-stock="${esc(p.id)}" aria-label="المخزون ${p.stock}، اكتب قيمة جديدة" title="اكتب قيمة المخزون">${p.stock}</button>
+      <button type="button" class="plus" data-stock="${esc(p.id)}" data-step="1" aria-label="زيادة المخزون">${ico("plus")}</button>
+    </div>
+    ${restockRow(p)}
   </div>`;
 }
 
 function productRow(p){
   const off = p.old && p.old > p.price;
   return `
-  <article class="prow${p.stock <= 0 ? " is-out" : ""}" data-id="${esc(p.id)}">
+  <article class="prow${soldOut(p) ? " is-out" : ""}" data-id="${esc(p.id)}">
     <img class="prow-thumb" src="${esc(imgSrc(p.img))}" alt="" width="56" height="56" loading="lazy">
     <div class="prow-main">
       <b class="prow-name">${esc(p.name)}</b>
-      <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>حد أدنى ${p.min}</span>${p.stock <= 0 ? `<span class="dot"></span><span style="color:var(--bad)">سال</span>` : ""}</div>
+      <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>الحد الأدنى ${p.min}</span>${soldOut(p) ? `<span class="dot"></span><span style="color:var(--bad)">نفد المخزون</span>` : ""}${p.specs && p.specs.length ? `<span class="dot"></span><span>${p.specs.length} مواصفات</span>` : ""}</div>
       <div class="prow-price"><span class="now">${money(p.price)}</span>${off ? `<span class="was">${money(p.old)}</span><span class="chip">عرض</span>` : ""}</div>
     </div>
     <div class="prow-stock"><span class="lbl">المخزون</span>${stockCtl(p)}</div>
@@ -460,13 +504,22 @@ function renderProducts(){
   $("#prodSort").value = prodSort;
 
   const list = sortedProducts();
-  $("#prodCount").textContent = prodQ || prodCat
-    ? `${list.length} من ${products.length} منتج`
-    : (products.length === 1 ? "منتج واحد في المتجر" : `${products.length} منتجات في المتجر`);
+  const total = products.length;
+  const totalTxt = countOf(total, "منتج واحد", "منتجان", "منتجات", "منتجًا");
+  $("#prodCount").textContent = total === 0
+    ? "لا توجد منتجات في المتجر"
+    : (prodQ || prodCat)
+      ? (total <= 2 ? `${list.length} من ${total}` : `${list.length} من ${totalTxt}`)
+      : `${totalTxt} في المتجر`;
 
   const box = $("#prodList");
+  if (!products.length){
+    box.innerHTML = `<div class="adm-empty">${ico("box")}<b>لا توجد منتجات في المتجر</b><p>أضف منتجًا جديدًا، أو استعد منتجات النموذج الأصلية من أسفل الصفحة.</p></div>`;
+    paintIcons(box);
+    return;
+  }
   if (!list.length){
-    box.innerHTML = `<div class="adm-empty">${ico("box")}<b>لا يوجد منتج بهذا الوصف</b><p>جرّب بحثًا آخر، أو أضف منتجًا جديدًا.</p></div>`;
+    box.innerHTML = `<div class="adm-empty">${ico("search")}<b>لا يوجد منتج بهذا الوصف</b><p>جرّب بحثًا آخر، أو أضف منتجًا جديدًا.</p></div>`;
     paintIcons(box);
     return;
   }
@@ -477,20 +530,13 @@ function renderProducts(){
 /* ---------------- out of stock ---------------- */
 function stockRow(p){
   return `
-  <article class="prow${p.stock <= 0 ? " is-out" : ""}" data-id="${esc(p.id)}">
+  <article class="prow${soldOut(p) ? " is-out" : ""}" data-id="${esc(p.id)}">
     <img class="prow-thumb" src="${esc(imgSrc(p.img))}" alt="" width="56" height="56" loading="lazy">
     <div class="prow-main">
       <b class="prow-name">${esc(p.name)}</b>
-      <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>${money(p.price)}</span></div>
+      <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>${money(p.price)}</span><span class="dot"></span><span>الحد الأدنى ${p.min}</span></div>
     </div>
-    <div class="prow-stock">
-      <span class="lbl">المخزون: <b style="color:${p.stock <= 0 ? "var(--bad)" : "var(--ink)"}">${p.stock}</b></span>
-      <div class="restock">
-        <button type="button" data-restock="${esc(p.id)}" data-add="10">+10</button>
-        <button type="button" data-restock="${esc(p.id)}" data-add="25">+25</button>
-        <button type="button" data-restock="${esc(p.id)}" data-add="50">+50</button>
-      </div>
-    </div>
+    <div class="prow-stock"><span class="lbl">المخزون</span>${stockCtl(p)}</div>
     <div class="prow-acts">
       <button type="button" class="mini" data-edit="${esc(p.id)}">${ico("edit")}<span>تعديل</span></button>
     </div>
@@ -498,13 +544,16 @@ function stockRow(p){
 }
 
 function renderStock(){
-  const oos = products.filter(p => p.stock <= 0);
-  const low = products.filter(p => p.stock > 0 && p.stock <= 5);
+  const oos = products.filter(soldOut);
+  const low = products.filter(p => !soldOut(p) && p.stock > 0 && p.stock <= 5);
   $("#oosBig").textContent = String(oos.length);
+  $("#oosLbl").textContent = oos.length === 0
+    ? "لا توجد منتجات ناقصة"
+    : countOf(oos.length, "منتج نفد من المخزون", "منتجان نفدا من المخزون", "منتجات نفدت من المخزون", "منتجًا نفد من المخزون");
 
   const box = $("#oosList");
   if (!oos.length){
-    box.innerHTML = `<div class="adm-empty">${ico("check")}<b>كلشي متوفر</b><p>ما كاين حتى منتج سال من المخزون دابا.</p></div>`;
+    box.innerHTML = `<div class="adm-empty">${ico("check")}<b>كل المنتجات متوفرة</b><p>لا يوجد أي منتج ناقص من المخزون الآن.</p></div>`;
   } else {
     box.innerHTML = oos.map(stockRow).join("");
   }
@@ -574,15 +623,18 @@ function renderSoundBtn(){
   const b = $("#soundBtn");
   if (!b) return;
   b.setAttribute("aria-pressed", soundOn ? "true" : "false");
-  b.setAttribute("aria-label", soundOn ? "تنبيه الطلبات الجديدة: مفتوح" : "تنبيه الطلبات الجديدة: مسدود");
-  b.setAttribute("title", soundOn ? "تنبيه الطلبات الجديدة: مفتوح" : "تنبيه الطلبات الجديدة: مسدود");
+  b.setAttribute("aria-label", soundOn ? "تنبيه الطلبات الجديدة: مُفعّل" : "تنبيه الطلبات الجديدة: مُعطّل");
+  b.setAttribute("title", soundOn ? "تنبيه الطلبات الجديدة: مُفعّل" : "تنبيه الطلبات الجديدة: مُعطّل");
   b.innerHTML = ico(soundOn ? "bell" : "bellOff");
 }
 
 let alertT = null;
 function alertNew(count){
   const bar = $("#alertBar");
-  $("#alertTxt").textContent = count > 1 ? `وصلات ${count} طلبيات جداد` : "وصلات طلبية جديدة";
+  $("#alertTxt").textContent = count === 1
+    ? "وصلت طلبية جديدة"
+    : (count === 2 ? "وصلت طلبتان جديدتان"
+      : (count <= 10 ? `وصلت ${count} طلبات جديدة` : `وصلت ${count} طلبًا جديدًا`));
   bar.hidden = false;
   playChime();
   try { if (navigator.vibrate) navigator.vibrate([220, 90, 220]); } catch {}
@@ -657,6 +709,7 @@ function openModal(product){
   $("#fPrice").value = product ? product.price : "";
   $("#fOld").value = product && product.old ? product.old : "";
   $("#fDesc").value = product ? (product.desc || "") : "";
+  $("#fSpecs").value = product ? (product.specs || []).join("\n") : "";
   $("#fNewCat").value = "";
   $("#fStock").value = product ? product.stock : NEW_STOCK;
   $("#fMin").value = product ? product.min : randomMin();
@@ -670,8 +723,8 @@ function openModal(product){
   setPreview(draftImg);
 
   $("#minHint").textContent = product
-    ? `حد أدنى للكمية: ${product.min} قطعة — تقدر تبدله، لكن النموذج كيحددو عشوائيًا بين 30 و50 للمنتجات الجديدة.`
-    : `حد أدنى للكمية للمنتج الجديد: ${$("#fMin").value} قطعة — يتحدد تلقائيًا بين 30 و50.`;
+    ? `الحد الأدنى للكمية: ${product.min} قطعة. يمكنك تغييره، لكن النموذج يحدده عشوائيًا بين 30 و50 للمنتجات الجديدة.`
+    : `الحد الأدنى للكمية للمنتج الجديد: ${$("#fMin").value} قطعة، يُحدَّد تلقائيًا بين 30 و50.`;
 
   $("#modal").hidden = false;
   document.body.style.overflow = "hidden";
@@ -692,7 +745,7 @@ function openLib(){
     seen.add(p.img);
     items.push(`<button class="lib-item" type="button" data-img="${esc(p.img)}" aria-pressed="false" aria-label="${esc(p.name)}"><img src="${esc(imgSrc(p.img))}" alt="" loading="lazy"></button>`);
   });
-  if (!items.length){ toast("لا توجد صور محفوظة في المتجر"); return; }
+  if (!items.length){ toast("لا توجد صور محفوظة في المتجر."); return; }
   $("#photoLib").innerHTML = items.join("");
   $("#photoLib").hidden = false;
   $("#photoLibBtn").setAttribute("aria-expanded", "true");
@@ -716,7 +769,7 @@ function fileToImage(file){
 
 async function usePhonePhoto(file){
   if (!file) return;
-  if (!/^image\//.test(file.type)){ toast("اختر صورة من الهاتف"); return; }
+  if (!/^image\//.test(file.type)){ toast("اختر صورة من الهاتف."); return; }
   try {
     const img = await fileToImage(file);
     const scale = Math.min(1, PHOTO_MAX / Math.max(img.width, img.height));
@@ -729,11 +782,11 @@ async function usePhonePhoto(file){
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0, w, h);
     const data = c.toDataURL("image/jpeg", 0.82);
-    if (data.length > 1400000){ toast("الصورة كبيرة. جرّب صورة أخرى."); return; }
+    if (data.length > 1400000){ toast("الصورة كبيرة. اختر صورة أخرى."); return; }
     setPreview(data);
-    toast("تم اختيار الصورة");
+    toast("تم اختيار الصورة.");
   } catch (err) {
-    toast("لم نستطع قراءة هذه الصورة. جرّب صورة JPG أو PNG.");
+    toast("تعذّرت قراءة هذه الصورة. اختر صورة JPG أو PNG.");
   }
 }
 
@@ -752,6 +805,7 @@ function submitForm(e){
   const stockVal = stockRaw === "" ? NEW_STOCK : Number(stockRaw);
   const minVal = Number($("#fMin").value);
   const desc = $("#fDesc").value.trim();
+  const specs = $("#fSpecs").value.split("\n").map(l => l.trim()).filter(Boolean);
 
   if (!name){ err.textContent = "اكتب اسم المنتج."; err.hidden = false; $("#fName").focus(); return; }
   if (!Number.isFinite(price) || price <= 0){ err.textContent = "اكتب سعرًا صحيحًا أكبر من صفر."; err.hidden = false; $("#fPrice").focus(); return; }
@@ -774,7 +828,7 @@ function submitForm(e){
       old: oldVal === null ? null : Math.round(oldVal),
       stock: Math.round(stockVal),
       min: Math.round(minVal),
-      desc, img: draftImg
+      desc, specs, img: draftImg
     });
   } else {
     list.unshift({
@@ -783,7 +837,7 @@ function submitForm(e){
       old: oldVal === null ? null : Math.round(oldVal),
       stock: Math.round(stockVal),
       min: Math.round(minVal),
-      img: draftImg, desc, specs: []
+      img: draftImg, desc, specs
     });
   }
 
@@ -796,10 +850,11 @@ function submitForm(e){
   toast(wasEdit ? "حُفظ التعديل" : "أُضيف المنتج");
 }
 
-function deleteProduct(id){
+async function deleteProduct(id){
   const p = products.find(x => x.id === id);
   if (!p) return;
-  if (!window.confirm(`حذف «${p.name}» من المتجر؟`)) return;
+  const ok = await askConfirm("حذف منتج", `سيُحذف «${p.name}» من المتجر على هذا الجهاز.`, "حذف المنتج");
+  if (!ok) return;
   products = products.filter(x => x.id !== id);
   if (!persist()) return;
   pruneCart();
@@ -818,7 +873,7 @@ function duplicateProduct(id){
   products = [copy, ...products];
   if (!persist()) return;
   renderAll();
-  toast("انسخ المنتج — عدّل الاسم والثمن");
+  toast("نُسخ المنتج. عدّل الاسم والسعر.");
 }
 
 function setStock(id, value, msg){
@@ -830,10 +885,76 @@ function setStock(id, value, msg){
   if (msg) toast(msg);
 }
 
+/* Tap the stock number to type a value instead of stepping. */
+function startTypeStock(btn){
+  const id = btn.getAttribute("data-type-stock");
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const input = document.createElement("input");
+  input.type = "number";
+  input.inputMode = "numeric";
+  input.min = "0";
+  input.step = "1";
+  input.className = "q-in";
+  input.value = String(p.stock);
+  input.setAttribute("aria-label", "قيمة المخزون");
+  btn.replaceWith(input);
+  input.focus();
+  input.select();
+  let done = false;
+  const commit = ok => {
+    if (done) return;
+    done = true;
+    const v = Number(input.value);
+    if (ok && Number.isFinite(v) && v >= 0){
+      setStock(id, v, `${p.name}: المخزون الآن ${Math.round(v)}`);
+    } else {
+      renderAll();
+    }
+  };
+  input.addEventListener("keydown", ev => {
+    if (ev.key === "Enter"){ ev.preventDefault(); commit(true); }
+    else if (ev.key === "Escape"){ ev.preventDefault(); commit(false); }
+  });
+  input.addEventListener("blur", () => commit(true));
+}
+
 function restock(id, add){
   const p = products.find(x => x.id === id);
   if (!p) return;
-  setStock(id, p.stock + add, `${p.name}: المخزون ولا ${p.stock + add}`);
+  const raw = p.stock + add;
+  if (raw > 0 && raw < p.min){ toast(`${p.name}: لا يمكن البيع تحت الحد الأدنى ${p.min}`); return; }
+  const next = Math.max(raw, p.min);
+  setStock(id, next, `${p.name}: المخزون الآن ${next}`);
+}
+
+/* ---------------- backup export ---------------- */
+function exportBackup(){
+  const pad = n => String(n).padStart(2, "0");
+  const d = new Date();
+  const data = {
+    store: "ELECTRO TISSA",
+    kind: "backup",
+    exportedAt: new Date().toISOString(),
+    products: products,
+    orders: orders
+  };
+  let url = "";
+  try {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `electro-tissa-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast(`صُدّرت نسخة احتياطية: ${products.length} منتجًا و${orders.length} طلبًا.`);
+  } catch (err) {
+    toast("تعذّر إنشاء ملف النسخة الاحتياطية.");
+    return;
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
 /* ---------------- order actions ---------------- */
@@ -848,10 +969,11 @@ function setOrderStatus(code, key){
   toast(`${code}: ${STATUS[key].label}`);
 }
 
-function deleteOrder(code){
+async function deleteOrder(code){
   const o = orders.find(x => x.code === code);
   if (!o) return;
-  if (!window.confirm(`حذف الطلبية ${code} من هذا الجهاز؟`)) return;
+  const ok = await askConfirm("حذف طلبية", `ستُحذف الطلبية ${code} من هذا الجهاز. لا يمكن التراجع.`, "حذف الطلبية");
+  if (!ok) return;
   const list = loadOrders().filter(x => x.code !== code);
   if (!saveOrders(list)) return;
   orders = list;
@@ -870,7 +992,7 @@ function wire(){
       try { sessionStorage.setItem(SESSION_KEY, "1"); } catch {}
       unlockAudio();
       unlock();
-      toast("مرحبًا. هذي لوحة المتجر");
+      toast("مرحبًا. هذه لوحة المتجر.");
     } else {
       $("#gateErr").hidden = false;
       $("#pass").value = "";
@@ -884,8 +1006,8 @@ function wire(){
     soundOn = !soundOn;
     try { writeLS(SOUND_KEY, soundOn); } catch {}
     renderSoundBtn();
-    if (soundOn){ unlockAudio(); playChime(); toast("التنبيه مفتوح"); }
-    else toast("التنبيه مسدود");
+    if (soundOn){ unlockAudio(); playChime(); toast("تم تفعيل التنبيه"); }
+    else toast("تم تعطيل التنبيه");
   });
 
   $("#alertBar").addEventListener("click", () => {
@@ -929,7 +1051,7 @@ function wire(){
       const o = orders.find(x => x.code === code);
       if (!o) return;
       copyText(orderText(o), () => {
-        toast("تنسخت تفاصيل الطلبية");
+        toast("نُسخت تفاصيل الطلبية");
         const span = copyBtn.querySelector("span");
         if (span){ const prev = span.textContent; span.textContent = "تنسخ"; setTimeout(() => { span.textContent = prev; }, 1600); }
       });
@@ -945,6 +1067,8 @@ function wire(){
     const id = (e.target.closest("[data-id]") || {}).getAttribute
       ? e.target.closest("[data-id]").getAttribute("data-id") : null;
     if (!id) return;
+    const typeBtn = e.target.closest("[data-type-stock]");
+    if (typeBtn){ startTypeStock(typeBtn); return; }
     const stepBtn = e.target.closest("[data-stock]");
     if (stepBtn){
       const p = products.find(x => x.id === id);
@@ -990,13 +1114,24 @@ function wire(){
     if (b){ setPreview(b.getAttribute("data-img")); $("#photoLib").hidden = true; $("#photoLibBtn").setAttribute("aria-expanded", "false"); }
   });
 
-  $("#resetBtn").addEventListener("click", () => {
-    if (!window.confirm("استعادة منتجات النموذج الأصلية؟ ستُحذف التعديلات المحفوظة على هذا الجهاز.")) return;
+  $("#resetBtn").addEventListener("click", async () => {
+    const ok = await askConfirm("استعادة منتجات النموذج", "ستُحذف التعديلات المحفوظة على هذا الجهاز وتعود منتجات النموذج الأصلية.", "استعادة");
+    if (!ok) return;
     try { localStorage.removeItem(ADMIN_KEY); } catch {}
     products = defaults();
     pruneCart();
     renderAll();
-    toast("رجع المتجر إلى منتجات النموذج الأصلية");
+    toast("أُعيد المتجر إلى منتجات النموذج الأصلية.");
+  });
+
+  $("#exportBtn").addEventListener("click", exportBackup);
+
+  $("#confirm").addEventListener("click", e => {
+    if (e.target.closest("#cYes")){ answerConfirm(true); return; }
+    if (e.target.closest("[data-confirm-no]")){ answerConfirm(false); }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !$("#confirm").hidden) answerConfirm(false);
   });
 
   window.addEventListener("storage", e => {
@@ -1014,7 +1149,7 @@ function boot(){
   orders = loadOrders();
   const savedSound = readLS(SOUND_KEY, true);
   soundOn = savedSound !== false;
-  const savedPeriod = readLS(PERIOD_KEY, "today");
+  const savedPeriod = readLS(PERIOD_KEY, "week");
   if (["today", "week", "month"].includes(savedPeriod)) period = savedPeriod;
   paintIcons();
   renderSoundBtn();
