@@ -699,7 +699,7 @@ function relatedHtml(p){
           ${soldOut(x) ? `<span class="badge out">${t("soldout", "نفدت الكمية")}</span>` : ""}
         </span>
         <span class="rel-name">${esc(x.name)}</span>
-        <span class="rel-foot"><b>${money(rv.price)}</b>${rv.old ? `<s class="rel-old">${money(rv.old)}</s>` : ""}<i class="rel-go">${ico("arrow")}</i></span>
+        <span class="rel-foot"><b>${money(rv.price)}</b>${rv.old ? `<s class="rel-old">${money(rv.old)}</s>` : ""}</span>
         ${hintHtml(rv, true) ? `<span class="rel-hint">${hintHtml(rv, true)}</span>` : ""}
       </a>`;}).join("")}</div>
   </section>`;
