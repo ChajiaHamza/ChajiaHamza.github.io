@@ -159,6 +159,7 @@ const FR = {
   "price": "Prix", "price.from": "de", "price.to": "à", "price.clear": "effacer",
   "share.wa": "Partager sur WhatsApp", "search.clear": "Effacer la recherche",
   "filters.brand": "Marque", "filters.all": "Tout",
+  "count.none": "Aucun produit", "count.one": "1 produit", "count.two": "2 produits", "count.many": "produits",
   "msg.title": "*Nouvelle commande — ", "msg.sub": "Sous-total : ", "msg.deliv": "Livraison : confirmée sur WhatsApp",
   "msg.code": "Code promo : ", "msg.disc": "Remise : − ", "msg.bundle": "Offre duo : − ", "msg.total": "Total : ",
   "msg.name": "Nom : ", "msg.phone": "Téléphone : ", "msg.city": "Ville : ", "msg.addr": "Adresse : ",
@@ -466,8 +467,8 @@ function renderGrid(){
   grid.innerHTML = list.map(cardHtml).join("");
   const total = PRODUCTS.length;
   $("#resultCount").textContent = total === 0
-    ? "لا توجد منتجات"
-    : (list.length === 1 ? "منتج واحد" : (list.length === 2 ? "منتجان" : `${list.length} منتجات`));
+    ? t("count.none", "لا توجد منتجات")
+    : (list.length === 1 ? t("count.one", "منتج واحد") : (list.length === 2 ? t("count.two", "منتجان") : `${list.length} ${t("count.many", "منتجات")}`));
   const noProducts = $("#gridNoProducts");
   if (noProducts) noProducts.hidden = total > 0;
   $("#gridEmpty").hidden = total === 0 || list.length > 0;
