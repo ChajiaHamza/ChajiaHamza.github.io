@@ -457,3 +457,14 @@
   .slip-note{font-size:9pt; margin-top:3mm; border:1px dashed #999; padding:2mm}
   .slip-foot{font-size:8pt; margin-top:6mm; text-align:center; color:#444}
 }
+
+/* the codes form is not inside .adm-form: give its fields the same skin */
+.code-form .row2, .code-form .fld, .card-blk, .adm-view{min-width:0}
+.code-form .fld input, .code-form .fld select{
+  width:100%; min-width:0; height:44px; border:1px solid var(--line-2); border-radius:var(--r-sm);
+  background:var(--surface-2); color:var(--ink); padding-inline:10px; font-size:13.5px; outline:none;
+  -webkit-appearance:none; appearance:none;
+}
+.code-form .fld select{cursor:pointer; background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%); background-position:calc(0% + 14px) calc(50% + 2px),calc(0% + 19px) calc(50% + 2px); background-size:5px 5px,5px 5px; background-repeat:no-repeat; padding-inline-start:30px}
+.code-form .fld input:focus, .code-form .fld select:focus{border-color:var(--accent); box-shadow:0 0 0 4px rgba(201,243,79,.16)}
+.adm-main{overflow-x:clip}
