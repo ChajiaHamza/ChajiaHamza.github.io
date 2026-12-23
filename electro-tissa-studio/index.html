@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="styles.css?v=20261223d">
+<link rel="stylesheet" href="styles.css?v=20261223e">
 </head>
 <body>
 <a class="skip" href="#main">تجاوز إلى المحتوى</a>
@@ -117,6 +117,16 @@
         </form>
         <nav class="cats" id="cats" aria-label="الأقسام"></nav>
       </div>
+      <div class="filters-row">
+        <nav class="brands" id="brands" aria-label="الماركة"></nav>
+        <div class="price-filter">
+          <span class="pf-lbl">السعر</span>
+          <input id="priceMin" type="number" inputmode="numeric" min="0" placeholder="من" aria-label="أقل سعر">
+          <span class="pf-dash">—</span>
+          <input id="priceMax" type="number" inputmode="numeric" min="0" placeholder="إلى" aria-label="أعلى سعر">
+          <button type="button" class="pf-clear" id="priceClear" hidden aria-label="مسح فلتر السعر">مسح</button>
+        </div>
+      </div>
       <div class="grid" id="grid" aria-live="polite"></div>
       <div class="empty" id="gridEmpty" hidden>
         <span data-icon="search" aria-hidden="true"></span>
@@ -189,8 +199,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=20261223d"></script>
-<script src="app.js?v=20261223d"></script>
+<script src="products.js?v=20261223e"></script>
+<script src="app.js?v=20261223e"></script>
 <script>
 /* installable shell: the service worker never caches the admin panel */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
