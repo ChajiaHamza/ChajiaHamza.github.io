@@ -186,6 +186,10 @@ const FR = {
   "msg.note": "Remarque : ", "msg.code2": "N° de commande : ", "msg.foot": "— depuis le site (démonstration)"
 };
 function t(key, ar){ return lang === "fr" ? (FR[key] || ar) : ar; }
+/* Categories are the merchant's own words, so the interface only translates
+   the ones it knows and shows anything else exactly as typed. */
+const CAT_FR = { "الهواتف": "Téléphones", "الكابلات": "Câbles", "الشواحن": "Chargeurs", "الإكسسوارات": "Accessoires" };
+const catLabel = c => (lang === "fr" ? (CAT_FR[c] || c) : c);
 function applyLang(){
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "fr" ? "ltr" : "rtl";
@@ -408,7 +412,7 @@ function paintIcons(root = document){
 function renderCats(){
   $("#cats").innerHTML = CATS.map(c => {
     const icon = c === "الكل" ? "box" : (CAT_ICONS[c] || "box");
-    const label = c === "الكل" ? t("filters.all", "الكل") : c;
+    const label = c === "الكل" ? t("filters.all", "الكل") : catLabel(c);
     return `<button type="button" class="cat" data-cat="${esc(c)}" aria-pressed="${state.cat === c}">${ico(icon)}<span>${esc(label)}</span></button>`;
   }).join("");
 }
@@ -460,7 +464,7 @@ function cardHtml(p){
     </button>
     <button class="wish-btn${inWish(p.id) ? " is-on" : ""}" type="button" data-wish="${p.id}" aria-pressed="${inWish(p.id)}" aria-label="حفظ ${esc(p.name)} في المفضلة">${ico("heart")}</button>
     <div class="card-body">
-      <span class="card-cat">${esc(p.cat)}</span>
+      <span class="card-cat">${esc(catLabel(p.cat))}</span>
       <button class="card-name" type="button" data-open="${p.id}">${esc(p.name)}</button>
       <span class="card-min">${ico("box")}<span>${t("min", "حد أدنى")} ${p.min} ${t("unit", "قطعة")}</span></span>
       <div class="card-price">
@@ -589,7 +593,7 @@ function renderProduct(id){
   <div class="wrap">
     <nav class="crumbs" aria-label="المسار">
       <a href="#/">${t("ftr.home", "الرئيسية")}</a>${ico("chevron")}
-      <a href="#/" data-cat-link="${esc(p.cat)}">${esc(p.cat)}</a>${ico("chevron")}
+      <a href="#/" data-cat-link="${esc(p.cat)}">${esc(catLabel(p.cat))}</a>${ico("chevron")}
       <span>${esc(p.name)}</span>
     </nav>
     <div class="pv">
@@ -598,7 +602,7 @@ function renderProduct(id){
         ${gallery.length > 1 ? `<div class="pv-thumbs">${gallery.map((g, i) => `<button type="button" class="pv-thumb${i === 0 ? " is-on" : ""}" data-gal="${i}" aria-label="صورة ${i + 1}"><img src="${g}" alt="" width="80" height="80"></button>`).join("")}</div>` : ""}
       </div>
       <div>
-        <span class="pv-cat">${esc(p.cat)}</span>
+        <span class="pv-cat">${esc(catLabel(p.cat))}</span>
         <div class="pv-title-row">
           <h1>${esc(p.name)}</h1>
           <button class="wish-btn big${inWish(p.id) ? " is-on" : ""}" type="button" data-wish="${p.id}" aria-pressed="${inWish(p.id)}" aria-label="حفظ في المفضلة">${ico("heart")}</button>
@@ -916,7 +920,7 @@ function closeSheet(){
 }
 
 function openMenu(){
-  const items = CATS.map(c => `<button type="button" data-cat-menu="${esc(c)}">${ico(c === "الكل" ? "box" : (CAT_ICONS[c] || "box"))}<span>${esc(c === "الكل" ? t("filters.all", "الكل") : c)}</span></button>`).join("");
+  const items = CATS.map(c => `<button type="button" data-cat-menu="${esc(c)}">${ico(c === "الكل" ? "box" : (CAT_ICONS[c] || "box"))}<span>${esc(c === "الكل" ? t("filters.all", "الكل") : catLabel(c))}</span></button>`).join("");
   openSheet(t("sheet.menu", "القائمة"), `
     <div class="menu-list">
       <a href="#/">${ico("arrow")}<span>${t("ftr.home", "الرئيسية")}</span></a>
