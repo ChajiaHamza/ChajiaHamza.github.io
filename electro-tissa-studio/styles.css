@@ -540,3 +540,17 @@ a:active, button:active{opacity:.88}
 .lang-btn{height:34px; min-width:38px; padding:0 10px; border-radius:var(--r-pill); border:1px solid var(--line-2); background:transparent; color:var(--ink-2); font-size:12px; font-weight:700; letter-spacing:.06em; cursor:pointer}
 .lang-btn:hover{border-color:var(--accent); color:var(--accent)}
 html[dir="ltr"] .brand-txt b{letter-spacing:.06em}
+
+/* ---------- header controls: one size, one line ---------- */
+.brand-mark{width:42px; height:42px; border-radius:13px}
+.brand-mark svg{width:21px; height:21px}
+.lang-btn{
+  width:42px; height:42px; min-width:42px; padding:0; border-radius:50%;
+  display:grid; place-items:center; font-size:11.5px; line-height:1;
+}
+.hdr-act, .adm-hdr-act{gap:10px; align-items:center}
+/* card row: the add button and the share button share one height */
+.card-foot .add-btn, .card-foot .stp, .card .share-btn{height:38px}
+.card .share-btn{width:38px}
+/* filter row: chips and price inputs on one line */
+.price-filter input{height:34px}
