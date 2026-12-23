@@ -526,6 +526,8 @@ function syncCartBar(){
   if (cnt) cnt.textContent = `${n} ${t("bar.in", "في السلة")}`;
   const tot = $(".cart-bar .sum b");
   if (tot) tot.textContent = money(cartPayable());
+  const barBtn = $(".cart-bar > .btn");
+  if (barBtn) barBtn.textContent = t("bar.cart", "عرض السلة");
 }
 
 function ensureCartBar(){
@@ -534,6 +536,7 @@ function ensureCartBar(){
   bar.className = "cart-bar";
   bar.innerHTML = `<div class="sum"><span class="cnt"></span><b></b></div>
     <button class="btn btn-primary" type="button" data-go="#/cart">${t("bar.cart", "عرض السلة")}</button>`;
+  bar.setAttribute("data-bar", "1");
   document.body.appendChild(bar);
 }
 
