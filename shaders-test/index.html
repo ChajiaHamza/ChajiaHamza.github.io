@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>اختبار المؤثرات — حمزة</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --fg: #f4f4f5;
+    --dim: #a1a1aa;
+    --line: #26262b;
+    --ok: #4ade80;
+    --bad: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html { background: #000; }
+  body {
+    margin: 0;
+    background: #000;
+    color: var(--fg);
+    font-family: -apple-system, "SF Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    padding: 18px 14px 44px;
+    max-width: 900px;
+    margin-inline: auto;
+  }
+  h1 { font-size: 20px; margin: 0 0 6px; font-weight: 700; }
+  .sub { margin: 0 0 14px; color: var(--dim); font-size: 14px; line-height: 1.7; }
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    background: #0a0a0b;
+  }
+  .panel .row { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+  .panel b { font-weight: 600; }
+  code, .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    background: #17171b;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1px 6px;
+    direction: ltr;
+    display: inline-block;
+  }
+  .ok { color: var(--ok); }
+  .bad { color: var(--bad); }
+  .dim { color: var(--dim); }
+  #summary { margin-top: 8px; font-size: 13px; }
+
+  main { margin-top: 18px; display: grid; gap: 16px; }
+
+  .stage {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #000;
+  }
+  .stage canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    background: #000;
+  }
+  @media (min-width: 700px) {
+    .stage canvas { aspect-ratio: 16 / 9; }
+  }
+  .chip {
+    position: absolute;
+    inset-block-end: 10px;
+    inset-inline-start: 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(8, 8, 10, .62);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.12);
+    font-size: 13px;
+    line-height: 1.2;
+    max-width: calc(100% - 20px);
+  }
+  .chip .name { font-weight: 600; }
+  .chip .en { color: var(--dim); font-size: 11px; direction: ltr; }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: #52525b; flex: none; }
+  .stage[data-state="ready"] .chip .dot { background: var(--ok); }
+  .stage[data-state="error"] .chip .dot { background: var(--bad); }
+
+  .fallback { display: none; }
+  .stage[data-state="error"] canvas { display: none; }
+  .stage[data-state="error"] .fallback {
+    display: grid;
+    gap: 8px;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+    padding: 30px 16px 54px;
+    min-height: 210px;
+  }
+  .fb-title { color: var(--dim); font-size: 13px; }
+  .fb-why { font-size: 14px; line-height: 1.65; color: #fca5a5; max-width: 34ch; }
+  .fb-raw { font-size: 12px; color: var(--dim); }
+  .retry {
+    margin-top: 4px;
+    background: #17171b;
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 7px 14px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  footer { margin-top: 26px; color: #52525b; font-size: 12px; line-height: 1.8; text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>اختبار المؤثرات</h1>
+<p class="sub">هاد الصفحة كتجرّب مكتبة <span class="mono">shaders</span> على هاد التيليفون. كل مؤثر تحت كيبان فمربع كحل — إلا بقا المربع كحل بلا حتى حاجة، المؤثر ما خدمش وكتلقى السبب مكتوب فبلاصتو.</p>
+
+<div class="panel">
+  <div class="row"><span>WebGPU فهاد البراوزر</span><span id="support" class="dim">كنشوف…</span></div>
+  <div id="summary" class="dim">كنحمّل المكتبة…</div>
+</div>
+
+<main id="stages"></main>
+
+<footer>
+  صفحة تجريبية — ماشي الموقع الرسمي.<br>
+  كل مؤثر كيبدا بوحدو منين توصل ليه.
+</footer>
+
+<script type="module">
+const REASONS = {
+  'unsupported':    'البراوزر ما عندوش WebGPU بالمرة.',
+  'no-adapter':     'المتصفح عندو WebGPU ولكن ما لقاش كارت غرافيك (سواقة قديمة ولا تيليفون ما مدعومش).',
+  'no-device':      'لقى الكارت ولكن ما قدرش يفتح الجهاز ديال الغرافيك.',
+  'init-failed':    'بدا يخدم ولكن طاح فالتشغيل.',
+  'device-lost':    'الغرافيك توقف فوسط الخدمة.',
+  'out-of-memory':  'الغرافيك ما بقى فيه الذاكرة.',
+  'gpu-error':      'الغرافيك عطى أخطاء متواصلة.',
+  'render-failed':  'المكتبة طاحت وهي كترسم.',
+  'limit-exceeded': 'هاد المؤثر ثقيل بزاف على هاد الغرافيك.',
+  'unrecoverable':  'الغرافيك توقف بزاف ديال المرات، المكتبة حبست.',
+  'rebuild_failed': 'حاول يرجع من بعد ما توقف الغرافيك وفشل.',
+  'library':        'المكتبة نفسها ما تحملاتش من الإنترنت (esm.sh).',
+  'timeout':        'المكتبة بقات كتحمّل بزاف وما بداتش.',
+  'exception':      'وقع خطأ ما معروفش.'
+};
+
+const EFFECTS = [
+  {
+    ar: 'شبكة ألوان سائلة',
+    en: 'MeshGradient',
+    components: [
+      { type: 'MeshGradient', props: { speed: 0.6, drift: 0.55, swirl: 0.35 } }
+    ]
+  },
+  {
+    ar: 'الشفق القطبي',
+    en: 'Aurora',
+    components: [
+      { type: 'Aurora', props: { speed: 4, intensity: 90, curtainCount: 4 } }
+    ]
+  },
+  {
+    ar: 'معدن سائل',
+    en: 'LiquidMetal',
+    components: [
+      { type: 'LiquidMetal', props: { speed: 0.5, dispersion: 0.35 } }
+    ]
+  },
+  {
+    ar: 'حرير سائل',
+    en: 'FlowingGradient',
+    components: [
+      { type: 'FlowingGradient', props: { speed: 0.8, distortion: 0.6 } }
+    ]
+  },
+  {
+    ar: 'زجاج فوق الألوان',
+    en: 'Glass + MeshGradient',
+    components: [
+      {
+        type: 'Glass',
+        props: { refraction: 1.2, aberration: 0.6, highlight: 0.12 },
+        children: [
+          { type: 'MeshGradient', props: { speed: 0.5, drift: 0.5, swirl: 0.3 } }
+        ]
+      }
+    ]
+  },
+  {
+    ar: 'جزيئات',
+    en: 'Particles',
+    components: [
+      { type: 'Particles', props: { count: 4000, mouseInfluence: 2 } }
+    ]
+  }
+];
+
+const supportEl = document.getElementById('support');
+const summaryEl = document.getElementById('summary');
+const stagesEl = document.getElementById('stages');
+
+const stages = EFFECTS.map((fx) => {
+  const el = document.createElement('section');
+  el.className = 'stage';
+  el.dataset.state = 'idle';
+  el.innerHTML = `
+    <canvas></canvas>
+    <div class="fallback">
+      <div class="fb-title">ما بانش هنا شي حاجة</div>
+      <div class="fb-why"></div>
+      <div class="fb-raw"><code></code></div>
+      <button class="retry" type="button">عاود جرّب</button>
+    </div>
+    <div class="chip">
+      <span class="dot"></span>
+      <span class="name">${fx.ar}</span>
+      <span class="en">${fx.en}</span>
+    </div>`;
+  stagesEl.appendChild(el);
+  return { el, fx, canvas: el.querySelector('canvas'), state: 'idle', reason: null, tries: 0 };
+});
+
+function setError(stage, reason, detail) {
+  if (stage.state === 'ready') return;
+  stage.state = 'error';
+  stage.reason = reason;
+  stage.el.dataset.state = 'error';
+  stage.el.querySelector('.fb-why').textContent = REASONS[reason] || REASONS['exception'];
+  const code = stage.el.querySelector('.fb-raw code');
+  code.textContent = detail ? `${reason} · ${String(detail).slice(0, 60)}` : reason;
+  updateSummary();
+}
+
+function setReady(stage) {
+  if (stage.state === 'error') return;
+  stage.state = 'ready';
+  stage.el.dataset.state = 'ready';
+  updateSummary();
+}
+
+function updateSummary() {
+  const ready = stages.filter(s => s.state === 'ready').length;
+  const failed = stages.filter(s => s.state === 'error').length;
+  const waiting = stages.filter(s => s.state === 'idle' || s.state === 'loading' || s.state === 'loading-failed').length;
+  let line = `خدم <b class="${ready ? 'ok' : 'bad'}">${ready}</b> من ${stages.length}`;
+  if (failed) line += ` — ${failed} ما خدمش، شوف السبب تحت كل مربع`;
+  if (waiting && !failed) line += ` — باقي ${waiting} كيتسنى`;
+  summaryEl.innerHTML = line;
+}
+
+// WebGPU presence check, printed on the page.
+let hasGpuApi = false;
+try { hasGpuApi = !!(navigator.gpu && window.GPU); } catch (e) { hasGpuApi = false; }
+supportEl.textContent = hasGpuApi ? 'كاين ✓' : 'ما كاينش ✗';
+supportEl.className = hasGpuApi ? 'ok' : 'bad';
+
+let lib = null;
+try {
+  lib = await import('https://esm.sh/shaders/js');
+} catch (e) {
+  summaryEl.innerHTML = 'المكتبة ما تحملاتش من <code>esm.sh</code>. شوف الكونيكسيون ولا بلوكاج.';
+  stages.forEach(s => setError(s, 'library'));
+}
+
+if (lib) {
+  const sync = lib.isWebGPUSupported();
+  supportEl.textContent = sync ? 'كاين ✓' : 'ما كاينش ✗';
+  supportEl.className = sync ? 'ok' : 'bad';
+
+  lib.getWebGPUSupport().then(info => {
+    if (info && info.supported) {
+      supportEl.textContent = 'كيخدم ✓';
+      supportEl.className = 'ok';
+    } else {
+      const r = (info && info.reason) || 'unsupported';
+      supportEl.innerHTML = `ما كاينش ✗ <code>${r}</code>`;
+      supportEl.className = 'bad';
+      stages.forEach(s => setError(s, r));
+    }
+  }).catch(() => {});
+
+  const mount = async (stage) => {
+    if (stage.state === 'loading' || stage.state === 'ready') return;
+    stage.state = 'loading';
+    stage.el.dataset.state = 'loading';
+    updateSummary();
+
+    const watchdog = setTimeout(() => {
+      if (stage.state === 'loading') setError(stage, 'timeout');
+    }, 20000);
+
+    try {
+      await lib.createShader(stage.canvas, { components: stage.fx.components }, {
+        disableTelemetry: true,
+        maxPixelRatio: 1.5,
+        onReady: () => { clearTimeout(watchdog); setReady(stage); },
+        onError: (reason) => { clearTimeout(watchdog); setError(stage, String(reason)); }
+      });
+    } catch (e) {
+      clearTimeout(watchdog);
+      const raw = (e && e.reason) ? String(e.reason) : 'exception';
+      setError(stage, REASONS[raw] ? raw : 'exception', e && e.message);
+    }
+  };
+
+  stages.forEach(stage => {
+    stage.el.querySelector('.retry').addEventListener('click', () => {
+      if (stage.state === 'ready') return;
+      stage.state = 'idle';
+      stage.el.dataset.state = 'idle';
+      mount(stage);
+    });
+  });
+
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      io.unobserve(entry.target);
+      const stage = stages.find(s => s.el === entry.target);
+      if (stage) mount(stage);
+    }
+  }, { rootMargin: '300px 0px' });
+
+  stages.forEach(s => io.observe(s.el));
+  updateSummary();
+}
+</script>
+</body>
+</html>
