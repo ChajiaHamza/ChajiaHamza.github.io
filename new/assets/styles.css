@@ -500,19 +500,14 @@ html[lang="ar"] #projects-h {
 .proj-stack {
   padding: 40px var(--pad) 0;
 }
-/* the wrapper holds still and the card inside stacks over the previous one */
+/* the cards pin and stack; the slot is exactly as tall as its card, so the
+   next card never rides up over the bottom of the one behind it */
 .proj-slot {
   position: sticky;
   top: 96px;
-  height: 85vh;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-}
-.proj-stack::after {
-  content: "";
-  display: block;
-  height: 50vh;
 }
 .proj-card {
   position: relative;
@@ -525,11 +520,17 @@ html[lang="ar"] #projects-h {
   border-radius: 40px;
   background: var(--ink);
 }
+/* stagger big enough to keep the whole header row of the cards behind visible */
 .proj-slot:nth-child(2) .proj-card {
-  top: 28px;
+  top: 150px;
 }
 .proj-slot:nth-child(3) .proj-card {
-  top: 56px;
+  top: 300px;
+}
+.proj-stack::after {
+  content: "";
+  display: block;
+  height: 50vh;
 }
 .proj-head {
   display: flex;
@@ -1017,15 +1018,21 @@ html[dir="rtl"] .field select {
   .proj-stack {
     padding-top: 56px;
   }
-  .proj-stack::after {
-    height: 80vh;
-  }
   .proj-slot {
     top: 128px;
   }
   .proj-card {
     padding: 32px;
     border-radius: 60px;
+  }
+  .proj-slot:nth-child(2) .proj-card {
+    top: 176px;
+  }
+  .proj-slot:nth-child(3) .proj-card {
+    top: 352px;
+  }
+  .proj-stack::after {
+    height: 80vh;
   }
   .proj-head {
     gap: 16px;
