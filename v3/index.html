@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HAMZA — websites for stores and professionals</title>
+<meta name="description" content="I build online stores with an admin panel and clean sites for professionals. Arabic-first, fast, made to be used on a phone.">
+<meta name="theme-color" content="#F3EFE7">
+<meta property="og:title" content="HAMZA — websites for stores and professionals">
+<meta property="og:description" content="Online stores with an admin panel, and clean sites for professionals. Arabic-first, fast, built for a phone.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2312110E'/%3E%3Cpath d='M18 46V18h6v11h16V18h6v28h-6V34H24v12z' fill='%23F3EFE7'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/cairo-ar.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Archivo';src:url(assets/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:'Cairo';src:url(assets/cairo-ar.woff2) format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'JBMono';src:url(assets/jbmono.woff2) format('woff2');font-weight:400 700;font-display:swap}
+
+:root{
+  --paper:#F3EFE7;
+  --paper-2:#EAE4D8;
+  --ink:#12110E;
+  --ink-2:#57524A;
+  --line:#D8D1C3;
+  --accent:#C0441C;
+  --sans:'Archivo',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --ar:'Cairo','Archivo',sans-serif;
+  --mono:'JBMono',ui-monospace,'SF Mono',Menlo,monospace;
+  --pad:clamp(18px,4vw,64px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --ease-out:cubic-bezier(.16,.84,.24,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:clamp(15px,1.02vw,17px);line-height:1.55;font-weight:400;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,ul,figure{margin:0}
+ul{padding:0;list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+html[lang="en"] .ar{display:none!important}
+html[lang="ar"] .en{display:none!important}
+html[lang="ar"] body{font-family:var(--ar);line-height:1.8;font-size:clamp(15px,1.06vw,17.5px)}
+html[lang="ar"] .mono{letter-spacing:0}
+
+.wrap{width:100%;max-width:1600px;margin-inline:auto;padding-inline:var(--pad)}
+.mono{font-family:var(--mono);font-size:clamp(9.5px,.72vw,11px);letter-spacing:.16em;text-transform:uppercase;font-weight:400}
+html[lang="ar"] .mono{font-size:clamp(10px,.76vw,11.5px)}
+.rule{height:1px;background:var(--line);border:0;margin:0}
+
+/* ---------- progress + header ---------- */
+#prog{position:fixed;top:0;inset-inline-start:0;height:2px;width:0;background:var(--accent);z-index:80;transition:width .1s linear}
+.top{position:sticky;top:0;z-index:60;background:rgba(243,239,231,.86);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:clamp(12px,3vw,40px);height:clamp(50px,4.2vw,62px)}
+.brand{font-family:var(--sans);font-weight:800;font-stretch:112%;font-size:15px;letter-spacing:-.02em;text-transform:uppercase;display:flex;align-items:center;gap:9px}
+html[lang="ar"] .brand{font-family:var(--ar);font-weight:800;letter-spacing:0;text-transform:none;font-size:18px}
+.brand .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+.nav{display:flex;gap:clamp(14px,2vw,30px);margin-inline-start:auto}
+.nav a{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);padding-block:6px;position:relative;white-space:nowrap}
+html[lang="ar"] .nav a{font-family:var(--ar);letter-spacing:0;text-transform:none;font-size:13px;font-weight:600}
+.nav a::after{content:"";position:absolute;inset-inline:0;bottom:0;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:inline-start;transition:transform .4s var(--ease)}
+.nav a:hover::after,.nav a:focus-visible::after{transform:scaleX(1)}
+.top-act{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
+.nav + .top-act{margin-inline-start:clamp(10px,2vw,24px)}
+.lang{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;transition:border-color .3s,background .3s,color .3s;white-space:nowrap}
+.lang:hover{border-color:var(--ink)}
+.wa-sm{background:var(--ink);color:var(--paper);border-radius:999px;padding:8px 14px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;display:inline-flex;align-items:center;gap:7px;transition:background .3s,transform .3s var(--ease)}
+.wa-sm:hover{background:var(--accent);transform:translateY(-1px)}
+html[lang="ar"] .wa-sm,html[lang="ar"] .lang{font-family:var(--ar);letter-spacing:0;text-transform:none;font-size:12px;font-weight:600}
+@media (max-width:760px){.nav{display:none}}
+
+/* ---------- hero ---------- */
+.hero{padding-block:clamp(20px,3vw,36px) clamp(30px,4vw,56px)}
+.hero-meta{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block-end:12px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+.live{display:inline-flex;align-items:center;gap:8px}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:block;box-shadow:0 0 0 0 rgba(192,68,28,.5);animation:pulse 2.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(192,68,28,.45)}70%{box-shadow:0 0 0 7px rgba(192,68,28,0)}100%{box-shadow:0 0 0 0 rgba(192,68,28,0)}}
+.wordmark{display:block;overflow:hidden;padding-block:clamp(8px,1.4vw,18px) 0}
+.wordmark span.inner{display:block;font-family:var(--sans);font-weight:800;font-stretch:118%;font-size:clamp(52px,20.9vw,340px);line-height:.78;letter-spacing:-.045em;text-transform:uppercase;transform:translateY(105%);transition:transform 1.15s var(--ease-out)}
+html[lang="ar"] .wordmark span.inner{font-family:var(--ar);font-weight:900;letter-spacing:0;text-transform:none;font-size:clamp(56px,38.4vw,620px);line-height:1.34;padding-block-end:.06em}
+html.loaded .wordmark span.inner,.loaded .wordmark span.inner{transform:none}
+.hero-body{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,3vw,48px);align-items:end;padding-block-start:clamp(14px,2.2vw,30px)}
+.lede{font-size:clamp(24px,3.1vw,46px);line-height:1.08;font-weight:600;letter-spacing:-.025em;max-width:15ch}
+html[lang="ar"] .lede{font-family:var(--ar);letter-spacing:0;line-height:1.35;font-weight:700;max-width:18ch}
+.sub{color:var(--ink-2);max-width:44ch;margin-block-start:clamp(12px,1.4vw,18px);font-size:clamp(14px,1.06vw,17px)}
+.hero-cta{display:flex;align-items:center;gap:clamp(12px,2vw,22px);flex-wrap:wrap;margin-block-start:clamp(18px,2.4vw,30px)}
+.cta{display:inline-flex;align-items:center;gap:12px;background:var(--accent);color:#fff;border-radius:999px;padding:clamp(13px,1.3vw,17px) clamp(20px,2vw,28px);font-weight:600;font-size:clamp(14px,1.05vw,16.5px);transition:transform .35s var(--ease),background .35s}
+.cta:hover{transform:translateY(-2px);background:#a83a16}
+.cta .arrow{transition:transform .35s var(--ease)}
+.cta:hover .arrow{transform:translateX(4px)}
+html[lang="ar"] .cta .arrow{transform:scaleX(-1)}
+html[lang="ar"] .cta:hover .arrow{transform:scaleX(-1) translateX(4px)}
+.num{font-family:var(--mono);font-size:clamp(12px,1vw,14px);letter-spacing:.02em;color:var(--ink-2);direction:ltr;unicode-bidi:isolate}
+.hero-note{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.kinds{display:flex;flex-direction:column;justify-self:end;width:100%;max-width:360px}
+.kinds li{display:flex;gap:14px;align-items:baseline;padding-block:11px;border-top:1px solid var(--line);font-size:clamp(13px,.98vw,15.5px);line-height:1.35}
+.kinds li:last-child{border-bottom:1px solid var(--line)}
+.kinds li .mono{color:var(--accent);flex:none;padding-block-start:2px}
+html[lang="ar"] .kinds li{font-size:clamp(13.5px,1.02vw,16px);line-height:1.6}
+@media (max-width:820px){.kinds{justify-self:stretch;max-width:none;margin-block-start:clamp(18px,3vw,26px)}}
+section[id],article[id]{scroll-margin-top:clamp(56px,6vw,84px)}
+.hero-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.3vw,18px);margin-block-start:clamp(24px,3.4vw,48px)}
+.hcard{display:block;position:relative}
+.hcard .pic{position:relative;overflow:hidden;border:1px solid var(--line);background:#fff}
+.hcard img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top center;transition:transform .8s var(--ease)}
+.hcard:hover img{transform:scale(1.035)}
+.hcard .cap{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-block-start:9px;color:var(--ink-2)}
+.hcard .cap b{font-weight:600;color:var(--ink);font-family:var(--sans);font-size:clamp(11px,.86vw,13px);letter-spacing:.02em}
+html[lang="ar"] .hcard .cap b{font-family:var(--ar);font-size:clamp(12px,.92vw,14px)}
+.hcard .cap em{font-family:var(--mono);font-style:normal;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+html[lang="ar"] .hcard .cap em{font-family:var(--ar);letter-spacing:0;text-transform:none;font-size:11px}
+@media (max-width:820px){
+  .hero-body{grid-template-columns:1fr;align-items:start}
+  .hero-shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-block-end:2px}
+  .hero-shots::-webkit-scrollbar{display:none}
+  .hero-shots li{flex:0 0 82%;scroll-snap-align:start}
+  .hcard .cap b{font-size:13px}
+  .hcard .cap em{font-size:10px}
+}
+
+/* ---------- marquee ---------- */
+.marquee{background:var(--ink);color:var(--paper);overflow:hidden;padding-block:clamp(9px,1.1vw,14px);border-block:1px solid var(--ink)}
+.mq-track{display:flex;width:max-content;animation:slide 46s linear infinite}
+.mq-track span{display:inline-flex;align-items:center;gap:clamp(16px,2.4vw,34px);padding-inline-end:clamp(16px,2.4vw,34px);font-family:var(--mono);font-size:clamp(10px,.8vw,12px);letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;color:#EDE7DA}
+html[lang="ar"] .mq-track span{font-family:var(--ar);letter-spacing:0;text-transform:none;font-size:clamp(12px,.95vw,14px);font-weight:600}
+.mq-track i{width:4px;height:4px;border-radius:50%;background:var(--accent);display:block;flex:none}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.mq-track{animation:none}}
+
+/* ---------- section shell ---------- */
+.sec{padding-block:clamp(40px,6vw,86px)}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px;padding-block-end:clamp(18px,2.4vw,30px);border-bottom:1px solid var(--line)}
+.sec-title{font-size:clamp(30px,5.2vw,74px);line-height:.94;font-weight:700;letter-spacing:-.035em;font-stretch:105%}
+html[lang="ar"] .sec-title{font-family:var(--ar);letter-spacing:0;line-height:1.2;font-weight:800}
+.sec-note{color:var(--ink-2);max-width:34ch;text-align:end;padding-block-end:6px}
+
+/* ---------- work ---------- */
+.case{padding-block:clamp(30px,4.6vw,70px);border-bottom:1px solid var(--line)}
+.case-top{display:flex;align-items:baseline;gap:clamp(10px,2vw,26px);flex-wrap:wrap;padding-block-end:clamp(14px,1.8vw,24px)}
+.case-idx{font-family:var(--mono);font-size:clamp(10px,.8vw,12px);letter-spacing:.14em;color:var(--accent)}
+.case-name{font-size:clamp(22px,3.4vw,48px);line-height:1;font-weight:700;letter-spacing:-.03em;font-stretch:110%}
+html[lang="ar"] .case-name{font-family:var(--ar);letter-spacing:0;line-height:1.25}
+.case-tag{margin-inline-start:auto;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+html[lang="ar"] .case-tag{font-family:var(--ar);letter-spacing:0;text-transform:none;font-size:11.5px}
+.case-tag.demo{border-color:var(--accent);color:var(--accent)}
+.case-media{display:grid;grid-template-columns:minmax(0,9.2fr) minmax(0,2.8fr);gap:clamp(12px,2vw,26px);align-items:start}
+.frame{border:1px solid var(--line);background:#fff;overflow:hidden;transition:transform .7s var(--ease),box-shadow .7s var(--ease)}
+.frame:hover{transform:translateY(-3px);box-shadow:0 22px 46px -30px rgba(18,17,14,.55)}
+.frame-bar{display:flex;align-items:center;gap:9px;padding:7px 10px;border-bottom:1px solid var(--line);background:#FAF7F1;direction:ltr}
+.dots{display:flex;gap:4px;flex:none}
+.dots i{width:5px;height:5px;border-radius:50%;background:#CFC7B7;display:block}
+.frame-bar .url{font-family:var(--mono);font-size:9px;color:#8C8678;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;letter-spacing:.02em}
+.frame img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top center}
+.phone-col{margin-block-start:clamp(28px,7vw,120px)}
+.phone-frame{border:1px solid var(--ink);border-radius:20px;padding:5px;background:var(--ink);overflow:hidden}
+.phone-frame img{width:100%;aspect-ratio:9/19.5;object-fit:cover;object-position:top center;border-radius:15px}
+.case-body{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(16px,3vw,48px);padding-block-start:clamp(16px,2.4vw,34px)}
+.case-desc{font-size:clamp(15px,1.24vw,20px);line-height:1.5;max-width:46ch;color:#1B1A16}
+html[lang="ar"] .case-desc{line-height:1.85}
+.case-side{display:flex;flex-direction:column;gap:clamp(12px,1.6vw,20px);align-items:flex-start}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.facts li{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+html[lang="ar"] .facts li{font-family:var(--ar);letter-spacing:0;text-transform:none;font-size:11.5px}
+.visit{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:clamp(13px,1vw,15px);border-bottom:1px solid var(--ink);padding-block-end:3px;transition:gap .3s var(--ease),color .3s}
+.visit:hover{gap:15px;color:var(--accent);border-color:var(--accent)}
+@media (max-width:860px){
+  .case-media{grid-template-columns:1fr}
+  .phone-col{width:44%;margin-inline-start:auto;margin-block-start:16px;position:relative;z-index:2}
+  .case-body{grid-template-columns:1fr}
+  .case-tag{margin-inline-start:0}
+}
+
+/* ---------- services ---------- */
+.svc{border-top:1px solid var(--line)}
+.svc-row{display:grid;grid-template-columns:56px minmax(0,4fr) minmax(0,6fr) 30px;gap:clamp(10px,2vw,32px);align-items:start;padding-block:clamp(16px,2.2vw,30px);border-bottom:1px solid var(--line);transition:background .4s}
+.svc-row:hover{background:rgba(216,209,195,.28)}
+.svc-n{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--accent);padding-block-start:.55em}
+.svc-h{font-size:clamp(17px,1.9vw,28px);line-height:1.2;font-weight:600;letter-spacing:-.02em}
+html[lang="ar"] .svc-h{font-family:var(--ar);letter-spacing:0;font-weight:700;line-height:1.5}
+.svc-p{color:var(--ink-2);font-size:clamp(13.5px,1vw,16px);line-height:1.6;max-width:52ch}
+html[lang="ar"] .svc-p{line-height:1.9}
+.svc-a{justify-self:end;color:var(--ink-2);transition:transform .4s var(--ease),color .4s}
+.svc-row:hover .svc-a{transform:translateX(5px);color:var(--accent)}
+html[lang="ar"] .svc-row:hover .svc-a{transform:translateX(-5px)}
+@media (max-width:700px){
+  .svc-row{grid-template-columns:34px minmax(0,1fr);row-gap:6px}
+  .svc-p{grid-column:2}
+  .svc-a{display:none}
+}
+
+/* ---------- process ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.4vw,40px);padding-block-start:clamp(20px,3vw,40px)}
+.step{border-top:2px solid var(--ink);padding-block-start:14px}
+.step b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--accent);margin-block-end:10px}
+.step h3{font-size:clamp(15px,1.3vw,19px);font-weight:600;line-height:1.3;margin-block-end:6px}
+html[lang="ar"] .step h3{font-family:var(--ar);font-weight:700;line-height:1.5}
+.step p{color:var(--ink-2);font-size:clamp(13px,.96vw,15px);line-height:1.55}
+html[lang="ar"] .step p{line-height:1.9}
+@media (max-width:820px){.steps{grid-template-columns:1fr 1fr;row-gap:22px}}
+@media (max-width:460px){.steps{grid-template-columns:1fr}}
+
+/* ---------- contact ---------- */
+.contact{background:var(--ink);color:var(--paper);padding-block:clamp(52px,8vw,120px);margin-block-start:clamp(40px,6vw,90px)}
+.contact-in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,4vw,60px);align-items:end}
+.c-title{font-size:clamp(34px,6.4vw,96px);line-height:.95;letter-spacing:-.04em;font-weight:700;font-stretch:108%}
+html[lang="ar"] .c-title{font-family:var(--ar);letter-spacing:0;line-height:1.2;font-weight:800}
+.c-sub{color:#B9B2A4;margin-block-start:clamp(14px,1.8vw,24px);max-width:40ch}
+.c-right{display:flex;flex-direction:column;gap:clamp(14px,1.8vw,22px);align-items:flex-start}
+.c-cta{display:inline-flex;align-items:center;gap:12px;background:var(--paper);color:var(--ink);border-radius:999px;padding:clamp(14px,1.4vw,18px) clamp(22px,2.2vw,32px);font-weight:600;font-size:clamp(14px,1.05vw,17px);transition:transform .35s var(--ease),background .35s}
+.c-cta:hover{transform:translateY(-2px);background:#fff}
+.c-num{font-family:var(--mono);font-size:clamp(13px,1.1vw,16px);letter-spacing:.06em;color:#CFC7B7;direction:ltr;unicode-bidi:isolate}
+.c-meta{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#8C8577}
+html[lang="ar"] .c-meta{font-family:var(--ar);letter-spacing:0;text-transform:none;font-size:12px}
+@media (max-width:820px){.contact-in{grid-template-columns:1fr;align-items:start}}
+
+/* ---------- footer ---------- */
+.foot{background:var(--ink);color:#8C8577;border-top:1px solid #2A2822;padding-block:22px}
+.foot-in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foot b{color:var(--paper);font-weight:700;letter-spacing:-.01em}
+.foot .mono{font-size:9.5px}
+.foot .lang{border-color:#3A372F;color:#CFC7B7}
+.foot .lang:hover{border-color:#8C8577;color:var(--paper)}
+
+/* ---------- reveal ---------- */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--i,0)*70ms)}
+.rv.in{opacity:1;transform:none}
+.rv-pic{opacity:0;transform:translateY(16px) scale(.985);transition:opacity .9s var(--ease),transform .9s var(--ease-out)}
+.rv-pic.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .rv,.rv-pic{opacity:1;transform:none;clip-path:none;transition:none}
+  .wordmark span.inner{transform:none;transition:none}
+  .live i{animation:none}
+}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+<div id="prog" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top"><i class="dot"></i><span class="en">Hamza</span><span class="ar">حمزة</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#work"><span class="en">Work</span><span class="ar">الأعمال</span></a>
+      <a href="#services"><span class="en">Services</span><span class="ar">الخدمات</span></a>
+      <a href="#process"><span class="en">Process</span><span class="ar">طريقة العمل</span></a>
+      <a href="#contact"><span class="en">Contact</span><span class="ar">تواصل</span></a>
+    </nav>
+    <div class="top-act">
+      <button class="lang" id="langBtn" type="button" aria-label="Switch language">عربي</button>
+      <a class="wa-sm" href="https://wa.me/212635070498" target="_blank" rel="noopener"><span class="en">WhatsApp</span><span class="ar">واتساب</span><span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-meta mono">
+        <span><span class="en">Selected work — 2026</span><span class="ar">أعمال مختارة — 2026</span></span>
+        <span class="live"><i></i><span class="en">Open for work</span><span class="ar">متاح للعمل</span></span>
+      </div>
+
+      <h1 class="wordmark"><span class="inner"><span class="en">Hamza</span><span class="ar">حمزة</span></span></h1>
+
+      <div class="hero-body">
+        <div class="hero-copy">
+          <p class="lede"><span class="en">I build websites that sell.</span><span class="ar">أبني مواقع تبيع.</span></p>
+          <p class="sub">
+            <span class="en">Online stores with an admin panel, and clean sites for professionals. Arabic first, fast, and made to be used on a phone.</span>
+            <span class="ar">متاجر إلكترونية بلوحة تحكم لصاحب المتجر، ومواقع أنيقة للمهنيين. عربية أولاً، سريعة، ومصمّمة لتُستعمل على الهاتف.</span>
+          </p>
+          <div class="hero-cta">
+            <a class="cta" href="https://wa.me/212635070498" target="_blank" rel="noopener">
+              <span class="en">Message me on WhatsApp</span><span class="ar">راسلني على واتساب</span><span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <div class="hero-note">
+              <span class="num">0635 07 04 98</span>
+              <span class="mono" style="color:var(--ink-2)"><span class="en">Usually replies the same day</span><span class="ar">الرد عادة في نفس اليوم</span></span>
+            </div>
+          </div>
+        </div>
+        <ul class="kinds">
+          <li><span class="mono">01</span><span class="en">Online stores, with an admin panel</span><span class="ar">متاجر إلكترونية بلوحة تحكم</span></li>
+          <li><span class="mono">02</span><span class="en">Sites for professionals</span><span class="ar">مواقع للمهنيين</span></li>
+          <li><span class="mono">03</span><span class="en">Arabic first, right to left</span><span class="ar">عربية أولاً، من اليمين إلى اليسار</span></li>
+        </ul>
+      </div>
+
+      <ul class="hero-shots">
+        <li class="rv" style="--i:0"><a class="hcard" href="#c1">
+          <span class="pic"><img src="assets/lab-desktop.jpg" width="1200" height="750" alt="Oulmene Yassine dental lab website"></span>
+          <span class="cap"><b>Oulmene Yassine</b><em><span class="en">Client</span><span class="ar">زبون</span></em></span>
+        </a></li>
+        <li class="rv" style="--i:1"><a class="hcard" href="#c2">
+          <span class="pic"><img src="assets/abdo-desktop.jpg" width="1440" height="900" alt="Abdo Technologie online store"></span>
+          <span class="cap"><b>Abdo Technologie</b><em><span class="en">Client</span><span class="ar">زبون</span></em></span>
+        </a></li>
+        <li class="rv" style="--i:2"><a class="hcard" href="#c3">
+          <span class="pic"><img src="assets/electro-desktop.jpg" width="1440" height="900" alt="Electro Tissa demo store"></span>
+          <span class="cap"><b>Electro Tissa</b><em><span class="en">Demo</span><span class="ar">نموذج</span></em></span>
+        </a></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="mq-track">
+      <span><span class="en">Online stores</span><span class="ar">متاجر إلكترونية</span><i></i><span class="en">Admin panels</span><span class="ar">لوحات تحكم</span><i></i><span class="en">Arabic &amp; RTL</span><span class="ar">عربية واتجاه صحيح</span><i></i><span class="en">WhatsApp orders</span><span class="ar">طلبات عبر واتساب</span><i></i><span class="en">Built for a phone</span><span class="ar">مصمّمة للهاتف</span><i></i></span>
+      <span><span class="en">Online stores</span><span class="ar">متاجر إلكترونية</span><i></i><span class="en">Admin panels</span><span class="ar">لوحات تحكم</span><i></i><span class="en">Arabic &amp; RTL</span><span class="ar">عربية واتجاه صحيح</span><i></i><span class="en">WhatsApp orders</span><span class="ar">طلبات عبر واتساب</span><i></i><span class="en">Built for a phone</span><span class="ar">مصمّمة للهاتف</span><i></i></span>
+    </div>
+  </div>
+
+  <section id="work" class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="en">Work</span><span class="ar">الأعمال</span></h2>
+        <p class="sec-note mono"><span class="en">Two client projects and one demo. All three are live.</span><span class="ar">مشروعان لزبونين ونموذج واحد. الثلاثة تعمل الآن.</span></p>
+      </div>
+
+      <article class="case" id="c1">
+        <div class="case-top">
+          <span class="case-idx">01</span>
+          <h3 class="case-name">Oulmene Yassine</h3>
+          <span class="case-tag"><span class="en">Client — dental lab</span><span class="ar">زبون — مختبر أسنان</span></span>
+        </div>
+        <div class="case-media">
+          <div class="frame rv-pic">
+            <div class="frame-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">chajiahamza.github.io</span></div>
+            <img src="assets/lab-desktop.jpg" width="1200" height="750" loading="lazy" decoding="async" alt="Oulmene Yassine dental lab website, desktop">
+          </div>
+          <div class="phone-col rv" style="--i:1">
+            <div class="phone-frame"><img src="assets/lab-phone.jpg" width="560" height="1212" loading="lazy" decoding="async" alt="Oulmene Yassine dental lab website, phone"></div>
+          </div>
+        </div>
+        <div class="case-body">
+          <p class="case-desc">
+            <span class="en">A one-page site for a dental prosthetics lab: what they make, real prices, opening hours and a map. Every enquiry goes straight to WhatsApp instead of a form nobody fills in.</span>
+            <span class="ar">صفحة واحدة لمختبر تركيبات أسنان: ما يصنعه، أسعار واضحة، أوقات العمل وخريطة. كل استفسار يصل مباشرة إلى واتساب بدل استمارة لا يملؤها أحد.</span>
+          </p>
+          <div class="case-side">
+            <ul class="facts">
+              <li><span class="en">One page</span><span class="ar">صفحة واحدة</span></li>
+              <li><span class="en">Arabic first</span><span class="ar">عربية أولاً</span></li>
+              <li><span class="en">Prices &amp; hours</span><span class="ar">أسعار وأوقات</span></li>
+              <li><span class="en">Map + WhatsApp</span><span class="ar">خريطة وواتساب</span></li>
+            </ul>
+            <a class="visit" href="https://chajiahamza.github.io/prothesiste-dentaire-beni-mellal/" target="_blank" rel="noopener"><span class="en">Visit the site</span><span class="ar">زيارة الموقع</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="case" id="c2">
+        <div class="case-top">
+          <span class="case-idx">02</span>
+          <h3 class="case-name">Abdo Technologie</h3>
+          <span class="case-tag"><span class="en">Client — electronics store</span><span class="ar">زبون — متجر إلكترونيات</span></span>
+        </div>
+        <div class="case-media">
+          <div class="frame rv-pic">
+            <div class="frame-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">abdotech.abdotechnologie.workers.dev</span></div>
+            <img src="assets/abdo-desktop.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="Abdo Technologie online store, desktop">
+          </div>
+          <div class="phone-col rv" style="--i:1">
+            <div class="phone-frame"><img src="assets/abdo-phone.jpg" width="560" height="1212" loading="lazy" decoding="async" alt="Abdo Technologie online store, phone"></div>
+          </div>
+        </div>
+        <div class="case-body">
+          <p class="case-desc">
+            <span class="en">A working store, not a catalogue: cart, stock, order tracking, and an admin panel the owner runs himself. Customers order without an account and the order lands on the shop's WhatsApp, with no card payment to set up.</span>
+            <span class="ar">متجر يعمل فعلاً وليس كتالوجاً: سلة، مخزون، تتبّع للطلب، ولوحة تحكم يديرها صاحب المتجر بنفسه. الزبون يطلب دون حساب، والطلب يصل إلى واتساب المتجر، دون أي إعداد لبطاقات الدفع.</span>
+          </p>
+          <div class="case-side">
+            <ul class="facts">
+              <li><span class="en">Cart &amp; stock</span><span class="ar">سلة ومخزون</span></li>
+              <li><span class="en">Order tracking</span><span class="ar">تتبّع الطلب</span></li>
+              <li><span class="en">Admin panel</span><span class="ar">لوحة تحكم</span></li>
+              <li><span class="en">WhatsApp orders</span><span class="ar">طلبات واتساب</span></li>
+            </ul>
+            <a class="visit" href="https://abdotech.abdotechnologie.workers.dev/" target="_blank" rel="noopener"><span class="en">Visit the store</span><span class="ar">زيارة المتجر</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="case" id="c3">
+        <div class="case-top">
+          <span class="case-idx">03</span>
+          <h3 class="case-name">Electro Tissa</h3>
+          <span class="case-tag demo"><span class="en">Demo — phone store</span><span class="ar">نموذج — متجر هواتف</span></span>
+        </div>
+        <div class="case-media">
+          <div class="frame rv-pic">
+            <div class="frame-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">chajiahamza.github.io</span></div>
+            <img src="assets/electro-desktop.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="Electro Tissa demo store, desktop">
+          </div>
+          <div class="phone-col rv" style="--i:1">
+            <div class="phone-frame"><img src="assets/electro-phone.jpg" width="560" height="1212" loading="lazy" decoding="async" alt="Electro Tissa demo store, phone"></div>
+          </div>
+        </div>
+        <div class="case-body">
+          <p class="case-desc">
+            <span class="en">A demo store I built to show a shop owner what his shop could look like. Black and lime, four categories, a minimum quantity per product for wholesale, and an order that arrives as one message.</span>
+            <span class="ar">متجر تجريبي بنيته لأُظهر لصاحب متجر كيف يمكن أن يكون متجره. أسود وأخضر، أربعة أقسام، حد أدنى للكمية لكل منتج، وطلب يصل في رسالة واحدة.</span>
+          </p>
+          <div class="case-side">
+            <ul class="facts">
+              <li><span class="en">Demo, not commissioned</span><span class="ar">نموذج تجريبي</span></li>
+              <li><span class="en">4 categories</span><span class="ar">أربعة أقسام</span></li>
+              <li><span class="en">Wholesale minimums</span><span class="ar">حد أدنى للكمية</span></li>
+              <li><span class="en">One-message order</span><span class="ar">طلب برسالة واحدة</span></li>
+            </ul>
+            <a class="visit" href="https://chajiahamza.github.io/electro-tissa-studio/" target="_blank" rel="noopener"><span class="en">Open the demo</span><span class="ar">فتح النموذج</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="services" class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="en">What I build</span><span class="ar">ما أبنيه</span></h2>
+        <p class="sec-note mono"><span class="en">One person, start to finish. No agency, no template.</span><span class="ar">شخص واحد من البداية إلى النهاية. بلا وكالة وبلا قالب جاهز.</span></p>
+      </div>
+      <div class="svc">
+        <div class="svc-row rv">
+          <span class="svc-n">01</span>
+          <h3 class="svc-h"><span class="en">A store with an admin panel</span><span class="ar">متجر بلوحة تحكم</span></h3>
+          <p class="svc-p"><span class="en">You add products, change prices, upload photos and follow the orders. Customers order on WhatsApp, so there is no card payment to set up and no monthly fee.</span><span class="ar">تضيف المنتجات، تغيّر الأسعار، ترفع الصور وتتابع الطلبات. الزبون يطلب عبر واتساب، فلا إعداد لبطاقات الدفع ولا رسم شهري.</span></p>
+          <span class="svc-a" aria-hidden="true">→</span>
+        </div>
+        <div class="svc-row rv" style="--i:1">
+          <span class="svc-n">02</span>
+          <h3 class="svc-h"><span class="en">A site for a professional</span><span class="ar">موقع لمهني</span></h3>
+          <p class="svc-p"><span class="en">Clinic, lab, workshop or shop: what you do, your prices, your hours, where you are, and one button that reaches you.</span><span class="ar">عيادة، مختبر، ورشة أو متجر: ما تقدّمه، أسعارك، أوقات عملك، مكانك، وزر واحد يصل إليك.</span></p>
+          <span class="svc-a" aria-hidden="true">→</span>
+        </div>
+        <div class="svc-row rv" style="--i:2">
+          <span class="svc-n">03</span>
+          <h3 class="svc-h"><span class="en">Arabic first, right to left</span><span class="ar">عربية أولاً واتجاه صحيح</span></h3>
+          <p class="svc-p"><span class="en">Built in Arabic from the start, with a language switch when you also sell in French or English. No broken layout when the page flips direction.</span><span class="ar">مبني بالعربية من البداية، مع تبديل اللغة إن كنت تبيع بالفرنسية أو الإنجليزية أيضاً. لا يتكسّر التصميم عند تغيير الاتجاه.</span></p>
+          <span class="svc-a" aria-hidden="true">→</span>
+        </div>
+        <div class="svc-row rv" style="--i:3">
+          <span class="svc-n">04</span>
+          <h3 class="svc-h"><span class="en">Fast on the phone</span><span class="ar">سريع على الهاتف</span></h3>
+          <p class="svc-p"><span class="en">No app to install and nothing to subscribe to. One page that opens quickly on the phone your customers actually use.</span><span class="ar">بلا تطبيق تُثبّته وبلا اشتراك. صفحة واحدة تُفتح بسرعة على الهاتف الذي يستعمله زبائنك فعلاً.</span></p>
+          <span class="svc-a" aria-hidden="true">→</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="process" class="sec" style="padding-block-start:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="en">How it goes</span><span class="ar">كيف تسير الأمور</span></h2>
+        <p class="sec-note mono"><span class="en">Usually about a week, from the first message to a live site.</span><span class="ar">أسبوع تقريباً، من أول رسالة إلى موقع يعمل.</span></p>
+      </div>
+      <div class="steps">
+        <div class="step rv"><b>01</b><h3><span class="en">You tell me what you sell</span><span class="ar">تقول لي ما تبيعه</span></h3><p><span class="en">One WhatsApp message is enough to start.</span><span class="ar">رسالة واتساب واحدة تكفي للبدء.</span></p></div>
+        <div class="step rv" style="--i:1"><b>02</b><h3><span class="en">I build it</span><span class="ar">أبنيه</span></h3><p><span class="en">Design, text, photos, the whole page.</span><span class="ar">التصميم، النص، الصور، الصفحة كاملة.</span></p></div>
+        <div class="step rv" style="--i:2"><b>03</b><h3><span class="en">You try it on your phone</span><span class="ar">تجرّبه على هاتفك</span></h3><p><span class="en">You tell me what to change, we change it.</span><span class="ar">تقول لي ما يجب تغييره، ونغيّره.</span></p></div>
+        <div class="step rv" style="--i:3"><b>04</b><h3><span class="en">It goes live</span><span class="ar">يُنشر</span></h3><p><span class="en">On your own address, when you are happy with it.</span><span class="ar">على عنوانك الخاص، عندما ترضى عنه.</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap contact-in">
+      <div>
+        <h2 class="c-title"><span class="en">Tell me what you sell.</span><span class="ar">قل لي ما تبيعه.</span></h2>
+        <p class="c-sub"><span class="en">One message on WhatsApp and I tell you what your site could look like, and what it costs. No forms, no account, no call centre.</span><span class="ar">رسالة واحدة على واتساب وأخبرك كيف يمكن أن يكون موقعك، وبكم. بلا استمارات، بلا حساب، بلا وسيط.</span></p>
+      </div>
+      <div class="c-right">
+        <a class="c-cta" href="https://wa.me/212635070498" target="_blank" rel="noopener"><span class="en">Open WhatsApp</span><span class="ar">افتح واتساب</span><span aria-hidden="true">→</span></a>
+        <span class="c-num">0635 07 04 98</span>
+        <span class="c-meta"><span class="en">WhatsApp only — usually replies the same day</span><span class="ar">واتساب فقط — الرد عادة في نفس اليوم</span></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <b><span class="en">Hamza</span><span class="ar">حمزة</span></b>
+    <span class="mono"><span class="en">Websites for stores and professionals — 2026</span><span class="ar">مواقع للمتاجر والمهنيين — 2026</span></span>
+    <button class="lang" id="langBtn2" type="button">عربي</button>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var params = new URLSearchParams(location.search);
+  var stored = null;
+  try { stored = localStorage.getItem('hz-lang'); } catch(e) {}
+  var lang = params.get('lang') || stored || 'en';
+  if (lang !== 'ar') lang = 'en';
+
+  function apply(l){
+    lang = l;
+    root.lang = l;
+    root.dir = (l === 'ar') ? 'rtl' : 'ltr';
+    document.title = (l === 'ar')
+      ? 'حمزة — مواقع للمتاجر والمهنيين'
+      : 'HAMZA — websites for stores and professionals';
+    document.querySelectorAll('#langBtn,#langBtn2').forEach(function(b){
+      b.textContent = (l === 'ar') ? 'EN' : 'عربي';
+      b.setAttribute('aria-label', (l === 'ar') ? 'Switch to English' : 'التبديل إلى العربية');
+    });
+    try { localStorage.setItem('hz-lang', l); } catch(e) {}
+    try {
+      var u = new URL(location.href);
+      if (l === 'ar') u.searchParams.set('lang','ar'); else u.searchParams.delete('lang');
+      history.replaceState(null,'',u.toString());
+    } catch(e) {}
+  }
+  apply(lang);
+  document.querySelectorAll('#langBtn,#langBtn2').forEach(function(b){
+    b.addEventListener('click', function(){ apply(lang === 'ar' ? 'en' : 'ar'); });
+  });
+
+  requestAnimationFrame(function(){ document.body.classList.add('loaded'); });
+
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {rootMargin:'0px 0px -10% 0px', threshold:0.06});
+  document.querySelectorAll('.rv,.rv-pic').forEach(function(el){ io.observe(el); });
+
+  var prog = document.getElementById('prog');
+  var queued = false;
+  function tick(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    queued = false;
+  }
+  function onScroll(){ if(!queued){ queued = true; requestAnimationFrame(tick); } }
+  addEventListener('scroll', onScroll, {passive:true});
+  addEventListener('resize', onScroll);
+  tick();
+
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var frames = [].slice.call(document.querySelectorAll('.phone-frame'));
+  if (!reduce && matchMedia('(min-width:861px)').matches && frames.length){
+    var pqueued = false;
+    function par(){
+      if (pqueued) return; pqueued = true;
+      requestAnimationFrame(function(){
+        frames.forEach(function(el){
+          var r = el.getBoundingClientRect();
+          var off = (r.top + r.height/2 - innerHeight/2) / innerHeight;
+          el.style.transform = 'translate3d(0,' + (off * -24).toFixed(2) + 'px,0)';
+        });
+        pqueued = false;
+      });
+    }
+    addEventListener('scroll', par, {passive:true});
+    addEventListener('resize', par);
+    par();
+  }
+})();
+</script>
+</body>
+</html>
