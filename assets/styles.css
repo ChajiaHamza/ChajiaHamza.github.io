@@ -481,7 +481,7 @@ html[lang="ar"] .svc-body h3 {
   background: var(--ink);
   border-radius: 40px 40px 0 0;
   margin-top: -40px;
-  padding: 0 0 130px;
+  padding: 0 0 40px;
 }
 .projects > .wrap {
   padding-top: 80px;
@@ -500,20 +500,14 @@ html[lang="ar"] #projects-h {
 .proj-stack {
   padding: 40px var(--pad) 0;
 }
-/* Runway for the last card only: exactly the distance it still has to travel
-   before it pins. 637px = sticky top (96) + last slot (411) + .projects bottom
-   padding (130). With this, 04 pins at its offset the moment the next section
-   reaches the bottom of the screen, then holds while that section slides up to
-   sit 130px under it. */
+/* Runway for the last card only: just enough for it to reach its pin and hold
+   for 100px of scroll. Longer runway = longer hold but more empty black under
+   the pinned card, so this is deliberately short: the next section is already
+   on screen when 04 pins. */
 .proj-stack::after {
   content: "";
   display: block;
-  height: max(0px, calc(100vh - 637px));
-}
-@supports (height: 100svh) {
-  .proj-stack::after {
-    height: max(0px, calc(100svh - 637px));
-  }
+  height: 120px;
 }
 /* original geometry: each slot is a sticky 85vh box that pins at the same
    top, and the card inside is nudged down by 0 / 28 / 56px, so only a thin
