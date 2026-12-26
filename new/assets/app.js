@@ -93,6 +93,12 @@
       if (span) span.textContent = T.copy;
     }
 
+    // image alts that are language bound
+    Array.prototype.forEach.call(document.querySelectorAll("[data-alt-ar]"), function (el) {
+      var alt = el.getAttribute("data-alt-" + L);
+      if (alt) el.setAttribute("alt", alt);
+    });
+
     // aria labels that are language bound
     Array.prototype.forEach.call(document.querySelectorAll("[data-set-lang]"), function (b) {
       var target = b.getAttribute("data-set-lang");
