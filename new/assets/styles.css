@@ -500,11 +500,13 @@ html[lang="ar"] #projects-h {
 .proj-stack {
   padding: 40px var(--pad) 0;
 }
-/* the cards pin and stack; the slot is exactly as tall as its card, so the
-   next card never rides up over the bottom of the one behind it */
+/* original geometry: each slot is a sticky 85vh box that pins at the same
+   top, and the card inside is nudged down by 0 / 28 / 56px, so only a thin
+   strip of every earlier card shows above the card in front */
 .proj-slot {
   position: sticky;
   top: 96px;
+  height: 85vh;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -520,12 +522,11 @@ html[lang="ar"] #projects-h {
   border-radius: 40px;
   background: var(--ink);
 }
-/* stagger big enough to keep the whole header row of the cards behind visible */
 .proj-slot:nth-child(2) .proj-card {
-  top: 150px;
+  top: 28px;
 }
 .proj-slot:nth-child(3) .proj-card {
-  top: 300px;
+  top: 56px;
 }
 .proj-stack::after {
   content: "";
@@ -1026,10 +1027,10 @@ html[dir="rtl"] .field select {
     border-radius: 60px;
   }
   .proj-slot:nth-child(2) .proj-card {
-    top: 176px;
+    top: 28px;
   }
   .proj-slot:nth-child(3) .proj-card {
-    top: 352px;
+    top: 56px;
   }
   .proj-stack::after {
     height: 80vh;
