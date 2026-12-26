@@ -126,7 +126,7 @@
   try {
     saved = localStorage.getItem(STORE_KEY);
   } catch (e) {}
-  setLang(saved === "en" ? "en" : "ar", false);
+  setLang(saved === "ar" ? "ar" : "en", false);
 
   /* ---------- modal ---------- */
   function focusables() {
