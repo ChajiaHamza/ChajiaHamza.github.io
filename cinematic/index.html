@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دار البن — محمصة قهوة مختصة في الدار البيضاء</title>
+<meta name="description" content="دار البن: محمصة قهوة مختصة. نُحمِّص كل أسبوع على دفعات صغيرة، ونطحن أمامك، ونصبّ كأساً واحداً في كل مرة. الدار البيضاء.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="دار البن — محمصة قهوة مختصة">
+<meta property="og:description" content="من الحبة إلى الكأس: تحميص على دفعات صغيرة، طحن أمامك، وكأس واحد في كل مرة.">
+<meta property="og:locale" content="ar_MA">
+<meta name="theme-color" content="#0a0604">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0604;
+  --ink:#f7f0e4;
+  --muted:rgba(247,240,228,.58);
+  --gold:#e7a24e;
+  --gold-hi:#ffd9a6;
+  --line:rgba(247,240,228,.13);
+  --pad:clamp(20px,6vw,64px);
+  --sans:'IBM Plex Sans Arabic',system-ui,-apple-system,sans-serif;
+  --serif:'Amiri',Georgia,serif;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;
+  -webkit-font-smoothing:antialiased;
+}
+img,canvas{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--gold);color:#1a0f06}
+
+/* ---------- nav ---------- */
+.nav{
+  position:absolute;inset-inline:0;top:0;z-index:30;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:clamp(16px,4.4vw,30px) var(--pad);
+}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:clamp(19px,5vw,25px);line-height:1}
+.brand .bean{width:1.05em;height:1.05em;flex:none}
+.nav-links{display:none;gap:clamp(18px,2.4vw,34px);font-size:15px;font-weight:400;color:var(--muted)}
+.nav-links a:hover{color:var(--ink)}
+.nav-cta{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;
+  border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--ink);
+}
+.nav-cta svg{width:16px;height:16px}
+@media(min-width:900px){.nav-links{display:flex}}
+
+/* ---------- film ---------- */
+.track{position:relative;background:#0a0604}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#0a0604}
+#film{position:absolute;inset:0;width:100%;height:100%}
+.grain{
+  position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E");
+}
+.vig{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 85% at 34% 46%,transparent 30%,rgba(6,3,1,.55) 78%,rgba(6,3,1,.86) 100%);
+}
+@media(min-width:900px){.vig{background:radial-gradient(105% 80% at 30% 50%,transparent 34%,rgba(6,3,1,.5) 80%,rgba(6,3,1,.88) 100%)}}
+
+.cap{
+  position:absolute;inset:0;z-index:5;
+  display:grid;align-content:end;gap:clamp(14px,3vw,22px);
+  padding:0 var(--pad) clamp(64px,15vh,120px);
+  will-change:opacity,transform;pointer-events:none;
+}
+@media(min-width:900px){
+  .cap{
+    grid-template-columns:minmax(0,46%) 1fr;align-content:center;align-items:center;
+    padding:clamp(80px,12vh,140px) var(--pad) clamp(60px,10vh,120px);
+    column-gap:clamp(24px,4vw,64px);
+  }
+  .cap > *{grid-column:1}
+  .cap--wide > *{grid-column:1 / -1}
+}
+.cap h1,.cap h2{
+  font-family:var(--serif);font-weight:700;letter-spacing:0;
+  font-size:clamp(46px,13.6vw,118px);line-height:1.30;
+  text-wrap:balance;
+}
+.cap h2{font-size:clamp(34px,9vw,72px);line-height:1.42}
+.cap .lead{
+  font-weight:300;font-size:clamp(15px,4.1vw,19px);line-height:1.95;color:var(--muted);
+  max-width:36ch;
+}
+.cap .eyebrow{margin-bottom:clamp(6px,1.6vw,12px)}
+.eyebrow{
+  font-size:11px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);
+  display:flex;align-items:center;gap:10px;
+}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--gold);opacity:.6}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:52px;padding:0 24px;border-radius:999px;
+  background:var(--gold);color:#1a0f06;font-weight:600;font-size:15px;
+  border:1px solid transparent;transition:transform .2s ease,background .2s ease;
+}
+.btn:active{transform:scale(.98)}
+.btn svg{width:18px;height:18px}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink);font-weight:500}
+.hint{
+  position:absolute;inset-inline-start:50%;bottom:clamp(18px,4vh,34px);transform:translateX(-50%);
+  z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;
+  font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:rgba(247,240,228,.42);
+}
+.hint i{display:block;width:1px;height:44px;background:linear-gradient(to bottom,var(--gold),transparent);animation:drop 2.2s ease-in-out infinite}
+@keyframes drop{0%{transform:scaleY(.2);transform-origin:top;opacity:0}40%{opacity:1}100%{transform:scaleY(1);transform-origin:top;opacity:0}}
+
+/* menu cards in the film */
+.cards{display:grid;gap:12px;width:100%;max-width:1000px}
+@media(min-width:900px){.cards{grid-template-columns:repeat(3,1fr);gap:18px}}
+.card{
+  border:1px solid var(--line);border-radius:16px;padding:18px 20px 20px;
+  background:linear-gradient(160deg,rgba(255,225,180,.07),rgba(255,225,180,.015));
+  backdrop-filter:blur(6px);
+}
+.card .n{font-family:var(--serif);font-size:clamp(22px,5.4vw,30px);line-height:1.3;font-weight:700}
+.card .d{font-size:13.5px;line-height:1.7;color:var(--muted);margin-top:6px}
+.card .p{font-size:12px;letter-spacing:.16em;color:var(--gold);margin-top:14px;font-weight:500}
+
+/* ---------- after the film ---------- */
+.after{position:relative;z-index:10;background:var(--bg)}
+.sec{padding:clamp(64px,11vh,132px) var(--pad);border-top:1px solid rgba(247,240,228,.07)}
+.sec-in{max-width:1180px;margin-inline:auto}
+.sec h2{font-family:var(--serif);font-weight:700;font-size:clamp(30px,7vw,58px);line-height:1.25;margin-top:14px}
+.sec p.body{font-weight:300;font-size:clamp(15px,3.9vw,17.5px);line-height:2;color:var(--muted);max-width:56ch;margin-top:18px}
+.grid3{display:grid;gap:clamp(18px,4vw,34px);margin-top:clamp(30px,5vw,54px)}
+@media(min-width:820px){.grid3{grid-template-columns:repeat(3,1fr)}}
+.step{border-top:1px solid var(--line);padding-top:20px}
+.step .k{font-size:11px;letter-spacing:.24em;color:var(--gold)}
+.step h3{font-family:var(--serif);font-size:clamp(21px,4.6vw,26px);font-weight:700;margin-top:12px;line-height:1.4}
+.step p{font-size:14.5px;line-height:1.9;color:var(--muted);margin-top:8px}
+.menu-row{
+  display:flex;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid rgba(247,240,228,.08);
+}
+.menu-row .t{font-family:var(--serif);font-size:clamp(19px,4.4vw,24px);font-weight:700;white-space:nowrap}
+.menu-row .dots{flex:1;border-bottom:1px dotted rgba(247,240,228,.22);transform:translateY(-5px)}
+.menu-row .v{font-size:14px;color:var(--gold);white-space:nowrap;letter-spacing:.04em}
+.menu-row .s{font-size:13px;color:var(--muted);display:block;margin-top:2px;font-family:var(--sans);font-weight:300}
+.visit{display:grid;gap:clamp(26px,5vw,48px);align-items:start}
+@media(min-width:820px){.visit{grid-template-columns:1fr 1fr}}
+.info dt{font-size:11px;letter-spacing:.24em;color:var(--gold);text-transform:uppercase;margin-top:22px}
+.info dt:first-child{margin-top:0}
+.info dd{font-size:15.5px;line-height:1.8;margin-top:7px}
+.info dd span{color:var(--muted)}
+footer{padding:clamp(34px,6vh,56px) var(--pad) clamp(30px,6vh,50px);border-top:1px solid rgba(247,240,228,.08);background:var(--bg)}
+.foot-in{max-width:1180px;margin-inline:auto;display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}
+.foot-in a{color:var(--ink);border-bottom:1px solid rgba(231,162,78,.45)}
+.wa-float{
+  position:fixed;z-index:40;inset-inline-start:clamp(14px,3vw,26px);bottom:clamp(14px,3vw,26px);
+  width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  background:#1f9d55;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease;pointer-events:none;
+}
+.wa-float.on{opacity:1;transform:none;pointer-events:auto}
+.wa-float svg{width:26px;height:26px}
+@media(prefers-reduced-motion:reduce){
+  .hint i{animation:none}
+  *{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="دار البن">
+    <svg class="bean" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7.2" ry="9.8" transform="rotate(38 12 12)" fill="none" stroke="#e7a24e" stroke-width="1.5"/><path d="M8.7 5.6c3.2 3.6 3.2 9.2 0 12.8" fill="none" stroke="#e7a24e" stroke-width="1.5" stroke-linecap="round"/></svg>
+    دار البن
+  </a>
+  <nav class="nav-links" aria-label="روابط">
+    <a href="#menu">القائمة</a>
+    <a href="#how">كيف نعمل</a>
+    <a href="#visit">زورونا</a>
+  </nav>
+  <a class="nav-cta" href="https://wa.me/212635070498?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%D8%8C+%D8%B4%D9%81%D8%AA+%D9%85%D9%88%D9%82%D8%B9+%D8%AF%D8%A7%D8%B1+%D8%A7%D9%84%D8%A8%D9%86+%D9%88%D8%A8%D8%BA%D9%8A%D8%AA+%D9%86%D8%AA%D9%88%D8%A7%D8%B5%D9%84+%D9%85%D8%B9%D8%A7%D9%83%D9%85." target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.8 14.03c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.26-.29.57-.36.76-.36h.54c.18.01.42-.07.65.5.24.58.81 1.99.88 2.13.07.14.12.31.02.5-.09.19-.14.31-.28.48-.14.17-.29.37-.42.5-.14.14-.29.29-.12.57.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.09 1.67.79 1.96.93.29.14.48.21.55.33.07.12.07.68-.17 1.36Z"/></svg>
+    واتساب
+  </a>
+</header>
+
+<main id="top">
+  <section class="track" id="track" aria-label="قصة الكأس">
+    <div class="stage" id="stage">
+      <canvas id="film" aria-hidden="true"></canvas>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="vig" aria-hidden="true"></div>
+
+      <div class="cap" id="c1">
+        <div>
+          <div class="eyebrow">Specialty coffee &middot; Casablanca</div>
+          <h1>من الحبة<br>إلى الكأس.</h1>
+        </div>
+        <div>
+          <p class="lead">نُحمِّص كل أسبوع على دفعات صغيرة، ونطحن أمامك، ونصبّ كأساً واحداً في كل مرة.</p>
+          <div class="actions">
+            <a class="btn" href="https://wa.me/212635070498?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%D8%8C+%D8%B4%D9%81%D8%AA+%D9%85%D9%88%D9%82%D8%B9+%D8%AF%D8%A7%D8%B1+%D8%A7%D9%84%D8%A8%D9%86+%D9%88%D8%A8%D8%BA%D9%8A%D8%AA+%D9%86%D8%AA%D9%88%D8%A7%D8%B5%D9%84+%D9%85%D8%B9%D8%A7%D9%83%D9%85." target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.8 14.03c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.26-.29.57-.36.76-.36h.54c.18.01.42-.07.65.5.24.58.81 1.99.88 2.13.07.14.12.31.02.5-.09.19-.14.31-.28.48-.14.17-.29.37-.42.5-.14.14-.29.29-.12.57.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.09 1.67.79 1.96.93.29.14.48.21.55.33.07.12.07.68-.17 1.36Z"/></svg>
+              اطلب على واتساب
+            </a>
+            <a class="btn ghost" href="#menu">شوف القائمة</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="cap" id="c2">
+        <div>
+          <div class="eyebrow">01 &mdash; The bean</div>
+          <h2>كل كأس تبدأ بحبة واحدة</h2>
+        </div>
+        <div>
+          <p class="lead">حبة واحدة، مزرعة واحدة، حصاد واحد. نعرف من أين جاءت، ومتى حُصدت، وكيف جُفّفت.</p>
+        </div>
+      </div>
+
+      <div class="cap" id="c3">
+        <div>
+          <div class="eyebrow">02 &mdash; The roast</div>
+          <h2>نار هادئة، عشر دقائق</h2>
+        </div>
+        <div>
+          <p class="lead">نحمّص على حرارة ٢١٠ درجة حتى تظهر الزيوت على السطح. دفعة صغيرة، لأن الدفعة الكبيرة تحرق الحواف.</p>
+        </div>
+      </div>
+
+      <div class="cap" id="c4">
+        <div>
+          <div class="eyebrow">03 &mdash; The cup</div>
+          <h2>نطحنها أمامك</h2>
+        </div>
+        <div>
+          <p class="lead">لا نطحن شيئاً قبل أن تطلبه. الفرق بين كأس وكأس يقع في هذه الثواني.</p>
+        </div>
+      </div>
+
+      <div class="cap cap--wide" id="c5">
+        <div>
+          <div class="eyebrow">Menu</div>
+          <h2>ثلاث تحميصات</h2>
+          <p class="lead">كل تحميص لحبة مختلفة. جرّبها في الكأس، أو خذها معك إلى البيت.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <div class="n">التحميص الفاتح</div>
+            <div class="d">إثيوبيا، غوجي. زهور بيضاء، حموضة عالية، فاكهة.</div>
+            <div class="p">٢٥٠ غ &mdash; ٨٥ درهم</div>
+          </article>
+          <article class="card">
+            <div class="n">التحميص المتوسط</div>
+            <div class="d">كولومبيا، هويلا. كراميل، مكسرات، توازن.</div>
+            <div class="p">٢٥٠ غ &mdash; ٧٥ درهم</div>
+          </article>
+          <article class="card">
+            <div class="n">التحميص الداكن</div>
+            <div class="d">البرازيل، سيرادو. كاكاو، دبس، جسم ثقيل.</div>
+            <div class="p">٢٥٠ غ &mdash; ٧٠ درهم</div>
+          </article>
+        </div>
+      </div>
+
+      <div class="hint" id="hint" aria-hidden="true"><i></i>scroll</div>
+    </div>
+  </section>
+
+  <div class="after">
+    <section class="sec" id="menu">
+      <div class="sec-in">
+        <div class="eyebrow">The bar</div>
+        <h2>القائمة</h2>
+        <p class="body">نبدأ من الإسبريسو، وننتهي عند الفيلتر. كل كأس يُحضَّر عند الطلب، والحبوب معروضة على الطاولة قبل أن تختار.</p>
+        <div style="margin-top:clamp(26px,5vw,44px);max-width:760px">
+          <div class="menu-row"><div><span class="t">إسبريسو</span><span class="s">مفرد ١٨ &middot; مزدوج ٢٤</span></div><div class="dots"></div><div class="v">18 / 24</div></div>
+          <div class="menu-row"><div><span class="t">كابتشينو</span><span class="s">حليب طازج، رغوة رقيقة</span></div><div class="dots"></div><div class="v">26</div></div>
+          <div class="menu-row"><div><span class="t">فيلتر V60</span><span class="s">حبة اليوم، تُطحن أمامك</span></div><div class="dots"></div><div class="v">32</div></div>
+          <div class="menu-row"><div><span class="t">كولد برو</span><span class="s">منقّع ١٨ ساعة</span></div><div class="dots"></div><div class="v">30</div></div>
+          <div class="menu-row"><div><span class="t">حبوب للبيت</span><span class="s">٢٥٠ غ، تُطحن كما تريد</span></div><div class="dots"></div><div class="v">70 &ndash; 85</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="how">
+      <div class="sec-in">
+        <div class="eyebrow">How we work</div>
+        <h2>من الحبة إلى الكأس</h2>
+        <div class="grid3">
+          <div class="step"><div class="k">01</div><h3>نختار</h3><p>نشتري من مزارع صغيرة، بكميات تكفي شهراً واحداً فقط. الحبة القديمة لا تُحمَّص مرتين.</p></div>
+          <div class="step"><div class="k">02</div><h3>نحمّص</h3><p>كل يوم اثنين، على دفعات لا تتجاوز ١٢ كيلو، ونتركها يومين قبل أن تصل إلى الكأس.</p></div>
+          <div class="step"><div class="k">03</div><h3>نطحن ونصبّ</h3><p>الطحن عند الطلب، والكأس يُقدَّم في أقل من دقيقتين. ما يبقى في المطحنة يُرمى.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="visit">
+      <div class="sec-in visit">
+        <div>
+          <div class="eyebrow">Visit</div>
+          <h2>زورونا</h2>
+          <p class="body">المحمصة مفتوحة، والطاولة قريبة من المطحنة. تفضّل بالجلوس، أو خذ كأسك معك.</p>
+          <div class="actions" style="margin-top:26px">
+            <a class="btn" href="https://wa.me/212635070498?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%D8%8C+%D8%B4%D9%81%D8%AA+%D9%85%D9%88%D9%82%D8%B9+%D8%AF%D8%A7%D8%B1+%D8%A7%D9%84%D8%A8%D9%86+%D9%88%D8%A8%D8%BA%D9%8A%D8%AA+%D9%86%D8%AA%D9%88%D8%A7%D8%B5%D9%84+%D9%85%D8%B9%D8%A7%D9%83%D9%85." target="_blank" rel="noopener">اطلب على واتساب</a>
+          </div>
+        </div>
+        <dl class="info">
+          <dt>Address</dt>
+          <dd>١٢ شارع الزرقطوني<br><span>الدار البيضاء، المغرب</span></dd>
+          <dt>Hours</dt>
+          <dd>كل يوم من ٧:٣٠ صباحاً إلى ٨:٠٠ مساءً<br><span>الجمعة من ٢:٠٠ بعد الزوال</span></dd>
+          <dt>Orders</dt>
+          <dd>الطلب المسبق للحبوب على واتساب<br><span>التوصيل داخل الدار البيضاء</span></dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="foot-in">
+    <div>دار البن &middot; الدار البيضاء</div>
+    <div>نموذج تجريبي من إعداد <a href="https://wa.me/212635070498" target="_blank" rel="noopener">حمزة</a> &mdash; اطلب موقعاً مثل هذا</div>
+  </div>
+</footer>
+
+<a class="wa-float" id="wafloat" href="https://wa.me/212635070498?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%D8%8C+%D8%B4%D9%81%D8%AA+%D9%85%D9%88%D9%82%D8%B9+%D8%AF%D8%A7%D8%B1+%D8%A7%D9%84%D8%A8%D9%86+%D9%88%D8%A8%D8%BA%D9%8A%D8%AA+%D9%86%D8%AA%D9%88%D8%A7%D8%B5%D9%84+%D9%85%D8%B9%D8%A7%D9%83%D9%85." target="_blank" rel="noopener" aria-label="واتساب">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.8 14.03c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.26-.29.57-.36.76-.36h.54c.18.01.42-.07.65.5.24.58.81 1.99.88 2.13.07.14.12.31.02.5-.09.19-.14.31-.28.48-.14.17-.29.37-.42.5-.14.14-.29.29-.12.57.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.09 1.67.79 1.96.93.29.14.48.21.55.33.07.12.07.68-.17 1.36Z"/></svg>
+</a>
+
+<script>
+(function(){
+'use strict';
+var cv=document.getElementById('film'),cx=cv.getContext('2d');
+var track=document.getElementById('track'),stage=document.getElementById('stage');
+var TOTAL=6.4, W=0,H=0,DPR=1, S=0, sS=0, T=0, last=0, reduce=false;
+var TAU=Math.PI*2;
+function cl(v,a,b){return v<a?a:v>b?b:v}
+function sg(v,a,b){return cl((v-a)/(b-a),0,1)}
+function sm(x){return x*x*(3-2*x)}
+function lp(a,b,k){return a+(b-a)*k}
+var seed=20260101;
+function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+
+/* ---------- precomputed ---------- */
+var ST=[],DUST=[],EMB=[],BG=[];
+(function(){
+  var i;
+  for(i=0;i<190;i++){
+    ST.push({a:rnd()*TAU,b:0.9+rnd()*1.9,r0:0.05+rnd()*0.16,w:0.5+rnd()*1.7,
+      al:0.06+rnd()*0.30,sp:0.55+rnd()*0.9,core:rnd()<0.18,ph:rnd()*TAU});
+  }
+  for(i=0;i<44;i++){DUST.push({x:rnd(),y:rnd(),r:0.4+rnd()*1.7,a:0.05+rnd()*0.22,v:0.006+rnd()*0.02,ph:rnd()*TAU});}
+  for(i=0;i<70;i++){EMB.push({x:rnd(),y:rnd(),r:0.6+rnd()*2.2,a:0.2+rnd()*0.7,v:0.05+rnd()*0.16,ph:rnd()*TAU,sw:0.2+rnd()*0.8});}
+  for(i=0;i<11;i++){BG.push({x:rnd(),y:rnd(),r:0.10+rnd()*0.20,a:0.10+rnd()*0.16,rot:rnd()*TAU,vr:(rnd()-0.5)*0.5});}
+})();
+
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  track.style.height=Math.round((1+TOTAL)*window.innerHeight)+'px';
+}
+
+/* ---------- painters ---------- */
+function glow(x,y,r,c0,c1){
+  var g=cx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,c0);g.addColorStop(1,c1);
+  cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,TAU);cx.fill();
+}
+
+function swirl(px,py,R,rot,k,alpha){
+  cx.save();cx.translate(px,py);cx.rotate(rot);cx.scale(k,k);cx.globalAlpha=alpha;
+  // pool
+  var g=cx.createRadialGradient(0,0,R*0.05,0,0,R*1.04);
+  g.addColorStop(0,'rgba(60,28,8,.95)');g.addColorStop(.72,'rgba(24,12,5,.92)');g.addColorStop(1,'rgba(10,6,4,0)');
+  cx.fillStyle=g;cx.beginPath();cx.arc(0,0,R,0,TAU);cx.fill();
+  // strands
+  cx.globalCompositeOperation='lighter';
+  cx.lineCap='round';
+  for(var i=0;i<ST.length;i++){
+    var s=ST[i],steps=30,u,ang,r,wob;
+    cx.beginPath();
+    for(u=0;u<=1.0001;u+=1/steps){
+      r=R*(s.r0+(1-s.r0)*Math.pow(u,0.92));
+      ang=s.a+u*s.b*2.0+Math.sin(u*2.4+s.ph+T*0.25*s.sp)*0.16*u;
+      wob=Math.sin(u*3.0-s.ph+T*0.5)*0.035*R*u;
+      var X=Math.cos(ang)*r+Math.cos(ang+1.57)*wob, Y=Math.sin(ang)*r+Math.sin(ang+1.57)*wob;
+      if(u===0)cx.moveTo(X,Y);else cx.lineTo(X,Y);
+    }
+    var a=s.al*(0.35+0.65*Math.sin(u+s.ph+T*0.6)*0.5+0.5);
+    cx.strokeStyle=s.core?'rgba(255,224,178,'+a.toFixed(3)+')':'rgba(224,148,64,'+a.toFixed(3)+')';
+    cx.lineWidth=s.w*(s.core?1.15:1);
+    cx.stroke();
+  }
+  cx.globalCompositeOperation='source-over';
+  // hot core
+  cx.globalCompositeOperation='lighter';
+  glow(0,0,R*0.30,'rgba(255,206,146,.30)','rgba(255,206,146,0)');
+  glow(0,0,R*0.09,'rgba(255,240,215,.55)','rgba(255,240,215,0)');
+  // rim
+  cx.globalCompositeOperation='source-over';
+  cx.beginPath();cx.arc(0,0,R,0,TAU);
+  cx.strokeStyle='rgba(231,162,78,.26)';cx.lineWidth=1.2;cx.stroke();
+  cx.beginPath();cx.arc(0,0,R*0.995,0,TAU);
+  cx.strokeStyle='rgba(255,225,180,.10)';cx.lineWidth=3;cx.stroke();
+  cx.restore();
+}
+
+function bean(x,y,r,rot,alpha,heat){
+  var rx=r, ry=r*0.72, cw=r*0.085;
+  cx.save();cx.translate(x,y);cx.rotate(rot);cx.globalAlpha=alpha;
+  var g=cx.createLinearGradient(-rx*0.8,-ry,rx*0.8,ry);
+  g.addColorStop(0,'#9c6130');g.addColorStop(.40,'#6b3c1b');g.addColorStop(1,'#26130a');
+  cx.beginPath();cx.ellipse(0,0,rx,ry,0,0,TAU);cx.fillStyle=g;cx.fill();
+  var rg=cx.createRadialGradient(-rx*0.24,-ry*0.30,ry*0.06,0,0,rx*1.02);
+  rg.addColorStop(0,'rgba(255,178,112,'+(0.10+heat*0.22).toFixed(3)+')');
+  rg.addColorStop(.5,'rgba(0,0,0,0)');
+  rg.addColorStop(1,'rgba(0,0,0,.62)');
+  cx.beginPath();cx.ellipse(0,0,rx,ry,0,0,TAU);cx.fillStyle=rg;cx.fill();
+  cx.save();
+  cx.beginPath();cx.ellipse(0,0,rx,ry,0,0,TAU);cx.clip();
+  cx.beginPath();
+  cx.moveTo(-rx*0.90,-ry*0.06);
+  cx.bezierCurveTo(-rx*0.38,ry*0.30,rx*0.30,-ry*0.32,rx*0.90,ry*0.06);
+  cx.strokeStyle='rgba(14,7,3,.90)';cx.lineWidth=cw;cx.lineCap='round';cx.stroke();
+  cx.beginPath();
+  cx.moveTo(-rx*0.88,-ry*0.06-cw*0.85);
+  cx.bezierCurveTo(-rx*0.38,ry*0.30-cw*0.85,rx*0.30,-ry*0.32-cw*0.85,rx*0.88,ry*0.06-cw*0.85);
+  cx.strokeStyle='rgba(255,186,116,'+(0.12+heat*0.30).toFixed(3)+')';cx.lineWidth=cw*0.38;cx.stroke();
+  cx.restore();
+  var hg=cx.createRadialGradient(-rx*0.36,-ry*0.44,0,-rx*0.36,-ry*0.44,ry*1.25);
+  hg.addColorStop(0,'rgba(255,214,160,'+(0.22+heat*0.14).toFixed(3)+')');
+  hg.addColorStop(1,'rgba(255,226,182,0)');
+  cx.beginPath();cx.ellipse(0,0,rx,ry,0,0,TAU);cx.fillStyle=hg;cx.fill();
+  cx.restore();
+}
+
+function embers(p,px,py,spread,count,alpha){
+  cx.globalCompositeOperation='lighter';
+  for(var i=0;i<count;i++){
+    var e=EMB[i];
+    var yy=((e.y - T*e.v*0.12 - p*0.35)%1+1)%1;
+    var xx=e.x+Math.sin(T*0.5+e.ph)*0.02*e.sw;
+    var X=px+(xx-0.5)*spread, Y=py+(0.62-yy)*spread*0.95;
+    var a=e.a*alpha*(0.35+0.65*(1-Math.abs(yy-0.45)*1.6));
+    if(a<=0.005)continue;
+    var rr=e.r*(0.7+1.6*yy);
+    glow(X,Y,rr*7,'rgba(255,150,60,'+(a*0.16).toFixed(3)+')','rgba(255,150,60,0)');
+    cx.beginPath();cx.arc(X,Y,rr,0,TAU);
+    cx.fillStyle='rgba(255,206,140,'+a.toFixed(3)+')';cx.fill();
+  }
+  cx.globalCompositeOperation='source-over';
+}
+
+function cup(px,py,w,h,fill,alpha){
+  var top=py-h*0.5, bot=py+h*0.46;
+  cx.save();cx.globalAlpha=alpha;
+  cx.beginPath();
+  cx.moveTo(px-w*0.455,top);
+  cx.bezierCurveTo(px-w*0.465,py+h*0.08,px-w*0.40,bot,px,bot);
+  cx.bezierCurveTo(px+w*0.40,bot,px+w*0.465,py+h*0.08,px+w*0.455,top);
+  cx.closePath();
+  cx.fillStyle='rgba(255,232,205,.035)';cx.fill();
+  cx.strokeStyle='rgba(255,232,205,.20)';cx.lineWidth=1.2;cx.stroke();
+  if(fill>0.001){
+    cx.save();cx.clip();
+    var lvl=lp(bot-3,top+h*0.12,fill);
+    var lg=cx.createLinearGradient(0,lvl,0,bot);
+    lg.addColorStop(0,'#c4752e');lg.addColorStop(.16,'#8c4b1a');lg.addColorStop(1,'#1f0d05');
+    cx.fillStyle=lg;cx.fillRect(px-w*0.6,lvl,w*1.2,bot-lvl+6);
+    var sf=cx.createRadialGradient(px-w*0.09,lvl,w*0.02,px,lvl,w*0.46);
+    sf.addColorStop(0,'#5e2c0d');sf.addColorStop(.5,'#7a3c13');sf.addColorStop(.84,'#b46c2c');sf.addColorStop(1,'#d99551');
+    cx.beginPath();cx.ellipse(px,lvl,w*0.452,w*0.082,0,0,TAU);cx.fillStyle=sf;cx.fill();
+    cx.beginPath();cx.ellipse(px-w*0.12,lvl,w*0.12,w*0.020,0,0,TAU);
+    cx.fillStyle='rgba(255,214,168,.30)';cx.fill();
+    cx.restore();
+  }
+  cx.beginPath();cx.ellipse(px,top,w*0.455,w*0.072,0,0,TAU);
+  cx.strokeStyle='rgba(255,232,205,.30)';cx.lineWidth=1.2;cx.stroke();
+  cx.restore();
+}
+
+function ribbonPath(x0,y0,y1,amp,wob,off){
+  cx.beginPath();
+  for(var u=0;u<=1.0001;u+=0.05){
+    var y=lp(y0,y1,u);
+    var x=x0+Math.sin(u*wob+T*1.6)*amp*u+off;
+    if(u===0)cx.moveTo(x,y);else cx.lineTo(x,y);
+  }
+}
+function stream(x0,y0,y1,w,alpha){
+  var bands=[[1,0,'#3d1f0b',.90],[.62,-w*0.05,'#a8621e',.95],[.30,-w*0.12,'#d9944a',1],[.075,-w*0.24,'rgba(255,236,202,.60)',1]];
+  var N=56,b,i,u0,u1,t0,xa,xb,ya,yb;
+  cx.save();cx.lineCap='round';cx.globalCompositeOperation='lighter';
+  for(b=0;b<bands.length;b++){
+    var bd=bands[b];
+    for(i=0;i<N;i++){
+      u0=i/N;u1=(i+1)/N;
+      t0=0.55+0.45*Math.sin(Math.PI*Math.min(1,u0*0.98+0.01));
+      ya=lp(y0,y1,u0);yb=lp(y0,y1,u1);
+      xa=x0+Math.sin(u0*2.6+T*1.7)*w*0.40*u0+bd[1];
+      xb=x0+Math.sin(u1*2.6+T*1.7)*w*0.40*u1+bd[1];
+      cx.globalAlpha=alpha*bd[3]*(0.55+0.45*t0);
+      cx.beginPath();cx.moveTo(xa,ya);cx.lineTo(xb,yb);
+      cx.strokeStyle=bd[2];cx.lineWidth=Math.max(1,w*bd[0]*t0);cx.stroke();
+    }
+  }
+  cx.restore();cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+}
+
+/* ---------- the film ---------- */
+function frame(S,T){
+  var port=W<900;
+  var sx=port?W*0.50:W*0.28, sy=port?H*0.32:H*0.50;
+  var R=port?Math.min(W*0.40,H*0.20):Math.min(W*0.215,H*0.375);
+  cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+  cx.fillStyle='#0a0604';cx.fillRect(0,0,W,H);
+
+  /* 1. the pool, and the dive into it */
+  if(S<2.4){
+    var dv=sg(S,1.15,2.0), a1=1-sg(S,1.9,2.32);
+    cx.globalCompositeOperation='lighter';
+    glow(sx,sy,R*2.6,'rgba(150,74,22,'+(0.20*a1).toFixed(3)+')','rgba(150,74,22,0)');
+    cx.globalCompositeOperation='source-over';
+    swirl(sx,sy,R,T*0.09+S*0.55,1+9.5*Math.pow(dv,2.6),a1);
+  }
+  var fl=Math.sin(sg(S,1.1,2.35)*Math.PI);
+  if(fl>0.02){
+    cx.globalCompositeOperation='lighter';
+    glow(sx,sy,Math.max(W,H),'rgba(255,186,112,'+(0.34*fl).toFixed(3)+')','rgba(255,186,112,0)');
+    cx.globalCompositeOperation='source-over';
+  }
+
+  /* 2. the bean, then the roast */
+  var bIn=sg(S,1.88,2.45), bOut=sg(S,3.3,3.78), heat=sg(S,2.8,3.45);
+  if(bIn>0.001&&bOut<0.999){
+    var ba=bIn*(1-bOut), br=R*0.62*(1+0.05*heat), i;
+    for(i=0;i<BG.length;i++){
+      var g2=BG[i];
+      var yy=((g2.y-S*0.09+T*0.008*g2.vr)%1+1)%1;
+      var bx=sx+(g2.x-0.5)*R*5.0, by=sy+(yy-0.5)*R*3.8;
+      cx.filter='blur('+(2+8*g2.r*4).toFixed(1)+'px)';
+      bean(bx,by,R*(0.18+g2.r*1.1),g2.rot+T*0.03*g2.vr,ba*g2.a*0.85,heat*0.5);
+      cx.filter='none';
+    }
+    if(heat>0.01){
+      cx.globalCompositeOperation='lighter';
+      glow(sx,sy+br*0.55,br*2.6,'rgba(255,104,24,'+(0.30*heat*ba).toFixed(3)+')','rgba(255,104,24,0)');
+      glow(sx,sy,br*1.5,'rgba(255,170,80,'+(0.12*heat*ba).toFixed(3)+')','rgba(255,170,80,0)');
+      cx.globalCompositeOperation='source-over';
+    }
+    bean(sx,sy,br,-0.42+T*0.05+heat*0.16,ba,heat);
+    embers(sg(S,2.7,3.7),sx,sy,br*4.2,70,heat*ba);
+  }
+
+  /* 3. the pour */
+  var pIn=sg(S,3.42,3.95), pOut=sg(S,4.72,5.12);
+  if(pIn>0.001&&pOut<0.999){
+    var pa=pIn*(1-pOut), cw=R*1.15, ch=R*1.55;
+    var cxp=sx, cyp=sy+R*0.14, top=cyp-ch*0.5;
+    var fill=sg(S,3.62,4.5);
+    cx.globalCompositeOperation='lighter';
+    glow(cxp,cyp-ch*0.1,R*2.4,'rgba(255,150,70,'+(0.15*pa).toFixed(3)+')','rgba(255,150,70,0)');
+    cx.globalCompositeOperation='source-over';
+    cup(cxp,cyp,cw,ch,fill,pa);
+    var sa=pa*(1-sg(S,4.38,4.72));
+    var bot=cyp+ch*0.46;
+    var hitY=fill>0.02?lp(bot-3,top+ch*0.12,fill):top+cw*0.10;
+    if(sa>0.01){
+      stream(cxp,-60,hitY,cw*0.15,sa);
+      cx.globalCompositeOperation='lighter';
+      glow(cxp,hitY,cw*0.30,'rgba(255,214,160,'+(0.34*sa).toFixed(3)+')','rgba(255,214,160,0)');
+      for(var q2=0;q2<7;q2++){
+        var an=-Math.PI/2+(q2-3)*0.42+Math.sin(T*2+q2)*0.1;
+        var dd=cw*(0.10+0.05*((q2*7)%3));
+        cx.beginPath();
+        cx.arc(cxp+Math.cos(an)*dd*1.6,hitY+Math.sin(an)*dd*0.7+cw*0.02,1.4+((q2*3)%3),0,TAU);
+        cx.fillStyle='rgba(255,226,186,'+(0.55*sa).toFixed(3)+')';cx.fill();
+      }
+      cx.globalCompositeOperation='source-over';
+    }
+    if(fill>0.15){
+      cx.save();cx.globalAlpha=pa*(0.30+0.55*sg(S,4.15,4.65));cx.lineCap='round';
+      for(var k=0;k<3;k++){
+        var ox=(k-1)*cw*0.20;
+        cx.beginPath();
+        for(var u=0;u<=1.0001;u+=0.08){
+          var X=cxp+ox+Math.sin(u*2.2+k*1.9+T*0.6)*cw*0.16*u*u;
+          var Y=top-cw*0.05-u*ch*0.85;
+          if(u===0)cx.moveTo(X,Y);else cx.lineTo(X,Y);
+        }
+        cx.strokeStyle='rgba(255,236,214,'+(0.07-k*0.015).toFixed(3)+')';
+        cx.lineWidth=2.4+k*0.8;cx.stroke();
+      }
+      cx.restore();
+    }
+  }
+
+  /* 4. the range */
+  var mIn=sg(S,4.8,5.45);
+  if(mIn>0.001){
+    var mg=cx.createRadialGradient(W*0.5,H*0.55,0,W*0.5,H*0.55,Math.max(W,H)*0.8);
+    mg.addColorStop(0,'rgba(126,66,24,'+(0.34*mIn).toFixed(3)+')');
+    mg.addColorStop(.55,'rgba(70,36,14,'+(0.18*mIn).toFixed(3)+')');
+    mg.addColorStop(1,'rgba(10,6,4,0)');
+    cx.fillStyle=mg;cx.fillRect(0,0,W,H);
+    cx.globalCompositeOperation='lighter';
+    glow(W*0.5,H*0.30,Math.max(W,H)*0.42,'rgba(231,162,78,'+(0.13*mIn).toFixed(3)+')','rgba(231,162,78,0)');
+    cx.globalCompositeOperation='source-over';
+    if(!port){
+      cx.filter='blur(3px)';
+      bean(W*0.19,H*0.50,R*0.95,-0.5+T*0.04,0.55*mIn,0.15);
+      cx.filter='none';
+      cx.globalCompositeOperation='lighter';
+      glow(W*0.19,H*0.50,R*1.5,'rgba(255,150,70,'+(0.10*mIn).toFixed(3)+')','rgba(255,150,70,0)');
+      cx.globalCompositeOperation='source-over';
+    }
+  }
+
+  /* dust */
+  cx.globalCompositeOperation='lighter';
+  for(var d=0;d<DUST.length;d++){
+    var dd=DUST[d];
+    var dy=((dd.y-T*dd.v*0.05)%1+1)%1;
+    cx.beginPath();cx.arc(dd.x*W,dy*H,dd.r,0,TAU);
+    cx.fillStyle='rgba(255,226,186,'+(dd.a*(0.4+0.6*Math.sin(T*0.7+dd.ph)*0.5+0.5)).toFixed(3)+')';cx.fill();
+  }
+  cx.globalCompositeOperation='source-over';
+}
+
+/* ---------- scroll + text ---------- */
+var caps=[['c1',-1,0.0,1.0,1.3],['c2',1.95,2.32,2.78,3.05],['c3',2.95,3.28,3.5,3.76],
+          ['c4',3.86,4.2,4.55,4.85],['c5',5.05,5.5,6.15,6.42]];
+var capEls=caps.map(function(c){
+  var el=document.getElementById(c[0]);
+  el.querySelectorAll('a').forEach(function(a){a.style.pointerEvents='auto'});
+  return {el:el,w:c};
+});
+var hint=document.getElementById('hint'),waf=document.getElementById('wafloat');
+var lastS=-9;
+function updateCaps(s){
+  for(var i=0;i<capEls.length;i++){
+    var o=capEls[i],w=o.w;
+    var a=sm(sg(s,w[1],w[2]))*(1-sm(sg(s,w[3],w[4])));
+    if(Math.abs(a-o.a)>0.001||lastS<0){
+      o.a=a;
+      o.el.style.opacity=a.toFixed(3);
+      o.el.style.transform='translateY('+(20*(1-a)).toFixed(1)+'px)';
+      o.el.style.pointerEvents=a>0.5?'auto':'none';
+    }
+  }
+  hint.style.opacity=(1-sg(s,0.12,0.5)).toFixed(3);
+  if(s>0.8&&!waf.classList.contains('on'))waf.classList.add('on');
+  else if(s<=0.8&&waf.classList.contains('on'))waf.classList.remove('on');
+}
+
+function onScroll(){
+  S=cl((window.scrollY-track.offsetTop)/window.innerHeight,0,TOTAL);
+}
+function loop(ts){
+  requestAnimationFrame(loop);
+  var dt=Math.min(60,ts-last||16);last=ts;T+=dt/1000;
+  sS=reduce?S:sS+(S-sS)*(1-Math.exp(-dt/110));
+  frame(sS,T);updateCaps(sS);
+}
+
+window.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('resize',function(){resize();onScroll();},{passive:true});
+resize();
+var q=new URLSearchParams(location.search).get('s');
+if(q!==null){var qs=cl(parseFloat(q)||0,0,TOTAL);window.scrollTo(0,track.offsetTop+qs*window.innerHeight);S=qs;sS=qs;}
+onScroll();
+requestAnimationFrame(function(t){last=t;loop(t)});
+})();
+</script>
+</body>
+</html>
