@@ -500,6 +500,21 @@ html[lang="ar"] #projects-h {
 .proj-stack {
   padding: 40px var(--pad) 0;
 }
+/* Runway for the last card only: exactly the distance it still has to travel
+   before it pins. 637px = sticky top (96) + last slot (411) + .projects bottom
+   padding (130). With this, 04 pins at its offset the moment the next section
+   reaches the bottom of the screen, then holds while that section slides up to
+   sit 130px under it. */
+.proj-stack::after {
+  content: "";
+  display: block;
+  height: max(0px, calc(100vh - 637px));
+}
+@supports (height: 100svh) {
+  .proj-stack::after {
+    height: max(0px, calc(100svh - 637px));
+  }
+}
 /* original geometry: each slot is a sticky 85vh box that pins at the same
    top, and the card inside is nudged down by 0 / 28 / 56px, so only a thin
    strip of every earlier card shows above the card in front */
@@ -531,8 +546,11 @@ html[lang="ar"] #projects-h {
 .proj-slot:nth-child(4) .proj-card {
   top: 84px;
 }
-/* the last card has nothing to reveal, so its slot ends with it instead of
-   leaving a screen of empty black before the next section */
+/* The last card has nothing left to reveal, so its slot ends with it. The
+   stack below it carries exactly the runway the card still needs: the card
+   pins at its offset at the moment the next section reaches the bottom edge of
+   the screen, then holds while that section slides up to sit 130px under it.
+   637px = sticky top (96) + card (411) + .projects bottom padding (130). */
 .proj-slot:last-child {
   height: auto;
   padding-bottom: 84px;
@@ -975,6 +993,10 @@ html[dir="rtl"] .field select {
   }
   .proj-stack {
     padding-top: 56px;
+  }
+  /* desktop cards are taller than the viewport allows to pin; no runway */
+  .proj-stack::after {
+    height: 0;
   }
   .proj-slot {
     top: 128px;
