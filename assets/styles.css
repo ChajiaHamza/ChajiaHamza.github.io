@@ -528,6 +528,9 @@ html[lang="ar"] #projects-h {
 .proj-slot:nth-child(3) .proj-card {
   top: 56px;
 }
+.proj-slot:nth-child(4) .proj-card {
+  top: 84px;
+}
 .proj-stack::after {
   content: "";
   display: block;
@@ -641,6 +644,11 @@ html[lang="ar"] .btn-live {
   position: absolute;
   inset: 0;
   height: 100%;
+}
+/* the menu shot is right aligned; keep its column in view when the phone
+   slot crops the middle of the image away */
+.proj-main img.shot-menu {
+  object-position: 100% 0;
 }
 
 /* ---------- how i work ---------- */
