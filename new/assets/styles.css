@@ -649,6 +649,19 @@ html[lang="ar"] .step h3 {
   line-height: 1.7;
 }
 
+/* ---------- one screen per section: about / services / how ---------- */
+/* min-height (not height) + centred flex: a section that needs more room
+   grows instead of clipping, a section that fits sits centred in the screen. */
+.about,
+.services,
+.how {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 72px;
+}
+
 /* ---------- footer ---------- */
 .foot {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
