@@ -531,10 +531,11 @@ html[lang="ar"] #projects-h {
 .proj-slot:nth-child(4) .proj-card {
   top: 84px;
 }
-.proj-stack::after {
-  content: "";
-  display: block;
-  height: 50vh;
+/* the last card has nothing to reveal, so its slot ends with it instead of
+   leaving a screen of empty black before the next section */
+.proj-slot:last-child {
+  height: auto;
+  padding-bottom: 84px;
 }
 .proj-head {
   display: flex;
@@ -988,9 +989,6 @@ html[dir="rtl"] .field select {
   }
   .proj-slot:nth-child(3) .proj-card {
     top: 56px;
-  }
-  .proj-stack::after {
-    height: 80vh;
   }
   .proj-head {
     gap: 16px;
