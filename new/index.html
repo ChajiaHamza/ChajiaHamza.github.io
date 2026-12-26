@@ -1,40 +1,50 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0C0C0C" />
-    <title>حمزة — مواقع للمتاجر والمهنيين</title>
+    <title>Hamza — Websites for shops and professionals</title>
     <meta
       name="description"
-      content="حمزة كيصاوب مواقع فالمغرب: متاجر، عيادات، ومكاتب. المنتجات والأثمنة فصفحة وحدة، الطلب كيوصل مباشرة على واتساب، ولوحة تحكم بسيطة باش تبدل اللي بغيتي براسك."
+      content="Hamza builds websites for shops, clinics and professionals in Morocco: products and prices on one page, orders that land on WhatsApp, and a simple dashboard to change things yourself."
     />
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
     <link rel="apple-touch-icon" href="assets/favicon.svg" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Hamza" />
-    <meta property="og:title" content="حمزة — مواقع للمتاجر والمهنيين" />
+    <meta property="og:title" content="Hamza — Websites for shops and professionals" />
     <meta
       property="og:description"
-      content="متاجر، عيادات، ومكاتب. المنتجات والأثمنة فصفحة وحدة، الطلب كيوصل مباشرة على واتساب."
+      content="Hamza builds websites for shops, clinics and professionals in Morocco: products and prices on one page, orders that land on WhatsApp, and a simple dashboard to change things yourself."
     />
     <meta property="og:url" content="https://chajiahamza.github.io/new/" />
     <meta property="og:image" content="https://chajiahamza.github.io/new/assets/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="حمزة — مواقع للمتاجر والمهنيين" />
-    <meta property="og:locale" content="ar_MA" />
-    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:image:alt" content="Hamza — websites for shops and professionals" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_MA" />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("hamza-portfolio-lang") === "ar") {
+            document.documentElement.setAttribute("lang", "ar");
+            document.documentElement.setAttribute("dir", "rtl");
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Kanit:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/styles.css?v=48dbf9e1" />
+    <link rel="stylesheet" href="assets/styles.css?v=1fca7721" />
   </head>
 
   <body>
@@ -51,8 +61,8 @@
       </nav>
 
       <div class="lang" role="group" aria-label="Language">
-        <button class="lang-btn" type="button" data-set-lang="ar" aria-pressed="true" lang="ar">عربي</button>
-        <button class="lang-btn" type="button" data-set-lang="en" aria-pressed="false" lang="en">EN</button>
+        <button class="lang-btn" type="button" data-set-lang="ar" aria-pressed="false" lang="ar">عربي</button>
+        <button class="lang-btn" type="button" data-set-lang="en" aria-pressed="true" lang="en">EN</button>
       </div>
     </header>
 
@@ -103,16 +113,18 @@
           <h2 class="display-2" id="about-h"><span data-lang="ar">عليا</span><span data-lang="en">About me</span></h2>
           <p class="about-text">
             <span data-lang="ar"
-              >أنا حمزة، كنصاوب مواقع فالمغرب. كنخدم مع المتاجر والعيادات والمهنيين: المنتجات والأثمنة فصفحة
-              وحدة، زر الطلب كيوصل مباشرة على واتساب، ولوحة تحكم بسيطة باش تبدل اللي بغيتي براسك. من الخدمة
-              اللي درت: مخبر تركيبات الأسنان فبني ملال، متجر إلكتروني، و ELECTRO TISSA. صيفط ليا رسالة على
-              واتساب وقول ليا شنو كتبيع.</span
+              >أنا حمزة، كنصاوب مواقع للمتاجر والعيادات والمهنيين فالمغرب. كنبدا باللي كيهمك: شنو كتبيع، شكون
+              كيشري منك، وفين كيتوقف الطلب. من بعد كنصاوب موقع خفيف كيتحل دغيا فالتيليفون، المنتجات والأثمنة
+              واضحين، والطلب كيوصل ليك مباشرة على واتساب. وكتاخد لوحة تحكم بسيطة باش تبدل المنتجات والأثمنة
+              والصور براسك. كنخدم وحدي، من الأول حتى للتسليم، وكنبقى معاك من بعد.</span
             >
             <span data-lang="en"
-              >I&rsquo;m Hamza, a web builder in Morocco. I make sites for shops, clinics and professionals:
-              the products and the prices on one page, an order button that sends straight to WhatsApp, and a
-              simple dashboard so you can change things yourself. So far: a dental lab in Beni Mellal, an
-              electronics store, and ELECTRO TISSA. Write to me on WhatsApp and tell me what you sell.</span
+              >I'm Hamza, and I build websites for shops, clinics and professionals in Morocco. I start with
+              what matters to you: what you sell, who buys from you, and where the order gets stuck. Then I
+              build a light site that opens fast on a phone, with the products and prices laid out clearly and
+              every order landing straight on your WhatsApp. You get a simple dashboard so you can change
+              products, prices and photos yourself. I work alone, from the first sketch to the handover, and I
+              stay with you after it ships.</span
             >
           </p>
           <button class="btn btn-outline" type="button" data-contact>
@@ -378,28 +390,13 @@
       <div class="wrap">
         <p class="foot-eyebrow"><span data-lang="ar">عندك مشروع؟</span><span data-lang="en">Got a project?</span></p>
         <h2 class="foot-title">
-          <span data-lang="ar">صيفط ليا رسالة على واتساب</span>
-          <span data-lang="en">Send me a message on WhatsApp</span>
+          <span data-lang="ar">خلي نتكلمو عليه</span>
+          <span data-lang="en">Let's talk about it</span>
         </h2>
         <p class="foot-sub">
           <span data-lang="ar">قول ليا شنو كتبيع، ونقول ليك شنو خاص الموقع.</span>
           <span data-lang="en">Tell me what you sell, and I&rsquo;ll tell you what the site needs.</span>
         </p>
-
-        <a
-          class="foot-phone"
-          href="https://wa.me/212635070498"
-          target="_blank"
-          rel="noopener"
-          aria-label="WhatsApp: 06 35 07 04 98"
-        >
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-            <path
-              d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm5.8 14.09c-.24.68-1.4 1.3-1.94 1.35-.54.05-1.05.24-3.53-.98-2.98-1.47-4.86-4.56-5-4.77-.14-.21-1.18-1.66-1.18-3.16 0-1.5.78-2.24 1.06-2.55.28-.31.6-.38.8-.38.2 0 .4 0 .58.01.19.01.44-.07.68.53.24.6.83 2.1.9 2.25.07.15.12.32.02.53-.1.21-.15.34-.3.52-.15.18-.32.4-.45.53-.15.15-.31.31-.13.61.18.3.79 1.32 1.7 2.14 1.17 1.05 2.16 1.38 2.46 1.53.3.15.48.13.66-.08.18-.21.76-.89.96-1.19.2-.3.4-.25.68-.15.28.1 1.77.84 2.07.99.3.15.5.22.58.35.07.13.07.75-.17 1.43Z"
-            />
-          </svg>
-          <span class="num" dir="ltr">06 35 07 04 98</span>
-        </a>
 
         <button class="btn btn-solid" type="button" data-contact>
           <span data-lang="ar">تواصل معايا</span><span data-lang="en">Contact me</span>
