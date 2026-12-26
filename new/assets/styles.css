@@ -408,37 +408,35 @@ html[lang="ar"] .about-text {
   width: 52px;
 }
 
-/* ---------- services (white panel): a sequence of screens ---------- */
+/* ---------- services (white panel): the four items sit together ---------- */
 .services {
   position: relative;
   z-index: 1;
   background: #fff;
   color: #0c0c0c;
   border-radius: 34px 34px 0 0;
-  padding: 0;
-}
-/* the heading gets a screen of its own, then 01..04 arrive one per screen */
-.services > .wrap {
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: 96px;
+  padding: 78px 0 86px;
 }
 .svc {
   list-style: none;
-  margin: 0 auto;
+  margin: 42px auto 0;
   padding: 0 var(--pad);
-  max-width: calc(800px + 2 * var(--pad));
+  max-width: calc(760px + 2 * var(--pad));
 }
 .svc-item {
   display: grid;
   grid-template-columns: auto 1fr;
-  align-content: center;
-  gap: 14px;
-  min-height: 100svh;
-  padding: 24px 0;
-  border-top: 1px solid var(--line-dark);
+  align-items: start;
+  gap: 16px;
+  padding: 26px 0;
+  border-top: 1px solid rgba(12, 12, 12, 0.14);
+}
+.svc-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.svc-item:last-child {
+  padding-bottom: 0;
 }
 .svc-num {
   font-family: "Kanit", sans-serif;
@@ -446,6 +444,16 @@ html[lang="ar"] .about-text {
   font-weight: 900;
   line-height: 0.9;
   letter-spacing: -0.02em;
+  color: #141414;
+}
+.svc-item:nth-child(2) .svc-num {
+  color: #4f4f4f;
+}
+.svc-item:nth-child(3) .svc-num {
+  color: #787878;
+}
+.svc-item:nth-child(4) .svc-num {
+  color: #8f8f8f;
 }
 .svc-body h3 {
   margin: 2px 0 6px;
@@ -606,20 +614,28 @@ html[lang="ar"] .btn-live {
 
 /* ---------- how i work ---------- */
 .how {
-  padding: 24px 0 78px;
+  padding: 64px 0 88px;
 }
 .steps {
   list-style: none;
-  margin: 30px auto 0;
+  margin: 38px auto 0;
   padding: 0;
-  max-width: 800px;
+  max-width: 760px;
 }
 .step {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 14px;
-  padding: 22px 0;
-  border-top: 1px solid var(--line);
+  align-items: start;
+  gap: 16px;
+  padding: 26px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.step:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.step:last-child {
+  padding-bottom: 0;
 }
 .step-num {
   font-family: "Kanit", sans-serif;
@@ -628,6 +644,12 @@ html[lang="ar"] .btn-live {
   line-height: 0.9;
   color: #fff;
   letter-spacing: -0.02em;
+}
+.step:nth-child(2) .step-num {
+  color: #c9d1d8;
+}
+.step:nth-child(3) .step-num {
+  color: #8f9aa3;
 }
 .step h3 {
   margin: 2px 0 6px;
@@ -652,8 +674,7 @@ html[lang="ar"] .step h3 {
 /* ---------- one screen per section: about / how ---------- */
 /* min-height (not height) + centred flex: a section that needs more room
    grows instead of clipping, a section that fits sits centred in the screen. */
-.about,
-.how {
+.about {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -941,9 +962,17 @@ html[dir="rtl"] .field select {
   }
   .svc-item,
   .step {
-    grid-template-columns: 120px 1fr;
-    gap: 26px;
-    padding: 26px 0;
+    grid-template-columns: 96px 1fr;
+    gap: 30px;
+    padding: 30px 0;
+  }
+  .svc-item:first-child,
+  .step:first-child {
+    padding-top: 0;
+  }
+  .svc-item:last-child,
+  .step:last-child {
+    padding-bottom: 0;
   }
   .proj-slot + .proj-slot {
     margin-top: 64px;
@@ -1020,7 +1049,7 @@ html[dir="rtl"] .field select {
     padding: 78px 0 0;
   }
   .how {
-    padding: 34px 0 104px;
+    padding: 72px 0 96px;
   }
   .foot {
     padding: 78px 0 56px;
