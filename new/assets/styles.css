@@ -408,26 +408,36 @@ html[lang="ar"] .about-text {
   width: 52px;
 }
 
-/* ---------- services (white panel) ---------- */
+/* ---------- services (white panel): a sequence of screens ---------- */
 .services {
   position: relative;
   z-index: 1;
   background: #fff;
   color: #0c0c0c;
   border-radius: 34px 34px 0 0;
-  padding: 58px 0 66px;
+  padding: 0;
+}
+/* the heading gets a screen of its own, then 01..04 arrive one per screen */
+.services > .wrap {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 96px;
 }
 .svc {
   list-style: none;
-  margin: 30px auto 0;
-  padding: 0;
-  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 var(--pad);
+  max-width: calc(800px + 2 * var(--pad));
 }
 .svc-item {
   display: grid;
   grid-template-columns: auto 1fr;
+  align-content: center;
   gap: 14px;
-  padding: 22px 0;
+  min-height: 100svh;
+  padding: 24px 0;
   border-top: 1px solid var(--line-dark);
 }
 .svc-num {
@@ -456,7 +466,7 @@ html[lang="ar"] .svc-body h3 {
   line-height: 1.7;
 }
 
-/* ---------- projects: one card per screen ---------- */
+/* ---------- projects: the cards flow with the page ---------- */
 .projects {
   position: relative;
   z-index: 2;
@@ -466,21 +476,19 @@ html[lang="ar"] .svc-body h3 {
   padding: 58px 0 0;
 }
 .proj-stack {
-  padding: 0 var(--pad);
+  padding: 24px var(--pad) 48px;
 }
-/* one card per screen, centred. min-height (not height) so a card that needs
-   more room grows instead of being clipped. */
 .proj-slot {
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: block;
+}
+.proj-slot + .proj-slot {
+  margin-top: 48px;
 }
 .proj-card {
   position: relative;
   width: 100%;
   max-width: 1152px;
+  margin-inline: auto;
   padding: 16px;
   border: 2px solid var(--edge);
   border-radius: 40px;
@@ -572,12 +580,11 @@ html[lang="ar"] .btn-live {
   flex-direction: column;
   gap: 12px;
 }
-/* the shots carry the card's height on a phone, so the card fills the screen */
 .proj-col img:first-child {
-  height: clamp(160px, 24svh, 300px);
+  height: clamp(130px, 16vw, 230px);
 }
 .proj-col img:last-child {
-  height: clamp(220px, 34svh, 400px);
+  height: clamp(160px, 22vw, 340px);
 }
 .proj-main {
   position: relative;
@@ -642,11 +649,10 @@ html[lang="ar"] .step h3 {
   line-height: 1.7;
 }
 
-/* ---------- one screen per section: about / services / how ---------- */
+/* ---------- one screen per section: about / how ---------- */
 /* min-height (not height) + centred flex: a section that needs more room
    grows instead of clipping, a section that fits sits centred in the screen. */
 .about,
-.services,
 .how {
   min-height: 100svh;
   display: flex;
@@ -939,11 +945,8 @@ html[dir="rtl"] .field select {
     gap: 26px;
     padding: 26px 0;
   }
-  .proj-col img:first-child {
-    height: clamp(130px, 16vw, 230px);
-  }
-  .proj-col img:last-child {
-    height: clamp(160px, 22vw, 340px);
+  .proj-slot + .proj-slot {
+    margin-top: 64px;
   }
   .proj-card {
     padding: 24px;
@@ -1011,7 +1014,6 @@ html[dir="rtl"] .field select {
   }
   .services {
     border-radius: 46px 46px 0 0;
-    padding: 78px 0 88px;
   }
   .projects {
     border-radius: 46px 46px 0 0;
