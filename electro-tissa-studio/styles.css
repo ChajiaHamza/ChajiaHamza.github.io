@@ -675,3 +675,10 @@ html[dir="ltr"] svg.ico-dir{transform:scaleX(-1)}
 .sum-qty{grid-area:qty; font-size:11px; color:var(--ink-3); font-variant-numeric:tabular-nums}
 .sum-line b{grid-area:amt; font-family:var(--font-d); font-size:12.5px; color:var(--ink); white-space:nowrap; font-variant-numeric:tabular-nums}
 .cart-step{font-size:11.5px; color:var(--ink-3); margin-top:14px; line-height:1.6}
+
+/* ---------- install help ---------- */
+.install-help{font-size:13.5px; line-height:1.95; color:var(--ink-2)}
+.install-help p{margin:0 0 6px}
+.install-help b{color:var(--ink)}
+.install-help ol{margin:4px 0 10px; padding-inline-start:20px; display:grid; gap:4px}
+.install-help li{list-style:decimal}

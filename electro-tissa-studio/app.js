@@ -28,7 +28,8 @@ const ICONS = {
   cable: '<path d="M6 3v5a2 2 0 0 0 2 2h1v11"/><path d="M18 21v-5a2 2 0 0 0-2-2h-1"/><path d="M4.5 3h3M16.5 21h3"/>',
   charger: '<path d="M9 3v4M15 3v4"/><path d="M6 7h12v3a6 6 0 0 1-12 0V7Z"/><path d="M12 16v5"/>',
   heart: '<path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20Z"/>',
-  watch: '<circle cx="12" cy="12" r="5"/><path d="M9.5 7 9 3h6l-.5 4M9.5 17 9 21h6l-.5-4"/><path d="M12 10v2.5l1.5 1"/>'
+  watch: '<circle cx="12" cy="12" r="5"/><path d="M9.5 7 9 3h6l-.5 4M9.5 17 9 21h6l-.5-4"/><path d="M12 10v2.5l1.5 1"/>',
+  download: '<path d="M12 4v10.5"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>'
 };
 
 /* ---------------- config ---------------- */
@@ -1140,6 +1141,7 @@ function openMenu(){
       ${items}
       <button type="button" data-open-wish>${ico("heart")}<span>${t("wish", "المفضلة")} · ${readWish().length}</span></button>
       <button type="button" data-open-track>${ico("parcel")}<span>${t("menu.track", "تتبّع الطلب")}</span></button>
+      <button type="button" data-install>${ico("download")}<span>تنزيل التطبيق</span></button>
       <a href="https://wa.me/${CONFIG.wa}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>${t("menu.wa", "واتساب المتجر")} · <span class="ltr">${CONFIG.phoneDisplay}</span></span></a>
     </div>
     <p class="note" style="margin-top:16px;font-size:11.5px;color:var(--ink-3)">${t("menu.note", "أسعار تجريبية للنموذج · الدفع عند الاستلام · الطلب عبر واتساب")}</p>`);
@@ -1584,3 +1586,43 @@ function boot(){
   wireEvents();
 }
 boot();
+
+/* ---------------- install the store as an app ---------------- */
+let storeInstall = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); storeInstall = e; });
+function storeIsIos(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function storeIsStandalone(){
+  return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+}
+async function installStore(){
+  if (storeIsStandalone()){ toast("التطبيق مثبَّت على هذا الجهاز بالفعل."); return; }
+  if (storeInstall){
+    try {
+      storeInstall.prompt();
+      const res = await storeInstall.userChoice.catch(() => ({ outcome: "dismissed" }));
+      storeInstall = null;
+      if (res && res.outcome === "accepted") toast("جارٍ تثبيت التطبيق…");
+      return;
+    } catch { storeInstall = null; }
+  }
+  if (storeIsIos()){
+    openSheet("تنزيل التطبيق", `<div class="install-help">
+      <p>في سفاري على الآيفون أو الآيباد:</p>
+      <ol>
+        <li>اضغط زر المشاركة (المربع الذي يخرج منه سهم).</li>
+        <li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>
+        <li>اضغط <b>«إضافة»</b>.</li>
+      </ol>
+      <p>يظهر المتجر بعدها كتطبيق مستقل على شاشتك.</p></div>`);
+    return;
+  }
+  openSheet("تنزيل التطبيق", `<div class="install-help">
+    <p>افتح قائمة المتصفح (⋮) ثم اختر:</p>
+    <ol><li><b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>أكّد التثبيت.</li></ol>
+    <p>يظهر المتجر بعدها كتطبيق مستقل على شاشتك.</p></div>`);
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-install]")){ e.preventDefault(); installStore(); }
+});

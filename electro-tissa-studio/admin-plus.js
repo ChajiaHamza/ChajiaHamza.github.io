@@ -148,7 +148,23 @@ function bulkAffected(){
     return { id: p.id, name: p.name, cat: p.cat, from: p.price, to: price };
   }).filter(r => r.to !== r.from);
 }
+function bulkHint(){
+  const mode = $("#bMode").value;
+  const val = $("#bVal");
+  const lbl = $("#bValLbl");
+  const ex = $("#bValEx");
+  if (mode === "amount"){
+    if (lbl) lbl.textContent = "قيمة بالدرهم (د.م)";
+    if (val) val.placeholder = "مثال: ‎-10 أو 20";
+    if (ex) ex.textContent = "بالدرهم على كل منتج في النطاق: السالب يخفض، والموجب يرفع. مثال: ‎-10 يخفض 10 د.م، و20 يرفع 20 د.م.";
+  } else {
+    if (lbl) lbl.textContent = "نسبة مئوية %";
+    if (val) val.placeholder = "مثال: ‎-10 أو 20";
+    if (ex) ex.textContent = "بالنسبة المئوية على كل منتج في النطاق: السالب يخفض، والموجب يرفع. مثال: ‎-10 يخفض 10٪، و20 يرفع 20٪.";
+  }
+}
 function renderBulkPreview(){
+  bulkHint();
   const rows = bulkAffected();
   const box = $("#bulkPreview");
   const apply = $("#bulkApply");
@@ -170,6 +186,7 @@ function openBulk(){
     cats.map(c => `<option value="${esc(c)}">${esc(c)} (${products.filter(p => p.cat === c).length})</option>`).join("");
   $("#bVal").value = "";
   $("#bulkModal").hidden = false;
+  bulkHint();
   renderBulkPreview();
 }
 function applyBulk(){
@@ -479,6 +496,9 @@ function plusWire(){
   on("#bMode", "change", renderBulkPreview);
   on("#bVal", "input", renderBulkPreview);
   on("#bulkApply", "click", applyBulk);
+  on("#bMode", "change", () => { bulkHint(); renderBulkPreview(); });
+  on("#bVal", "input", renderBulkPreview);
+  on("#bScope", "change", renderBulkPreview);
 
   if (readLS(BULK_UNDO_KEY, null)){
     const undo = $("#bulkUndo");

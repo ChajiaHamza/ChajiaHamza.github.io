@@ -1,21 +1,24 @@
 /* ============================================================
    ELECTRO TISSA — store #2 · admin, the team
-   The owner's code opens everything. From here the owner adds a
-   seller, gives them a code, and ticks exactly which screens they
-   open and what they may change.
+   The panel is opened with an email and a password. The first time it runs
+   on a device it asks for the owner's account; after that the owner can add
+   a person with an email, a password, the screens they open and what they
+   may change — and remove them again.
 
-   Honest about what this is: the panel runs as static files on the
-   visitor's own device, so these codes are a lock on the door, not
-   accounts on a server. Anyone who can open this browser's storage
-   can read the data. Real, enforced accounts need a database.
+   What this is, honestly: the panel is static files, so the accounts live in
+   this browser's storage next to the rest of the data. The password is never
+   written as typed — only a PBKDF2-SHA256 hash with a random salt — but
+   anyone who can open this browser's storage can read the shop's data.
+   Real accounts need a database.
 
    Loaded last; admin.js calls into it by name.
    ============================================================ */
 
-const USERS_KEY = "et3-users";
-const OWNER_CODE_KEY = "et3-owner-code";
-const USER_SESSION = "et3-admin-user";
-const DEFAULT_OWNER_CODE = "1234";
+const ACCOUNTS_KEY = "et3-accounts";
+const SESSION_USER = "et3-admin-user";
+const OLD_USERS_KEY = "et3-users";
+const OLD_CODE_KEY = "et3-owner-code";
+const PBKDF2_ITERS = 120000;
 
 const TABS = [
   { k: "stats", t: "الإحصاءات" },
@@ -37,61 +40,77 @@ const CAPS = [
   { k: "delete", t: "حذف السجلات (طلبات، مبيعات، دفعات)", s: "حذف السجلات" }
 ];
 
-const OWNER = {
-  id: "owner", name: "المالك", owner: true,
-  tabs: TABS.map(t => t.k).concat("team"),
-  caps: { editProducts: true, editStock: true, sell: true, money: true, delete: true }
-};
+const ALL_TABS = TABS.map(t => t.k);
+const ALL_CAPS = CAPS.reduce((a, c) => { a[c.k] = true; return a; }, {});
+const GUEST = { id: "", name: "", email: "", owner: false, tabs: [], caps: {} };
 
-function ownerCode(){
-  const v = String(readLS(OWNER_CODE_KEY, "") || "").trim();
-  return v || DEFAULT_OWNER_CODE;
+/* ---------------- passwords ---------------- */
+const enc = new TextEncoder();
+const bytesToHex = b => Array.from(b).map(x => x.toString(16).padStart(2, "0")).join("");
+function hexToBytes(h){
+  const a = new Uint8Array(h.length / 2);
+  for (let i = 0; i < a.length; i++) a[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16);
+  return a;
+}
+function cryptoReady(){
+  return !!(window.crypto && window.crypto.subtle && typeof window.crypto.subtle.deriveBits === "function");
+}
+async function derive(password, saltHex){
+  const salt = saltHex ? hexToBytes(saltHex) : window.crypto.getRandomValues(new Uint8Array(16));
+  const key = await window.crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await window.crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt, iterations: PBKDF2_ITERS, hash: "SHA-256" }, key, 256
+  );
+  return { salt: bytesToHex(salt), hash: bytesToHex(new Uint8Array(bits)) };
+}
+async function checkPassword(acc, password){
+  if (!acc || !acc.pass || !acc.pass.salt) return false;
+  const { hash } = await derive(password, acc.pass.salt);
+  return hash === acc.pass.hash;
 }
 
-function readUsers(){
-  const raw = readLS(USERS_KEY, []);
+/* ---------------- accounts ---------------- */
+function readAccounts(){
+  const raw = readLS(ACCOUNTS_KEY, []);
   return (Array.isArray(raw) ? raw : [])
-    .filter(u => u && u.id && u.code)
-    .map(u => ({
-      id: String(u.id),
-      name: String(u.name || "").trim() || "بائع",
-      code: String(u.code).replace(/\D/g, "").slice(0, 8),
-      tabs: (Array.isArray(u.tabs) ? u.tabs : []).filter(k => TABS.some(t => t.k === k)),
-      caps: CAPS.reduce((a, c) => { a[c.k] = !!(u.caps && u.caps[c.k]); return a; }, {}),
-      on: u.on !== false,
-      createdAt: Number(u.createdAt) || Date.now()
+    .filter(a => a && a.id && a.email && a.pass && a.pass.hash)
+    .map(a => ({
+      id: String(a.id),
+      email: String(a.email).trim().toLowerCase(),
+      name: String(a.name || "").trim(),
+      pass: { salt: String(a.pass.salt || ""), hash: String(a.pass.hash || ""), iters: Number(a.pass.iters) || PBKDF2_ITERS },
+      owner: a.owner === true,
+      tabs: (Array.isArray(a.tabs) ? a.tabs : []).filter(k => ALL_TABS.includes(k)),
+      caps: CAPS.reduce((m, c) => { m[c.k] = !!(a.caps && a.caps[c.k]); return m; }, {}),
+      on: a.on !== false,
+      createdAt: Number(a.createdAt) || Date.now()
     }));
 }
-function saveUsers(list){
-  try { writeLS(USERS_KEY, list); return true; }
-  catch { toast("تعذّر حفظ المستخدمين في هذا المتصفح."); return false; }
+function saveAccounts(list){
+  try { writeLS(ACCOUNTS_KEY, list); return true; }
+  catch { toast("تعذّر حفظ الحسابات في هذا المتصفح."); return false; }
 }
+const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || "").trim());
+const ownerAccount = () => readAccounts().find(a => a.owner) || null;
 
+/* ---------------- session ---------------- */
 let activeUser = null;
 
-function authenticate(code){
-  const c = String(code || "").trim();
-  if (!c) return null;
-  if (c === ownerCode()) return OWNER;
-  const u = readUsers().find(x => x.code === c && x.on);
-  return u || null;
-}
-function rememberUser(u){
-  activeUser = u;
-  try { sessionStorage.setItem(USER_SESSION, u.id); } catch {}
+function rememberUser(acc){
+  activeUser = acc;
+  try { sessionStorage.setItem(SESSION_USER, acc.id); } catch {}
 }
 function forgetUser(){
   activeUser = null;
-  try { sessionStorage.removeItem(USER_SESSION); } catch {}
+  try { sessionStorage.removeItem(SESSION_USER); } catch {}
 }
 function me(){
   if (activeUser) return activeUser;
   let id = "";
-  try { id = sessionStorage.getItem(USER_SESSION) || ""; } catch {}
-  if (!id) return OWNER;
-  if (id === "owner"){ activeUser = OWNER; return OWNER; }
-  const u = readUsers().find(x => x.id === id && x.on);
-  activeUser = u || OWNER;
+  try { id = sessionStorage.getItem(SESSION_USER) || ""; } catch {}
+  if (!id) return GUEST;
+  const acc = readAccounts().find(a => a.id === id && a.on);
+  activeUser = acc || GUEST;
   return activeUser;
 }
 function can(cap){
@@ -122,17 +141,85 @@ function applyPermissions(){
   const w = $("#whoami");
   if (w){
     w.hidden = false;
-    w.innerHTML = `${ico("user")}<span>${esc(u.name)}${u.owner ? "" : " · صلاحيات محدودة"}</span>`;
+    w.innerHTML = `${ico("user")}<span>${esc(u.name || u.email || "المالك")}${u.owner ? "" : " · صلاحيات محدودة"}</span>`;
   }
   const pc = $("#statProfitCard");
   if (pc) pc.hidden = !can("money");
   const dc = $("#statDebtCard");
   if (dc) dc.hidden = !can("money");
-  const hint = $("#gateHint");
-  if (hint) hint.hidden = ownerCode() !== DEFAULT_OWNER_CODE;
   if (typeof renderSales === "function") renderSales();
   if (typeof renderInstallments === "function") renderInstallments();
   if (typeof renderInventory === "function") renderInventory();
+}
+
+/* ---------------- the gate: first-run account, then email + password ---------------- */
+function gateNeedsSetup(){ return readAccounts().length === 0; }
+
+function renderGate(){
+  const setup = gateNeedsSetup();
+  const t = $("#gateTitle"), sub = $("#gateSub"), btn = $("#gateSubmit");
+  if (t) t.textContent = setup ? "إنشاء حساب المدير" : "لوحة تحكم المتجر";
+  if (sub) sub.textContent = setup
+    ? "أول مرة تُفتح فيها اللوحة على هذا الجهاز. أنشئ حساب المدير: بريد إلكتروني وكلمة مرور، وبهما تدخل من الآن."
+    : "أدخل بريدك الإلكتروني وكلمة المرور للدخول.";
+  if (btn) btn.textContent = setup ? "إنشاء الحساب" : "دخول";
+  const wrap = $("#authPass2Wrap");
+  if (wrap) wrap.hidden = !setup;
+  const err = $("#gateErr");
+  if (err) err.hidden = true;
+  const hint = $("#gateHint");
+  if (hint) hint.hidden = setup;
+  if (!cryptoReady() && err){
+    err.textContent = "هذا المتصفح لا يدعم تشفير كلمات المرور هنا. افتح اللوحة على https.";
+    err.hidden = false;
+  }
+  const em = $("#authEmail");
+  if (em && !em.value) em.value = "";
+}
+
+function gateError(msg, sel){
+  const err = $("#gateErr");
+  if (err){ err.textContent = msg; err.hidden = false; }
+  if (sel && $(sel)) $(sel).focus();
+  return false;
+}
+
+async function gateSubmit(){
+  const email = ($("#authEmail").value || "").trim().toLowerCase();
+  const pass = $("#authPass").value || "";
+  const setup = gateNeedsSetup();
+
+  if (!cryptoReady()) return gateError("هذا المتصفح لا يدعم تشفير كلمات المرور هنا. افتح اللوحة على https.");
+  if (!validEmail(email)) return gateError("اكتب بريدًا إلكترونيًا صحيحًا.", "#authEmail");
+  if (pass.length < 6) return gateError("كلمة المرور 6 أحرف على الأقل.", "#authPass");
+
+  if (setup){
+    const pass2 = $("#authPass2").value || "";
+    if (pass !== pass2) return gateError("كلمتا المرور غير متطابقتين.", "#authPass2");
+    const { salt, hash } = await derive(pass);
+    const acc = {
+      id: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      email, name: "المالك", pass: { salt, hash, iters: PBKDF2_ITERS },
+      owner: true, tabs: ALL_TABS.slice(), caps: Object.assign({}, ALL_CAPS),
+      on: true, createdAt: Date.now()
+    };
+    const list = readAccounts();
+    list.push(acc);
+    if (!saveAccounts(list)) return gateError("تعذّر الحفظ في هذا المتصفح.");
+    /* the old 4-digit codes are gone for good */
+    try { localStorage.removeItem(OLD_USERS_KEY); localStorage.removeItem(OLD_CODE_KEY); } catch {}
+    rememberUser(acc);
+    toast("أُنشئ حساب المدير. احفظ البريد وكلمة المرور.");
+    return true;
+  }
+
+  const acc = readAccounts().find(a => a.email === email);
+  if (!acc) return gateError("لا يوجد حساب بهذا البريد.");
+  if (!acc.on) return gateError("هذا الحساب موقوف. اطلب من المدير تفعيله.");
+  const ok = await checkPassword(acc, pass);
+  if (!ok) return gateError("كلمة المرور غير صحيحة.", "#authPass");
+  rememberUser(acc);
+  return true;
 }
 
 /* ---------------- team screen ---------------- */
@@ -146,12 +233,13 @@ function capTags(u){
 function renderTeam(){
   const box = $("#teamList");
   if (!box) return;
-  if (typeof canOpen === "function" && !canOpen("team")) return;   /* codes stay with the owner */
-  const users = readUsers();
-  const codeEl = $("#ownerCodeNow");
-  if (codeEl) codeEl.textContent = ownerCode();
+  if (typeof canOpen === "function" && !canOpen("team")) return;
+  const owner = ownerAccount();
+  const ownerEmail = $("#ownerEmailNow");
+  if (ownerEmail) ownerEmail.textContent = owner ? owner.email : "—";
+  const users = readAccounts().filter(a => !a.owner);
   if (!users.length){
-    box.innerHTML = `<div class="adm-empty">${ico("users")}<b>لا يوجد بائع مسجّل</b><p>أضف بائعًا وحدّد ما يفتحه وما يغيّره. يدخل برمزه من نفس شاشة الدخول.</p></div>`;
+    box.innerHTML = `<div class="adm-empty">${ico("users")}<b>لا يوجد أحد غيرك</b><p>أضف شخصًا ببريده وكلمة مروره، وحدّد ما يفتحه وما يغيّره.</p></div>`;
     paintIcons(box);
     return;
   }
@@ -159,8 +247,8 @@ function renderTeam(){
     <article class="team-row" data-user="${esc(u.id)}">
       <div class="team-head">
         <div class="team-who">
-          <b>${esc(u.name)}</b>
-          <span>الرمز <b class="ltr">${esc(u.code)}</b></span>
+          <b>${esc(u.name || "بدون اسم")}</b>
+          <span dir="ltr">${esc(u.email)}</span>
         </div>
         <span class="sb ${u.on ? "sb-done" : "sb-cancel"}">${u.on ? "مُفعّل" : "موقوف"}</span>
       </div>
@@ -183,7 +271,9 @@ function openUserModal(u){
   editingUser = u ? u.id : null;
   $("#uTitle").textContent = u ? "تعديل مستخدم" : "مستخدم جديد";
   $("#uName").value = u ? u.name : "";
-  $("#uCode").value = u ? u.code : "";
+  $("#uEmail").value = u ? u.email : "";
+  $("#uPass").value = "";
+  $("#uPassHint").textContent = u ? "اتركها فارغة لتبقى كلمة المرور كما هي." : "6 أحرف على الأقل.";
   $("#uErr").hidden = true;
   $("#uTabs").innerHTML = TABS.map(t => `<label class="chk">
     <input type="checkbox" value="${t.k}"${u && u.tabs.includes(t.k) ? " checked" : ""}${!u && ["orders", "sales", "installments", "customers"].includes(t.k) ? " checked" : ""}>
@@ -203,48 +293,81 @@ function closeUserModal(){
   editingUser = null;
 }
 
-function submitUser(e){
+async function submitUser(e){
   e.preventDefault();
   const err = $("#uErr");
   err.hidden = true;
   const name = $("#uName").value.trim();
-  const code = $("#uCode").value.replace(/\D/g, "");
+  const email = $("#uEmail").value.trim().toLowerCase();
+  const pass = $("#uPass").value || "";
   const tabs = $$("#uTabs input:checked").map(i => i.value);
   const caps = CAPS.reduce((a, c) => { a[c.k] = !!$(`#uCaps input[value="${c.k}"]:checked`); return a; }, {});
   const fail = (m, sel) => { err.textContent = m; err.hidden = false; if (sel) $(sel).focus(); };
+
   if (!name) return fail("اكتب اسم المستخدم.", "#uName");
-  if (code.length < 4) return fail("الرمز 4 أرقام على الأقل.", "#uCode");
-  if (code === ownerCode()) return fail("هذا رمز المالك. اختر رمزًا آخر.", "#uCode");
-  const list = readUsers();
-  if (list.some(u => u.code === code && u.id !== editingUser)) return fail("الرمز مستعمل من مستخدم آخر.", "#uCode");
+  if (!validEmail(email)) return fail("اكتب بريدًا إلكترونيًا صحيحًا.", "#uEmail");
+  const list = readAccounts();
+  if (list.some(a => a.email === email && a.id !== editingUser)) return fail("هذا البريد مستعمل في حساب آخر.", "#uEmail");
+  if (!editingUser && pass.length < 6) return fail("كلمة المرور 6 أحرف على الأقل.", "#uPass");
+  if (pass && pass.length < 6) return fail("كلمة المرور 6 أحرف على الأقل.", "#uPass");
   if (!tabs.length) return fail("اختر شاشة واحدة على الأقل يفتحها.");
 
   if (editingUser){
-    const i = list.findIndex(u => u.id === editingUser);
-    if (i >= 0) list[i] = Object.assign({}, list[i], { name, code, tabs, caps });
+    const i = list.findIndex(a => a.id === editingUser);
+    if (i < 0) return fail("لم نجد المستخدم. أغلق النافذة وأعد المحاولة.");
+    const next = Object.assign({}, list[i], { name, email, tabs, caps });
+    if (pass){
+      const { salt, hash } = await derive(pass);
+      next.pass = { salt, hash, iters: PBKDF2_ITERS };
+    }
+    list[i] = next;
   } else {
-    list.push({ id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, code, tabs, caps, on: true, createdAt: Date.now() });
+    const { salt, hash } = await derive(pass);
+    list.push({
+      id: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      email, name, pass: { salt, hash, iters: PBKDF2_ITERS },
+      owner: false, tabs, caps, on: true, createdAt: Date.now()
+    });
   }
-  if (!saveUsers(list)) return;
+  if (!saveAccounts(list)) return;
   renderTeam();
   closeUserModal();
-  toast(editingUser ? "حُفظ المستخدم." : "أُضيف المستخدم. يدخل برمزه من شاشة الدخول.");
+  toast(editingUser ? "حُفظ المستخدم." : "أُضيف المستخدم. يدخل ببريده وكلمة مروره.");
 }
 
 function toggleUser(id){
-  const list = readUsers().map(u => u.id === id ? Object.assign({}, u, { on: !u.on }) : u);
-  if (!saveUsers(list)) return;
+  const list = readAccounts().map(a => a.id === id ? Object.assign({}, a, { on: !a.on }) : a);
+  if (!saveAccounts(list)) return;
   renderTeam();
 }
 
 async function deleteUser(id){
-  const u = readUsers().find(x => x.id === id);
+  const u = readAccounts().find(a => a.id === id);
   if (!u) return;
-  const ok = await askConfirm("حذف مستخدم", `سيُحذف «${u.name}» ولن يعمل رمزه بعد الآن.`, "حذف المستخدم");
+  if (u.owner){ toast("لا يمكن حذف حساب المدير."); return; }
+  const ok = await askConfirm("حذف مستخدم", `سيُحذف «${u.name || u.email}» ولن يستطيع الدخول بعد الآن.`, "حذف المستخدم");
   if (!ok) return;
-  if (!saveUsers(readUsers().filter(x => x.id !== id))) return;
+  if (!saveAccounts(readAccounts().filter(a => a.id !== id))) return;
   renderTeam();
   toast("حُذف المستخدم.");
+}
+
+async function saveOwnPassword(){
+  const acc = me();
+  if (!acc || !acc.id){ toast("أعد الدخول أولًا."); return; }
+  const cur = $("#ownPassNow").value || "";
+  const next = $("#ownPassNew").value || "";
+  const err = $("#ownPassErr");
+  err.hidden = true;
+  if (!await checkPassword(acc, cur)){ err.textContent = "كلمة المرور الحالية غير صحيحة."; err.hidden = false; return; }
+  if (next.length < 6){ err.textContent = "كلمة المرور الجديدة 6 أحرف على الأقل."; err.hidden = false; return; }
+  const { salt, hash } = await derive(next);
+  const list = readAccounts().map(a => a.id === acc.id ? Object.assign({}, a, { pass: { salt, hash, iters: PBKDF2_ITERS } }) : a);
+  if (!saveAccounts(list)) return;
+  activeUser = readAccounts().find(a => a.id === acc.id) || acc;
+  $("#ownPassNow").value = "";
+  $("#ownPassNew").value = "";
+  toast("تغيّرت كلمة المرور.");
 }
 
 /* ---------------- wiring ---------------- */
@@ -263,7 +386,7 @@ function usersWire(){
     if (!row) return;
     const id = row.getAttribute("data-user");
     if (e.target.closest("[data-uedit]")){
-      const u = readUsers().find(x => x.id === id);
+      const u = readAccounts().find(a => a.id === id);
       if (u) openUserModal(u);
       return;
     }
@@ -271,17 +394,9 @@ function usersWire(){
     if (e.target.closest("[data-udel]")) deleteUser(id);
   });
 
-  on("#ownerCodeSave", "click", () => {
-    const v = String($("#ownerCodeInput").value || "").replace(/\D/g, "");
-    if (v.length < 4){ toast("رمز المالك 4 أرقام على الأقل."); return; }
-    if (readUsers().some(u => u.code === v)){ toast("هذا الرمز مستعمل من بائع. اختر غيره."); return; }
-    try { writeLS(OWNER_CODE_KEY, v); } catch { toast("تعذّر الحفظ."); return; }
-    $("#ownerCodeInput").value = "";
-    renderTeam();
-    applyPermissions();
-    toast("تغيّر رمز المالك. استعمله في الدخول القادم.");
-  });
+  on("#ownPassSave", "click", saveOwnPassword);
 
+  renderGate();
   renderTeam();
   paintIcons();
 }

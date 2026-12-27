@@ -12,7 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261227a">
-<link rel="stylesheet" href="admin.css?v=20261227a">
+<link rel="stylesheet" href="admin.css?v=20261227c">
+<link rel="manifest" href="manifest-admin.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body class="adm">
 
@@ -28,6 +30,7 @@
     <div class="adm-hdr-act">
       <span class="whoami" id="whoami" hidden></span>
       <button type="button" class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="تنبيه الطلبات الجديدة" title="تنبيه الطلبات الجديدة" data-icon="bell" hidden></button>
+      <button type="button" class="icon-btn" id="installBtn" aria-label="تنزيل التطبيق" title="تنزيل التطبيق" data-icon="download"></button>
       <button type="button" class="icon-btn" id="lockBtn" aria-label="قفل اللوحة" title="قفل اللوحة" data-icon="lock" hidden></button>
     </div>
   </div>
@@ -39,15 +42,20 @@
     <div class="gate-card">
       <span class="gate-mark" aria-hidden="true" data-icon="lock"></span>
       <h1 id="gateTitle">لوحة تحكم المتجر</h1>
-      <p class="gate-sub">أدخل رمز الدخول للاطلاع على الطلبات وتعديل المنتجات.</p>
+      <p class="gate-sub" id="gateSub">أدخل بريدك الإلكتروني وكلمة المرور للدخول.</p>
       <form id="gateForm" novalidate>
-        <label class="gate-lbl" for="pass">رمز الدخول</label>
-        <input id="pass" class="pass" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="• • • •" aria-describedby="gateErr">
-        <p class="gate-err" id="gateErr" hidden>الرمز غير صحيح. حاول مرة أخرى.</p>
-        <button class="btn btn-primary btn-block" type="submit">دخول</button>
+        <label class="gate-lbl" for="authEmail">البريد الإلكتروني</label>
+        <input id="authEmail" class="gate-in" type="email" dir="ltr" autocomplete="username" inputmode="email" placeholder="name@shop.ma" aria-describedby="gateErr">
+        <label class="gate-lbl" for="authPass">كلمة المرور</label>
+        <input id="authPass" class="gate-in" type="password" autocomplete="current-password" placeholder="••••••" aria-describedby="gateErr">
+        <div id="authPass2Wrap" hidden>
+          <label class="gate-lbl" for="authPass2">تأكيد كلمة المرور</label>
+          <input id="authPass2" class="gate-in" type="password" autocomplete="new-password" placeholder="••••••">
+        </div>
+        <p class="gate-err" id="gateErr" hidden></p>
+        <button class="btn btn-primary btn-block" type="submit" id="gateSubmit">دخول</button>
       </form>
-      <p class="gate-hint" id="gateHint">رمز النموذج التجريبي: <b class="ltr">1234</b></p>
-      <p class="gate-hint">للبائع رمز خاص به، يعطيه إياه المالك.</p>
+      <p class="gate-hint" id="gateHint" hidden>الدخول ببريد إلكتروني وكلمة مرور. من نسيت كلمته، يعيدها له المدير.</p>
     </div>
   </section>
 
@@ -460,17 +468,22 @@
         <div class="set-head">
           <span class="set-ico" data-icon="lock" aria-hidden="true"></span>
           <div>
-            <b>رمز دخول المالك</b>
-            <p>الرمز الحالي: <b class="ltr" id="ownerCodeNow">1234</b> — يفتح كل شيء.</p>
+            <b>حساب المدير</b>
+            <p>البريد: <b class="ltr" id="ownerEmailNow">—</b> — هذا الحساب يفتح كل شيء.</p>
           </div>
         </div>
-        <div class="set-row">
+        <div class="row2">
           <div class="fld">
-            <label for="ownerCodeInput">رمز جديد (4 أرقام أو أكثر)</label>
-            <input id="ownerCodeInput" inputmode="numeric" maxlength="8" placeholder="• • • •" dir="ltr" autocomplete="off">
+            <label for="ownPassNow">كلمة المرور الحالية</label>
+            <input id="ownPassNow" type="password" autocomplete="current-password">
           </div>
-          <button class="btn btn-primary" type="button" id="ownerCodeSave">تغيير</button>
+          <div class="fld">
+            <label for="ownPassNew">كلمة المرور الجديدة</label>
+            <input id="ownPassNew" type="password" autocomplete="new-password">
+          </div>
         </div>
+        <p class="modal-err" id="ownPassErr" hidden></p>
+        <button class="btn btn-primary" type="button" id="ownPassSave">تغيير كلمة المرور</button>
       </div>
 
       <div class="list-head">
@@ -485,7 +498,7 @@
 
       <p class="adm-note">
         <span data-icon="alert" aria-hidden="true"></span>
-        <span>بصراحة: هذه اللوحة ملفات ثابتة على الجهاز، فالرمز قفل على الباب لا حساب على سيرفر. من يفتح هذا المتصفح يستطيع قراءة المعطيات بأدواته. الصلاحيات هنا تحدد ما يظهر ويعمل في الشاشة، وتصبح حقيقية يوم تنتقل البيانات إلى قاعدة بيانات.</span>
+        <span>بصراحة: هذه اللوحة ملفات ثابتة على الجهاز، فالحساب هنا قفل على الباب لا حساب على سيرفر. كلمة المرور لا تُحفظ كما تُكتب، بل بصمة مشفّرة (PBKDF2-SHA256) بملح عشوائي، ولكن من يفتح هذا المتصفح يستطيع قراءة بيانات المحل بأدواته. الصلاحيات هنا تحدد ما يظهر ويعمل في الشاشة، وتصبح حقيقية يوم تنتقل البيانات إلى قاعدة بيانات.</span>
       </p>
     </div>
 
@@ -762,14 +775,15 @@
         <div class="fld">
           <label for="bMode">الطريقة</label>
           <select id="bMode">
+            <option value="amount">قيمة بالدرهم (د.م)</option>
             <option value="percent">نسبة مئوية %</option>
-            <option value="amount">مبلغ ثابت (د.م)</option>
           </select>
         </div>
       </div>
       <div class="fld">
-        <label for="bVal">القيمة (سالب للتخفيض، موجب للزيادة)</label>
-        <input id="bVal" type="number" inputmode="numeric" step="1" placeholder="مثال: -10 أو 20">
+        <label for="bVal" id="bValLbl">قيمة بالدرهم (د.م)</label>
+        <input id="bVal" type="number" inputmode="numeric" step="1" placeholder="مثال: ‎-10 أو 20">
+        <span class="hint" id="bValEx">بالدرهم على كل منتج في النطاق: السالب يخفض، والموجب يرفع.</span>
       </div>
       <p class="hint">المعاينة تُظهر السعر الحالي والسعر الجديد قبل التطبيق. بعد التطبيق يبقى زر التراجع متاحًا.</p>
       <div id="bulkPreview"></div>
@@ -919,7 +933,12 @@
     <form id="userForm" class="adm-form" novalidate>
       <div class="row2">
         <div class="fld"><label for="uName">الاسم <span class="req">*</span></label><input id="uName" autocomplete="off"></div>
-        <div class="fld"><label for="uCode">رمز الدخول <span class="req">*</span></label><input id="uCode" inputmode="numeric" maxlength="8" placeholder="4 أرقام" dir="ltr" autocomplete="off"></div>
+        <div class="fld"><label for="uEmail">البريد الإلكتروني <span class="req">*</span></label><input id="uEmail" type="email" dir="ltr" autocomplete="off" placeholder="name@shop.ma"></div>
+      </div>
+      <div class="fld">
+        <label for="uPass">كلمة المرور <span class="req">*</span></label>
+        <input id="uPass" type="password" autocomplete="new-password">
+        <span class="hint" id="uPassHint"></span>
       </div>
       <div class="fld">
         <label>الشاشات التي يفتحها</label>
@@ -938,14 +957,44 @@
   </div>
 </div>
 
+<div class="pick-sheet" id="pickSheet" hidden>
+  <div class="pick-scrim" data-close-pick></div>
+  <div class="pick-card" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+    <header class="pick-head">
+      <h2 id="pickTitle">اختر منتجًا</h2>
+      <button type="button" class="icon-btn" data-close-pick aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <div class="pick-search">
+      <span data-icon="search" aria-hidden="true"></span>
+      <input id="pickSearch" type="search" placeholder="ابحث بالاسم…" autocomplete="off" aria-label="ابحث في المنتجات">
+    </div>
+    <div class="pick-list" id="pickList" role="listbox" aria-labelledby="pickTitle"></div>
+  </div>
+</div>
+
+<div class="adm-modal" id="appModal" hidden>
+  <div class="adm-modal-scrim" data-close-app></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="appTitle">
+    <header class="adm-modal-head">
+      <h2 id="appTitle">تنزيل التطبيق</h2>
+      <button type="button" class="icon-btn" data-close-app aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <div class="adm-form">
+      <div id="appBody" class="app-body"></div>
+      <button class="btn btn-primary btn-block" type="button" data-close-app>حسنًا</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=20261227a"></script>
-<script src="admin.js?v=20261227a"></script>
-<script src="admin-plus.js?v=20261227a"></script>
-<script src="admin-inventory.js?v=20261227a"></script>
-<script src="admin-sales.js?v=20261227a"></script>
-<script src="admin-users.js?v=20261227a"></script>
+<script src="products.js?v=20261227c"></script>
+<script src="admin.js?v=20261227c"></script>
+<script src="admin-plus.js?v=20261227c"></script>
+<script src="admin-picker.js?v=20261227c"></script>
+<script src="admin-inventory.js?v=20261227c"></script>
+<script src="admin-sales.js?v=20261227c"></script>
+<script src="admin-users.js?v=20261227c"></script>
 <script>
 /* offline shell: the same service worker as the store, now covering the
    admin too, so the panel opens with no connection once it has loaded. */

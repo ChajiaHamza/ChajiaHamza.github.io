@@ -8,7 +8,7 @@
 
 const ADMIN_KEY = "et3-products";
 const ORDERS_KEY = "et3-orders";
-const PASSCODE = "1234";
+/* الدخول صار ببريد إلكتروني وكلمة مرور — انظر admin-users.js */
 const SESSION_KEY = "et3-admin-open";
 const TAB_KEY = "et3-admin-tab";
 const SOUND_KEY = "et3-admin-sound";
@@ -44,6 +44,9 @@ const ICONS = {
   pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
   call: '<path d="M7 4h3l1.5 4-2 1.5a11 11 0 0 0 5 5L16 12.5 20 14v3a2 2 0 0 1-2.2 2A15 15 0 0 1 5 6.2 2 2 0 0 1 7 4Z"/>',
   sliders: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  download: '<path d="M12 4v10.5"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>',
+  users: '<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6"/><path d="M18 14.4a6.5 6.5 0 0 1 3.5 5.6"/>',
   wa: '<path d="M20 11.7a8 8 0 0 1-11.9 7L4 20l1.3-4A8 8 0 1 1 20 11.7Z"/><path d="M9.2 8.6c-.5.6-.4 1.7.4 2.8.8 1.1 2 1.9 2.8 1.9.8 0 1.2-.6 1.3-1l-1.6-.8-.7.6c-.5-.3-1.2-1-1.5-1.5l.6-.7-.7-1.6c-.4 0-.5 0-.6.3Z"/>'
 };
 
@@ -754,8 +757,10 @@ function lock(){
   $("#soundBtn").hidden = true;
   $("#lockBtn").hidden = true;
   $("#alertBar").hidden = true;
-  $("#pass").value = "";
-  $("#gateErr").hidden = true;
+  if ($("#authPass")) $("#authPass").value = "";
+  if ($("#authPass2")) $("#authPass2").value = "";
+  if ($("#gateErr")) $("#gateErr").hidden = true;
+  if (typeof renderGate === "function") renderGate();
   window.scrollTo(0, 0);
 }
 
@@ -1322,22 +1327,21 @@ async function deleteOrder(code){
 function wire(){
   paintIcons();
 
-  $("#gateForm").addEventListener("submit", e => {
+  $("#gateForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const code = $("#pass").value.trim();
-    const who = (typeof authenticate === "function")
-      ? authenticate(code)
-      : (code === PASSCODE ? { id: "owner", name: "المالك", owner: true } : null);
-    if (who){
-      if (typeof rememberUser === "function") rememberUser(who);
+    if (typeof gateSubmit !== "function") return;
+    const btn = $("#gateSubmit");
+    if (btn) btn.disabled = true;
+    try {
+      const ok = await gateSubmit();
+      if (!ok) return;
       try { sessionStorage.setItem(SESSION_KEY, "1"); } catch {}
       unlockAudio();
       unlock();
-      toast(who.owner ? "مرحبًا. هذه لوحة المتجر." : `مرحبًا ${who.name}.`);
-    } else {
-      $("#gateErr").hidden = false;
-      $("#pass").value = "";
-      $("#pass").focus();
+      const u = (typeof me === "function") ? me() : null;
+      toast(u && u.owner ? "مرحبًا. هذه لوحة المتجر." : `مرحبًا ${u ? u.name || u.email : ""}.`);
+    } finally {
+      if (btn) btn.disabled = false;
     }
   });
 
@@ -1593,3 +1597,42 @@ function boot(){
   if (open) unlock();
 }
 boot();
+
+/* ---------------- install the panel as an app ---------------- */
+let adminInstall = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); adminInstall = e; });
+const isIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+function appHint(html){
+  const body = $("#appBody");
+  if (body) body.innerHTML = html;
+  $("#appModal").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+async function installAdmin(){
+  if (isStandalone()){ toast("اللوحة مثبَّتة على هذا الجهاز بالفعل."); return; }
+  if (adminInstall){
+    try {
+      adminInstall.prompt();
+      const res = await adminInstall.userChoice.catch(() => ({ outcome: "dismissed" }));
+      adminInstall = null;
+      if (res && res.outcome === "accepted") toast("جارٍ تثبيت التطبيق…");
+      return;
+    } catch { adminInstall = null; }
+  }
+  if (isIos()){
+    appHint(`<p>في سفاري على الآيفون: اضغط زر المشاركة (المربع الذي يخرج منه سهم)، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>، ثم <b>«إضافة»</b>. تفتح اللوحة بعدها كتطبيق مستقل.</p>`);
+    return;
+  }
+  appHint(`<p>افتح قائمة المتصفح (⋮) واختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>. تفتح اللوحة بعدها كتطبيق مستقل.</p>`);
+}
+$("#installBtn")?.addEventListener("click", installAdmin);
+$$("[data-close-app]").forEach(el => el.addEventListener("click", () => {
+  $("#appModal").hidden = true; document.body.style.overflow = "";
+}));
+
+if ("serviceWorker" in navigator && location.protocol === "https:"){
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
