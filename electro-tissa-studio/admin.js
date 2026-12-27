@@ -150,6 +150,7 @@ function normalizeProduct(p){
     img: String(p.img || ""),
     desc: String(p.desc || ""),
     brand: String(p.brand || ""),
+    warranty: String(p.warranty || "").slice(0, 40),
     published: p.published !== false,
     imgs: Array.isArray(p.imgs) ? p.imgs.map(String).filter(Boolean) : [],
     specs: Array.isArray(p.specs) ? p.specs.map(String) : []
@@ -489,7 +490,7 @@ function sortedProducts(){
     if (!q) return true;
     return p.name.toLowerCase().includes(q)
       || p.cat.toLowerCase().includes(q)
-      || (typeof serialMatch === "function" && serialMatch(p, q));
+      ;
   });
   if (prodSort === "name") list = list.slice().sort((a, b) => a.name.localeCompare(b.name, "ar"));
   if (prodSort === "price-asc") list = list.slice().sort((a, b) => a.price - b.price);
@@ -842,6 +843,8 @@ function openModal(product){
   $("#fNewCat").value = "";
   $("#fStock").value = product ? product.stock : NEW_STOCK;
   $("#fMin").value = product ? product.min : randomMin();
+  $("#fWarranty").value = product ? (product.warranty || "") : "";
+  paintWarChips();
 
   const cats = [...new Set(products.map(p => p.cat))];
   const cur = product ? product.cat : (cats[0] || "الهواتف");
@@ -860,6 +863,23 @@ function openModal(product){
   $("#modal").hidden = false;
   document.body.style.overflow = "hidden";
   setTimeout(() => $("#fName").focus(), 60);
+}
+
+document.addEventListener("click", e => {
+  const chip = e.target.closest("#warChips [data-war]");
+  if (!chip) return;
+  const v = chip.getAttribute("data-war");
+  const input = $("#fWarranty");
+  input.value = input.value.trim() === v ? "" : v;
+  paintWarChips();
+});
+document.addEventListener("input", e => {
+  if (e.target && e.target.id === "fWarranty") paintWarChips();
+});
+
+function paintWarChips(){
+  const v = ($("#fWarranty").value || "").trim();
+  $$("#warChips [data-war]").forEach(b => b.classList.toggle("is-on", b.getAttribute("data-war") === v));
 }
 
 function closeModal(){
@@ -1095,6 +1115,7 @@ function submitForm(e){
   const desc = $("#fDesc").value.trim();
   const brand = $("#fBrand").value.trim();
   const specs = $("#fSpecs").value.split("\n").map(l => l.trim()).filter(Boolean);
+  const warranty = ($("#fWarranty").value || "").trim().slice(0, 40);
   const tiersOn = $("#fTiersOn") ? $("#fTiersOn").checked : true;
   const tierRows = readTierRows().filter(t => t.min > 0 && t.price > 0);
 
@@ -1128,7 +1149,7 @@ function submitForm(e){
       cost: costVal,
       stock: Math.round(stockVal),
       min: Math.round(minVal),
-      desc, specs, brand, img: draftImg, imgs: draftImgs.slice(),
+      desc, specs, brand, warranty, img: draftImg, imgs: draftImgs.slice(),
       tiers: tierRows, tiersOff: !tiersOn
     });
   } else {
@@ -1139,7 +1160,7 @@ function submitForm(e){
       cost: costVal,
       stock: Math.round(stockVal),
       min: Math.round(minVal),
-      img: draftImg, desc, specs, brand, imgs: draftImgs.slice(),
+      img: draftImg, desc, specs, brand, warranty, imgs: draftImgs.slice(),
       tiers: tierRows, tiersOff: !tiersOn
     });
   }

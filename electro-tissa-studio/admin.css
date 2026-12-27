@@ -20,10 +20,7 @@
   .adm-hdr-act{gap:6px}
 }
 @media (max-width:380px){ .adm-hdr .brand-txt i{display:none} }
-@media (max-width:360px){
-  .adm-hdr .brand{flex:0 1 auto; min-width:0}
-  .adm-hdr .brand-txt b{font-size:12px; max-width:none}
-}
+@media (max-width:360px){ .adm-hdr .brand-txt b{font-size:12px; max-width:104px} }
 
 /* owner menu */
 .adm-user{position:relative}
@@ -584,7 +581,6 @@
 }
 .whoami svg{width:13px; height:13px; color:var(--accent); flex-shrink:0}
 .whoami span{overflow:hidden; text-overflow:ellipsis}
-@media (max-width:520px){ .whoami{max-width:120px} .whoami span{font-size:10px} }
 
 /* ten tabs: one scrollable row on phones, a 5 × 2 grid on wide screens */
 @media (min-width:700px){
@@ -940,9 +936,32 @@ body.perm-no-delete [data-delcode]{display:none !important}
 .log-when{font-size:10.5px; color:var(--ink-3); flex:none; font-variant-numeric:tabular-nums}
 .team-last{font-size:10.5px; color:var(--ink-3); margin-top:2px}
 
-/* batch e - keep every panel inside a phone width (360px): the owner card has two
-   password fields side by side, and their intrinsic width forced the whole team
-   view to 568px, so main overflow-x:clip cut the left of every card. */
+/* ---------- product warranty ---------- */
+.war-chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px}
+.war-chips .chip-f{height:30px; padding:0 11px; font-size:11.5px}
+.inv-tag.war{background:rgba(201,243,79,.1); color:var(--accent); border-color:rgba(201,243,79,.28)}
+
+/* ---------- phones: one column, nothing wider than the screen ---------- */
+.fld{min-width:0}
+.set-head>div{min-width:0}
+.set-card{min-width:0}
+@media (max-width:430px){
+  .row2{grid-template-columns:1fr}
+  .set-row{grid-template-columns:1fr; align-items:stretch}
+  .set-row .btn{width:100%}
+  .team-row{min-width:0}
+  .team-head{flex-wrap:wrap}
+  .log-when{flex:none}
+}
+
+/* batch e/f, kept on top of the stock+warranty batch: the team view is the one
+   screen whose two password fields used to force a 568px grid track (main
+   overflow-x:clip then cut the left of every card on a phone), and at 360px the
+   header used to clip the shop name. Do not drop these. */
 .adm-view{grid-template-columns:minmax(0,1fr)}
 .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .row2 .fld input{min-width:0; width:100%}
+@media (max-width:360px){
+  .adm-hdr .brand{flex:0 1 auto; min-width:0}
+  .adm-hdr .brand-txt b{font-size:12px; max-width:none}
+}

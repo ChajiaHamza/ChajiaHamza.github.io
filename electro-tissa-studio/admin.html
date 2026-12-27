@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261227a">
-<link rel="stylesheet" href="admin.css?v=20261227f">
+<link rel="stylesheet" href="admin.css?v=20261227g">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -438,17 +438,15 @@
       </p>
     </div>
 
-    <!-- ============ stock with serials, warranty, purchases ============ -->
+    <!-- ============ stock, warranty, purchases ============ -->
     <div class="adm-view" id="viewInventory" role="tabpanel" aria-labelledby="tabInventory" hidden>
       <div class="inv-hero">
         <div><b id="invUnitsTotal">0</b><span>قطعة في المخزون</span></div>
-        <div><b id="invSerials">0</b><span>رقم تسلسلي مسجّل</span></div>
-        <div><b id="invWarranty">0</b><span>ضمان ينتهي في 60 يومًا</span></div>
       </div>
 
       <div class="search-box">
         <span data-icon="search" aria-hidden="true"></span>
-        <input id="invQ" type="search" placeholder="ابحث باسم المنتج أو الرقم التسلسلي" aria-label="البحث في المخزون" autocomplete="off">
+        <input id="invQ" type="search" placeholder="ابحث باسم المنتج أو القسم" aria-label="البحث في المخزون" autocomplete="off">
       </div>
 
       <div class="chips" id="invFilters" role="group" aria-label="تصفية المخزون"></div>
@@ -470,7 +468,7 @@
 
       <p class="adm-note">
         <span data-icon="info" aria-hidden="true"></span>
-        <span>الكمية أمام كل منتج هي ما بقي فعلًا. كل قطعة مسجّلة برقمها التسلسلي وتاريخ نهاية الضمان، وبيعها ينقص المخزون. تسجيل الشراء يزيد المخزون ويضبط ثمن الشراء الذي يُحسب منه الربح.</span>
+        <span>الكمية أمام كل منتج هي ما بقي فعلًا، و«قطعة جديدة» تزيدها بواحدة. بيع المنتج أو تسليم طلب ينقصها. تسجيل الشراء يزيد المخزون ويضبط ثمن الشراء الذي يُحسب منه الربح.</span>
       </p>
     </div>
 
@@ -689,6 +687,19 @@
         </div>
       </div>
       <p class="hint">اترك «السعر قبل التخفيض» فارغًا فلا تظهر شارة «عرض».</p>
+
+      <div class="fld">
+        <label for="fWarranty">الضمان (اختياري)</label>
+        <div class="war-chips" id="warChips" role="group" aria-label="مدد ضمان جاهزة">
+          <button type="button" class="chip-f" data-war="أسبوع">أسبوع</button>
+          <button type="button" class="chip-f" data-war="أسبوعان">أسبوعان</button>
+          <button type="button" class="chip-f" data-war="شهر">شهر</button>
+          <button type="button" class="chip-f" data-war="6 أشهر">6 أشهر</button>
+          <button type="button" class="chip-f" data-war="سنة">سنة</button>
+        </div>
+        <input id="fWarranty" placeholder="أو اكتب مدة أخرى، مثل 18 شهرًا" autocomplete="off">
+        <span class="hint">تظهر مدة الضمان على بطاقة المنتج في شاشة المخزون.</span>
+      </div>
 
       <div class="fld">
         <label for="fCost">ثمن الشراء للقطعة (د.م) — اختياري</label>
@@ -1020,13 +1031,13 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=20261227d"></script>
-<script src="admin.js?v=20261227d"></script>
-<script src="admin-plus.js?v=20261227d"></script>
-<script src="admin-picker.js?v=20261227d"></script>
-<script src="admin-inventory.js?v=20261227d"></script>
-<script src="admin-sales.js?v=20261227d"></script>
-<script src="admin-users.js?v=20261227e"></script>
+<script src="products.js?v=20261227g"></script>
+<script src="admin.js?v=20261227g"></script>
+<script src="admin-plus.js?v=20261227g"></script>
+<script src="admin-picker.js?v=20261227g"></script>
+<script src="admin-inventory.js?v=20261227g"></script>
+<script src="admin-sales.js?v=20261227g"></script>
+<script src="admin-users.js?v=20261227g"></script>
 <script>
 /* offline shell: the same service worker as the store, now covering the
    admin too, so the panel opens with no connection once it has loaded. */

@@ -1,21 +1,16 @@
 /* ============================================================
    ELECTRO TISSA — store #2 · admin, stock
-   Quantity, purchase price, serials, warranty, and the purchases
-   that put pieces on the shelf.
+   Quantity, purchase price, the warranty written on the product,
+   and the purchases that put pieces on the shelf.
 
-   A product keeps its quantity (p.stock, the number the store
-   reads) and, under p.units, one record per physical piece:
-   serial, warranty end, in or out. Adding a piece, selling one,
-   delivering an order or booking a purchase moves the quantity —
-   the ledger and the number move together, and any drift between
-   them is shown, never hidden.
+   A product keeps one plain quantity (p.stock, the number the store
+   reads). Adding a piece, selling one, delivering an order or booking
+   a purchase moves that number.
 
    Loaded after admin.js and admin-plus.js; shares their state.
    ============================================================ */
 
 const PUR_KEY = "et3-purchases";
-const WARRANTY_MONTHS = 12;     /* pre-filled warranty length for a new piece */
-const WARRANTY_SOON = 60;       /* days before the end that count as "soon" */
 const LOW_STOCK = 5;
 
 /* icons this phase adds, in the panel's own line style */
@@ -74,26 +69,6 @@ const costOf = p => Math.max(0, Math.round(Number(p && p.cost) || 0));
 const unitsIn = p => unitsOf(p).filter(u => u.state !== "out");
 const unitId = () => "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-/* the products list searches serials too (admin.js calls this) */
-function serialMatch(p, q){
-  if (!q) return false;
-  return unitsOf(p).some(u => String(u.serial || "").toLowerCase().includes(q));
-}
-
-function warrantyInfo(u){
-  const d = daysFromToday(u.warranty);
-  if (d === null) return { k: "none", t: "بلا ضمان مسجّل" };
-  if (d < 0) return { k: "ended", t: "انتهى الضمان" };
-  if (d === 0) return { k: "soon", t: "ينتهي الضمان اليوم" };
-  if (d <= WARRANTY_SOON) return { k: "soon", t: `ينتهي بعد ${countOf(d, "يوم", "يومين", "أيام", "يومًا")}` };
-  return { k: "ok", t: `حتى ${fmtISO(u.warranty)}` };
-}
-function warrantySoon(u){
-  if (u.state === "out" || !u.warranty) return false;
-  const d = daysFromToday(u.warranty);
-  return d !== null && d <= WARRANTY_SOON;
-}
-
 /* every stock write goes through here: save, refresh the store's cart,
    repaint, and say what happened. */
 function afterStockChange(msg){
@@ -102,48 +77,6 @@ function afterStockChange(msg){
   renderAll();
   if (msg) toast(msg);
   return true;
-}
-
-function addUnit(pid, serial, warranty){
-  const p = products.find(x => x.id === pid);
-  if (!p) return false;
-  if (!Array.isArray(p.units)) p.units = [];
-  const s = String(serial || "").trim();
-  if (s && p.units.some(u => String(u.serial || "").toLowerCase() === s.toLowerCase())){
-    toast("هذا الرقم التسلسلي مسجّل في هذا المنتج من قبل.");
-    return false;
-  }
-  const w = /^\d{4}-\d{2}-\d{2}$/.test(String(warranty || "")) ? warranty : "";
-  p.units.push({ id: unitId(), serial: s, warranty: w, state: "in", addedAt: Date.now(), outAt: 0, orderCode: "", note: "" });
-  p.stock = stockOf(p) + 1;
-  return afterStockChange(`${p.name}: أُضيفت قطعة${s ? " برقم " + s : ""} · المخزون ${p.stock}`);
-}
-
-function removeUnit(pid, uid){
-  const p = products.find(x => x.id === pid);
-  if (!p) return;
-  const i = unitsOf(p).findIndex(u => u.id === uid);
-  if (i < 0) return;
-  const u = p.units[i];
-  if (u.state !== "out") p.stock = Math.max(0, stockOf(p) - 1);
-  p.units.splice(i, 1);
-  afterStockChange(`${p.name}: حُذفت القطعة${u.serial ? " " + u.serial : ""} · المخزون ${p.stock}`);
-}
-
-function toggleUnitState(pid, uid){
-  const p = products.find(x => x.id === pid);
-  if (!p) return;
-  const u = unitsOf(p).find(x => x.id === uid);
-  if (!u) return;
-  if (u.state === "out"){
-    u.state = "in"; u.outAt = 0; u.orderCode = "";
-    p.stock = stockOf(p) + 1;
-    afterStockChange(`${p.name}: رجعت القطعة إلى المخزون · ${p.stock}`);
-  } else {
-    u.state = "out"; u.outAt = Date.now();
-    p.stock = Math.max(0, stockOf(p) - 1);
-    afterStockChange(`${p.name}: بيعت القطعة · المخزون ${p.stock}`);
-  }
 }
 
 /* a sale takes the oldest pieces out of the ledger */
@@ -160,15 +93,6 @@ function returnUnits(p, qty, code){
     .filter(u => u.state === "out" && (!code || u.orderCode === code))
     .sort((a, b) => (b.outAt || 0) - (a.outAt || 0));
   list.slice(0, qty).forEach(u => { u.state = "in"; u.outAt = 0; u.orderCode = ""; });
-}
-
-/* the ledger and the quantity drifted apart: one tap to match them */
-function syncStockToUnits(pid){
-  const p = products.find(x => x.id === pid);
-  if (!p) return;
-  const n = unitsIn(p).length;
-  p.stock = n;
-  afterStockChange(`${p.name}: المخزون الآن ${n}، مطابق للأرقام المسجّلة.`);
 }
 
 /* delivering an order takes its pieces out of stock and remembers what
@@ -224,36 +148,25 @@ const invOpen = new Set();
 const INV_FILTERS = [
   { k: "all", t: "كل المنتجات" },
   { k: "out", t: "ناقص" },
-  { k: "low", t: "منخفض" },
-  { k: "noserial", t: "بلا أرقام" },
-  { k: "warranty", t: "ضمان قريب" }
+  { k: "low", t: "منخفض" }
 ];
 
 function invList(){
   const q = invQ.trim().toLowerCase();
   return products.filter(p => {
-    const inStock = unitsIn(p);
     if (invFilter === "out" && !soldOut(p)) return false;
     if (invFilter === "low" && !(stockOf(p) > 0 && stockOf(p) <= LOW_STOCK)) return false;
-    if (invFilter === "noserial" && inStock.length) return false;
-    if (invFilter === "warranty" && !inStock.some(warrantySoon)) return false;
     if (!q) return true;
     return p.name.toLowerCase().includes(q)
       || p.cat.toLowerCase().includes(q)
-      || String(p.brand || "").toLowerCase().includes(q)
-      || serialMatch(p, q);
+      || String(p.brand || "").toLowerCase().includes(q);
   });
 }
 
 function invTags(p){
-  const inStock = unitsIn(p);
   const tags = [];
-  const soon = inStock.filter(warrantySoon).length;
   const money2 = (typeof can !== "function") || can("money");
-  if (inStock.length) tags.push(`<span class="inv-tag ok">${ico("hash")}${countOf(inStock.length, "رقم مسجّل", "رقمان مسجّلان", "أرقام مسجّلة", "رقمًا مسجّلًا")}</span>`);
-  else tags.push(`<span class="inv-tag none">${ico("hash")}بلا أرقام تسلسلية</span>`);
-  if (soon) tags.push(`<span class="inv-tag warn">${ico("shield")}${countOf(soon, "ضمان ينتهي قريبًا", "ضمانان ينتهيان قريبًا", "ضمانات تنتهي قريبًا", "ضمانًا ينتهي قريبًا")}</span>`);
-  if (inStock.length && inStock.length !== stockOf(p)) tags.push(`<span class="inv-tag bad">${ico("alert")}العدد لا يطابق الأرقام</span>`);
+  if (p.warranty) tags.push(`<span class="inv-tag war">${ico("shield")}ضمان ${esc(p.warranty)}</span>`);
   if (soldOut(p)) tags.push(`<span class="inv-tag bad">${ico("alert")}ناقص في المتجر</span>`);
   else if (stockOf(p) > 0 && stockOf(p) <= LOW_STOCK) tags.push(`<span class="inv-tag warn">${ico("alert")}${countOf(stockOf(p), "قطعة واحدة", "قطعتان", "قطع", "قطعة")} فقط`);
   if (money2 && costOf(p) > 0) tags.push(`<span class="inv-tag cost">${ico("wallet")}الشراء ${money(costOf(p))} · الربح ${money(p.price - costOf(p))}</span>`);
@@ -261,27 +174,7 @@ function invTags(p){
   return tags.join("");
 }
 
-function unitRow(p, u){
-  const w = warrantyInfo(u);
-  const out = u.state === "out";
-  return `<div class="unit-row${out ? " is-out" : ""}" data-unit="${esc(u.id)}">
-    <span class="u-serial" dir="ltr">${u.serial ? esc(u.serial) : "بلا رقم"}</span>
-    <span class="u-state">${out ? "بيعت" : "في المخزون"}</span>
-    <span class="u-warranty is-${w.k}">${ico("shield")}<span>${esc(w.t)}</span></span>
-    <span class="u-acts">
-      <button type="button" class="mini tiny" data-unitsell="${esc(u.id)}">${out ? "إرجاع" : "بيع"}</button>
-      <button type="button" class="mini tiny danger" data-unitdel="${esc(u.id)}">حذف</button>
-    </span>
-  </div>`;
-}
-
 function invRow(p){
-  const open = invOpen.has(p.id);
-  const list = unitsOf(p).slice().sort((a, b) => {
-    if ((a.state === "out") !== (b.state === "out")) return a.state === "out" ? 1 : -1;
-    return (b.addedAt || 0) - (a.addedAt || 0);
-  });
-  const n = unitsOf(p).length;
   return `<article class="inv-row${soldOut(p) ? " is-out" : ""}" data-id="${esc(p.id)}">
     <div class="inv-head">
       <img class="prow-thumb" src="${esc(imgSrc(p.img))}" alt="" width="56" height="56" loading="lazy">
@@ -296,26 +189,8 @@ function invRow(p){
       </div>
     </div>
     <div class="inv-acts">
-      <button type="button" class="mini${open ? " is-on" : ""}" data-invopen>${ico("hash")}<span>الأرقام (${n})</span></button>
       <button type="button" class="mini" data-invadd>${ico("plus")}<span>قطعة جديدة</span></button>
       <button type="button" class="mini" data-edit>${ico("edit")}<span>تعديل</span></button>
-    </div>
-    <div class="inv-panel"${open ? "" : " hidden"}>
-      <form class="inv-add" data-addform novalidate>
-        <div class="fld">
-          <label>الرقم التسلسلي</label>
-          <input data-serial placeholder="امسح أو اكتب الرقم" dir="ltr" autocomplete="off">
-        </div>
-        <div class="fld">
-          <label>نهاية الضمان</label>
-          <input data-warranty type="date" value="${isoInMonths(WARRANTY_MONTHS)}" dir="ltr">
-        </div>
-        <button class="btn btn-primary" type="submit">${ico("plus")}<span>إضافة</span></button>
-      </form>
-      <div class="unit-list">
-        ${list.length ? list.map(u => unitRow(p, u)).join("") : `<p class="hint">لا توجد قطع مسجّلة لهذا المنتج بعد. أضف قطعة برقمها التسلسلي وتاريخ نهاية الضمان، ويزيد المخزون معها.</p>`}
-      </div>
-      ${n && n !== stockOf(p) ? `<div class="inv-fix">${ico("alert")}<span>${stockOf(p)} قطعة في المخزون و${n} رقمًا مسجّلًا. إن كانت كل القطع مسجّلة، طابق العدد مع الأرقام.</span><button type="button" class="mini" data-invsync>مطابقة</button></div>` : ""}
     </div>
   </article>`;
 }
@@ -325,21 +200,15 @@ function renderInventory(){
   if (!box) return;
   const all = products;
   const totalUnits = all.reduce((a, p) => a + stockOf(p), 0);
-  const serials = all.reduce((a, p) => a + unitsIn(p).length, 0);
-  const soon = all.reduce((a, p) => a + unitsIn(p).filter(warrantySoon).length, 0);
-  const tU = $("#invUnitsTotal"), tS = $("#invSerials"), tW = $("#invWarranty");
+  const tU = $("#invUnitsTotal");
   if (tU) tU.textContent = String(totalUnits);
-  if (tS) tS.textContent = String(serials);
-  if (tW){ tW.textContent = String(soon); tW.classList.toggle("is-bad", soon > 0); }
 
   const chips = $("#invFilters");
   if (chips){
     chips.innerHTML = INV_FILTERS.map(f => {
       const n = f.k === "all" ? all.length
         : f.k === "out" ? all.filter(soldOut).length
-        : f.k === "low" ? all.filter(p => stockOf(p) > 0 && stockOf(p) <= LOW_STOCK).length
-        : f.k === "noserial" ? all.filter(p => !unitsIn(p).length).length
-        : all.filter(p => unitsIn(p).some(warrantySoon)).length;
+        : all.filter(p => stockOf(p) > 0 && stockOf(p) <= LOW_STOCK).length;
       return `<button type="button" class="chip-f${invFilter === f.k ? " is-on" : ""}" data-invf="${f.k}">${f.t} <i>${n}</i></button>`;
     }).join("");
   }
@@ -353,12 +222,12 @@ function renderInventory(){
       : `${countOf(all.length, "منتج واحد", "منتجين", "منتجات", "منتجًا")} في المخزون`;
 
   if (!all.length){
-    box.innerHTML = `<div class="adm-empty">${ico("box")}<b>لا توجد منتجات في المتجر</b><p>أضف منتجًا من قسم «المنتجات»، ثم سجّل قطعه وأرقامها هنا.</p></div>`;
+    box.innerHTML = `<div class="adm-empty">${ico("box")}<b>لا توجد منتجات في المتجر</b><p>أضف منتجًا من قسم «المنتجات»، ثم اضبط كميته هنا.</p></div>`;
     paintIcons(box);
     return;
   }
   if (!list.length){
-    box.innerHTML = `<div class="adm-empty">${ico("search")}<b>لا يوجد منتج بهذا الوصف</b><p>جرّب اسمًا آخر أو رقمًا تسلسليًا، أو غيّر التصفية.</p></div>`;
+    box.innerHTML = `<div class="adm-empty">${ico("search")}<b>لا يوجد منتج بهذا الوصف</b><p>جرّب اسمًا آخر، أو غيّر التصفية.</p></div>`;
     paintIcons(box);
     return;
   }
@@ -541,55 +410,13 @@ function inventoryWire(){
     const p = products.find(x => x.id === id);
     if (!p) return;
 
-    if (e.target.closest("[data-invopen]")){
-      if (invOpen.has(id)) invOpen.delete(id); else invOpen.add(id);
-      renderInventory();
-      return;
-    }
     if (e.target.closest("[data-invadd]")){
       if (typeof can === "function" && !can("editStock")){ toast("لا تملك صلاحية تعديل المخزون."); return; }
-      invOpen.add(id);
-      renderInventory();
-      const fresh = $(`.inv-row[data-id="${id}"] [data-serial]`);
-      if (fresh) fresh.focus();
+      p.stock = stockOf(p) + 1;
+      afterStockChange(`${p.name}: المخزون ${p.stock}`);
       return;
     }
     if (e.target.closest("[data-edit]")){ openModal(p); return; }
-    if (e.target.closest("[data-invsync]")){ syncStockToUnits(id); return; }
-
-    const sell = e.target.closest("[data-unitsell]");
-    if (sell){
-      if (typeof can === "function" && !can("editStock")){ toast("لا تملك صلاحية تعديل المخزون."); return; }
-      toggleUnitState(id, sell.getAttribute("data-unitsell"));
-      return;
-    }
-
-    const del = e.target.closest("[data-unitdel]");
-    if (del){
-      if (typeof can === "function" && !can("editStock")){ toast("لا تملك صلاحية تعديل المخزون."); return; }
-      const uid = del.getAttribute("data-unitdel");
-      const u = unitsOf(p).find(x => x.id === uid);
-      const ok = await askConfirm("حذف قطعة", `ستُحذف القطعة${u && u.serial ? " " + u.serial : ""} من سجل «${p.name}»، وينقص المخزون بواحد إن كانت في المخزون.`, "حذف القطعة");
-      if (ok) removeUnit(id, uid);
-      return;
-    }
-  });
-
-  on("#invList", "submit", e => {
-    const form = e.target.closest("[data-addform]");
-    if (!form) return;
-    e.preventDefault();
-    if (typeof can === "function" && !can("editStock")){ toast("لا تملك صلاحية تعديل المخزون."); return; }
-    const row = form.closest(".inv-row");
-    const id = row && row.getAttribute("data-id");
-    if (!id) return;
-    const serial = form.querySelector("[data-serial]").value;
-    const warranty = form.querySelector("[data-warranty]").value;
-    if (!addUnit(id, serial, warranty)) return;
-    invOpen.add(id);
-    renderInventory();
-    const fresh = $(`.inv-row[data-id="${id}"] [data-serial]`);
-    if (fresh) fresh.focus();
   });
 
   /* purchases */
