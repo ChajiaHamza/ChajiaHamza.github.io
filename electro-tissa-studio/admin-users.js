@@ -24,7 +24,7 @@ const TABS = [
   { k: "stats", t: "الإحصاءات" },
   { k: "orders", t: "الطلبات" },
   { k: "sales", t: "المبيعات" },
-  { k: "installments", t: "التقسيط" },
+  { k: "installments", t: "الديون" },
   { k: "products", t: "المنتجات" },
   { k: "inventory", t: "المخزون" },
   { k: "customers", t: "العملاء" },
