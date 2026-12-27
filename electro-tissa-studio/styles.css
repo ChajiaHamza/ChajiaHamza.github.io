@@ -658,3 +658,20 @@ html[dir="ltr"] svg.ico-dir{transform:scaleX(-1)}
 .rel-hint .tier-chip{font-size:10px; padding:2px 8px}
 .rel-hint .tier-total{font-size:10.5px}
 .rel-hint .tier-total b{font-size:11px}
+
+/* ============================================================
+   cart: the items first, the summary only when asked for
+   ============================================================ */
+.cart-col{min-width:0}
+.cart-cta{display:grid; gap:10px; margin-top:16px}
+.cart-cta .btn{height:52px; font-size:14px}
+@media (min-width:940px){ .cart-layout:not(.has-summary){grid-template-columns:1fr} }
+.cart-summary .sum-lines{border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:4px}
+.sum-line{
+  display:grid; grid-template-columns:1fr auto; grid-template-areas:"name amt" "qty amt";
+  gap:0 10px; align-items:center; padding-block:7px; font-size:12.5px; color:var(--ink-2);
+}
+.sum-name{grid-area:name; overflow-wrap:anywhere; min-width:0}
+.sum-qty{grid-area:qty; font-size:11px; color:var(--ink-3); font-variant-numeric:tabular-nums}
+.sum-line b{grid-area:amt; font-family:var(--font-d); font-size:12.5px; color:var(--ink); white-space:nowrap; font-variant-numeric:tabular-nums}
+.cart-step{font-size:11.5px; color:var(--ink-3); margin-top:14px; line-height:1.6}

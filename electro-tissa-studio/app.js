@@ -246,6 +246,8 @@ const FR = {
   "cart.clear": "Vider le panier", "cart.sub": "Sous-total", "cart.deliv": "Livraison", "cart.deliv.v": "Confirmée sur WhatsApp",
   "cart.total": "Total", "cart.checkout": "Passer la commande", "cart.more": "Voir plus de produits",
   "cart.note": "La commande part sur WhatsApp ; la boutique confirme le prix et la livraison avant paiement. Aucun paiement en ligne.",
+  "cart.confirm": "Confirmer la commande", "cart.hide": "Masquer le récapitulatif", "count.pieces": "pcs",
+  "cart.step": "Étape suivante : nom, téléphone et adresse, puis l'envoi du message sur WhatsApp.",
   "disc": "Code promo", "disc.apply": "Appliquer",
   "co.t": "Finaliser la commande", "co.sub": "Une étape — les informations dont la boutique a besoin",
   "co.back": "Retour au panier", "co.info": "Informations de livraison",
@@ -824,6 +826,7 @@ function renderCart(){
   const view = $("#view-cart");
   const lines = cartLines();
   if (!lines.length){
+    cartSummaryOpen = false;
     view.innerHTML = `
       <div class="wrap">
         <div class="page-head"><div><h1>${t("cart.t", "سلة الطلبات")}</h1><p class="sub">0</p></div></div>
@@ -863,17 +866,37 @@ function renderCart(){
       </div>`;
   }).join("");
 
+  /* the summary stays shut until the customer asks for it: the cart shows the
+     items and one button, nothing else. */
+  const sumLines = lines.map(([id, qty]) => {
+    const p = byId(id);
+    return `<div class="sum-line">
+      <span class="sum-name">${esc(p.name)}</span>
+      <span class="sum-qty" dir="ltr">× ${qty}</span>
+      <b>${money(lineTotal(p, qty))}</b>
+    </div>`;
+  }).join("");
+
   view.innerHTML = `
     <div class="wrap">
       <div class="page-head">
-        <div><h1>${t("cart.t", "سلة الطلبات")}</h1><p class="sub">${cartCount()} ${t("count.many", "منتجات")} · ${money(total)}</p></div>
+        <div><h1>${t("cart.t", "سلة الطلبات")}</h1><p class="sub">${cartCount()} ${t("count.pieces", "قطعة")}</p></div>
         <button class="link-btn" type="button" data-clear>${ico("trash")}<span>${t("cart.clear", "إفراغ السلة")}</span></button>
       </div>
       ${shipBarHtml(total)}
-      <div class="cart-layout">
-        <div class="cart-list">${rows}</div>
-        <aside class="summary" aria-label="${t("summary", "ملخص الطلب")}">
+      <div class="cart-layout${cartSummaryOpen ? " has-summary" : ""}">
+        <div class="cart-col">
+          <div class="cart-list">${rows}</div>
+          <div class="cart-cta">
+            ${cartSummaryOpen
+              ? `<button class="btn btn-ghost btn-block" type="button" data-summary-close>${ico("chevron")}<span>${t("cart.hide", "إخفاء الملخص")}</span></button>`
+              : `<button class="btn btn-primary btn-block" type="button" data-summary-open>${ico("arrow")}<span>${t("cart.checkout", "إتمام الطلب")}</span></button>`}
+          </div>
+        </div>
+        ${cartSummaryOpen ? `
+        <aside class="summary cart-summary" aria-label="${t("summary", "ملخص الطلب")}">
           <h2>${t("summary", "ملخص الطلب")}</h2>
+          <div class="sum-lines">${sumLines}</div>
           <div class="s-row"><span>${t("cart.sub", "المجموع الفرعي")}</span><b>${money(total)}</b></div>
           <div class="s-row"><span>${t("cart.deliv", "التوصيل")}</span><b>${t("cart.deliv.v", "يُؤكَّد عبر واتساب")}</b></div>
           ${discountLine()}
@@ -887,14 +910,26 @@ function renderCart(){
             </div>
             <p class="disc-msg" id="discMsg"></p>
           </div>
+          <p class="cart-step">${t("cart.step", "الخطوة التالية: الاسم والهاتف والعنوان، ثم إرسال الرسالة في واتساب.")}</p>
+          <a class="btn btn-primary btn-block" href="#/checkout">${ico("arrow")}<span>${t("cart.confirm", "تأكيد الطلب")}</span></a>
           <p class="note">${t("cart.note", "يُرسل الطلب عبر واتساب المتجر، ويؤكد المتجر السعر والتوصيل قبل الدفع. لا يوجد أي دفع إلكتروني في هذا النموذج.")}</p>
-          <a class="btn btn-primary btn-block" href="#/checkout">${ico("arrow")}<span>${t("cart.checkout", "إتمام الطلب")}</span></a>
           <button class="link-btn" type="button" data-go="#/">${t("cart.more", "عرض المزيد من المنتجات")}</button>
-        </aside>
+        </aside>` : ""}
       </div>
     </div>`;
   view.hidden = false;
   wireImages(view);
+}
+
+/* open the summary, and bring it into view on a phone */
+let cartSummaryOpen = false;
+function focusCartSummary(){
+  const el = $(".cart-summary");
+  if (!el) return;
+  setTimeout(() => {
+    try { el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    catch { el.scrollIntoView(); }
+  }, 60);
 }
 
 /* ---------------- checkout ---------------- */
@@ -1365,6 +1400,8 @@ function wireEvents(){
     const rm = t.closest("[data-remove]");
     if (rm){ removeLine(rm.getAttribute("data-remove")); return; }
     if (t.closest("[data-clear]")){ clearCart(); toast("أُفرغت السلة"); return; }
+    if (t.closest("[data-summary-open]")){ cartSummaryOpen = true; renderCart(); focusCartSummary(); return; }
+    if (t.closest("[data-summary-close]")){ cartSummaryOpen = false; renderCart(); return; }
 
     const go = t.closest("[data-go]");
     if (go){ location.hash = go.getAttribute("data-go"); return; }
