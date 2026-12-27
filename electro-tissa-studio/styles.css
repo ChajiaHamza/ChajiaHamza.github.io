@@ -75,7 +75,7 @@ input,select,textarea{font:inherit; color:inherit}
   .announce-run{animation:none; transform:none; white-space:normal; flex-wrap:wrap; justify-content:center}
   .announce-in{justify-content:center}
 }
-@media (max-width:560px){ .announce-in{font-size:10.5px; gap:7px} .announce-run{gap:7px} }
+@media (max-width:560px){ .announce-in{font-size:10.5px; gap:7px} .announce-run{gap:0} .announce-set{padding-inline-end:33px} }
 
 /* ---------- header ---------- */
 .hdr{position:sticky; top:0; z-index:40; background:rgba(13,15,18,.86); backdrop-filter:blur(14px) saturate(140%); -webkit-backdrop-filter:blur(14px) saturate(140%); border-bottom:1px solid var(--line)}
@@ -404,9 +404,9 @@ input,select,textarea{font:inherit; color:inherit}
 .track-steps .sp2{animation-delay:.18s}
 .track-steps .sp3{animation-delay:.36s}
 @keyframes speedLine{
-  0%   { transform:translateX(1.6px); opacity:.25; }
+  0%   { transform:translateX(1.3px); opacity:.25; }
   45%  { opacity:1; }
-  100% { transform:translateX(-1.6px); opacity:.25; }
+  100% { transform:translateX(-1.3px); opacity:.25; }
 }
 @media (prefers-reduced-motion: reduce){
   .track-steps .sp{animation:none}

@@ -24,7 +24,7 @@ const ICONS = {
   share: '<path d="M12 16V4"/><path d="m8 8 4-4 4 4"/><path d="M5 14v4.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V14"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8.2v.1"/>',
   boxParcel: '<path d="M12 3.4 20.2 7.7v8.6L12 20.6 3.8 16.3V7.7z"/><path d="M3.8 7.7 12 12l8.2-4.3M12 12v8.6"/><path d="M7.9 5.6 16.1 9.9v3.1"/>',
-  truckGo: '<path d="M10.8 6.6h9.6v7.9h-9.6z"/><path d="M10.8 9.3h-3L4.2 12.6v1.9h6.6z"/><path d="M7.4 9.9v2.7H4.2"/><circle cx="16.4" cy="16.6" r="1.8"/><circle cx="7.6" cy="16.6" r="1.8"/><path class="sp sp1" d="M19.4 8.2h2.4"/><path class="sp sp2" d="M19.1 11.2h2.7"/><path class="sp sp3" d="M19.4 14.2h2.2"/>',
+  truckGo: '<path d="M9 6.6h8v7.9H9z"/><path d="M9 9.3H6L3.2 12.6v1.9H9z"/><path d="M6 9.9v2.7H3.2"/><circle cx="13.6" cy="16.6" r="1.8"/><circle cx="6.2" cy="16.6" r="1.8"/><path class="sp sp1" d="M19.9 8.4h2.1"/><path class="sp sp2" d="M19.6 11.2h2.4"/><path class="sp sp3" d="M19.9 14h1.9"/>',
   whatsapp: '<path d="M20 11.7a8 8 0 0 1-11.9 7L4 20l1.3-4A8 8 0 1 1 20 11.7Z"/><path d="M9.2 8.6c-.5.6-.4 1.7.4 2.8.8 1.1 2 1.9 2.8 1.9.8 0 1.2-.6 1.3-1l-1.6-.8-.7.6c-.5-.3-1.2-1-1.5-1.5l.6-.7-.7-1.6c-.4 0-.5 0-.6.3Z"/>',
   phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
   cable: '<path d="M6 3v5a2 2 0 0 0 2 2h1v11"/><path d="M18 21v-5a2 2 0 0 0-2-2h-1"/><path d="M4.5 3h3M16.5 21h3"/>',
