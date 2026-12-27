@@ -323,6 +323,11 @@ function applyLang(){
   const ann = $$(".announce-in .announce-set:first-child span:not(.sep)");
   if (ann[0]) ann[0].textContent = fr ? FR.ann1 : "الطلب عبر واتساب المتجر";
   if (ann[1]) ann[1].textContent = fr ? FR.ann3 : "الدفع عند الاستلام";
+  if (ann[2]) ann[2].textContent = fr ? "Garantie sur les produits" : "ضمان على المنتجات";
+  if (ann[3]) ann[3].textContent = fr ? "Livraison dans toutes les villes" : "توصيل لجميع المدن";
+  $$(".announce-in .announce-set").forEach((set, i) => {
+    if (i > 0){ set.innerHTML = $$(".announce-in .announce-set")[0].innerHTML; set.setAttribute("aria-hidden", "true"); }
+  });
   $$(".announce-set").forEach((set, i) => { if (i > 0) set.setAttribute("aria-hidden", "true"); });
   setText("#trackBtn .lbl", fr ? FR.track : "تتبّع طلبك");
   setText(".hero .eyebrow", fr ? FR.eyebrow : "متجر هواتف وإكسسوارات · بني ملال");

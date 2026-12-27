@@ -2,7 +2,7 @@
    Network first, so a demo never shows a stale price; the cache is the
    fallback that keeps the store and the admin panel working offline.
    The admin is cached too: the owner opens it on a phone with no signal. */
-const CACHE = "et3-shell-20261227m";
+const CACHE = "et3-shell-20261227n";
 const CORE = [
   "./",
   "index.html", "app.js", "products.js", "styles.css", "manifest.webmanifest", "icon.svg",
