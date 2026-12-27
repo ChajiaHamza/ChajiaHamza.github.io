@@ -582,11 +582,18 @@
       <div class="photo-lib" id="photoLib" hidden></div>
 
       <div class="fld">
-        <label>صور إضافية للمنتج</label>
+        <label>صور المنتج</label>
         <div class="gal-edit" id="galEdit"></div>
-        <button type="button" class="btn btn-ghost btn-sm" id="galAdd">
-          <span data-icon="image" aria-hidden="true"></span><span>إضافة صورة من صور المتجر</span>
-        </button>
+        <div class="gal-acts">
+          <input type="file" id="galFiles" accept="image/*" multiple hidden>
+          <button type="button" class="btn btn-ghost btn-sm" id="galAdd">
+            <span data-icon="phone" aria-hidden="true"></span><span>صور من الهاتف</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="galLibBtn">
+            <span data-icon="box" aria-hidden="true"></span><span>من صور المتجر</span>
+          </button>
+        </div>
+        <p class="hint" id="galHint"></p>
       </div>
 
       <div class="fld">

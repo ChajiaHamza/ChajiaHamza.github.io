@@ -770,13 +770,45 @@ function setPreview(img){
   $("#photoImg").src = imgSrc(draftImg);
   $$("#photoLib .lib-item").forEach(b => b.setAttribute("aria-pressed", String(b.getAttribute("data-img") === draftImg)));
 }
+/* Every photo of the product lives here: the cover first, then the rest in
+   the order the customer will flip through them. */
+const MAX_PHOTOS = 8;
+function photoCount(){ return (draftImg ? 1 : 0) + draftImgs.length; }
+
 function renderGalEdit(){
   const box = $("#galEdit");
   if (!box) return;
-  box.innerHTML = draftImgs.length
-    ? draftImgs.map((src, i) => `<span class="gal-item"><img src="${esc(imgSrc(src))}" alt=""><button type="button" data-galrm="${i}" aria-label="إزالة الصورة">${ico("close")}</button></span>`).join("")
-    : `<span class="hint">لا توجد صور إضافية. الصورة الأساسية أعلاه.</span>`;
+  const tiles = [];
+  if (draftImg){
+    tiles.push(`<span class="gal-item is-cover">
+      <img src="${esc(imgSrc(draftImg))}" alt="">
+      <span class="gal-badge">الغلاف</span>
+      <button type="button" class="gal-x" data-galrm="cover" aria-label="إزالة صورة الغلاف">${ico("close")}</button>
+    </span>`);
+  }
+  draftImgs.forEach((src, i) => {
+    tiles.push(`<span class="gal-item">
+      <img src="${esc(imgSrc(src))}" alt="">
+      <button type="button" class="gal-cover" data-galcover="${i}" aria-label="اجعلها الغلاف">${ico("check")}<span>غلاف</span></button>
+      <button type="button" class="gal-x" data-galrm="${i}" aria-label="إزالة الصورة">${ico("close")}</button>
+    </span>`);
+  });
+  box.innerHTML = tiles.length
+    ? tiles.join("")
+    : `<span class="hint">لا توجد صور بعد. أضف صورة واحدة على الأقل.</span>`;
   paintIcons(box);
+  const hint = $("#galHint");
+  if (hint) hint.textContent = `${photoCount()} من ${MAX_PHOTOS} صور · الغلاف هو ما يظهر في القائمة، والباقي يتصفحه الزبون في صفحة المنتج.`;
+}
+
+/* the photo the shop shows first */
+function setCover(i){
+  const src = draftImgs[i];
+  if (!src) return;
+  draftImgs.splice(i, 1);
+  if (draftImg) draftImgs.unshift(draftImg);
+  setPreview(src);
+  renderGalEdit();
 }
 
 function openModal(product){
@@ -797,6 +829,7 @@ function openModal(product){
 
   $("#fName").value = product ? product.name : "";
   $("#fPrice").value = product ? product.price : "";
+  paintTierRows();
   $("#fOld").value = product && product.old ? product.old : "";
   $("#fCost").value = product && product.cost ? product.cost : "";
   $("#fDesc").value = product ? (product.desc || "") : "";
@@ -835,9 +868,11 @@ function openLib(){
   const seen = new Set();
   const items = [];
   products.concat(defaults()).forEach(p => {
-    if (!p.img || /^data:/i.test(p.img) || seen.has(p.img)) return;
-    seen.add(p.img);
-    items.push(`<button class="lib-item" type="button" data-img="${esc(p.img)}" aria-pressed="false" aria-label="${esc(p.name)}"><img src="${esc(imgSrc(p.img))}" alt="" loading="lazy"></button>`);
+    [p.img, ...(Array.isArray(p.imgs) ? p.imgs : [])].forEach(src => {
+      if (!src || /^data:/i.test(src) || seen.has(src)) return;
+      seen.add(src);
+      items.push(`<button class="lib-item" type="button" data-img="${esc(src)}" aria-pressed="false" aria-label="${esc(p.name)}"><img src="${esc(imgSrc(src))}" alt="" loading="lazy"></button>`);
+    });
   });
   if (!items.length){ toast("لا توجد صور محفوظة في المتجر."); return; }
   $("#photoLib").innerHTML = items.join("");
@@ -861,27 +896,56 @@ function fileToImage(file){
   });
 }
 
+/* shrink one photo to a square-friendly JPEG data URL */
+async function shrinkPhoto(file){
+  const img = await fileToImage(file);
+  const scale = Math.min(1, PHOTO_MAX / Math.max(img.width, img.height));
+  const w = Math.max(1, Math.round(img.width * scale));
+  const h = Math.max(1, Math.round(img.height * scale));
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#15181C";
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  const data = c.toDataURL("image/jpeg", 0.82);
+  return data.length > 1400000 ? null : data;
+}
+
 async function usePhonePhoto(file){
   if (!file) return;
   if (!/^image\//.test(file.type)){ toast("اختر صورة من الهاتف."); return; }
   try {
-    const img = await fileToImage(file);
-    const scale = Math.min(1, PHOTO_MAX / Math.max(img.width, img.height));
-    const w = Math.max(1, Math.round(img.width * scale));
-    const h = Math.max(1, Math.round(img.height * scale));
-    const c = document.createElement("canvas");
-    c.width = w; c.height = h;
-    const ctx = c.getContext("2d");
-    ctx.fillStyle = "#15181C";
-    ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(img, 0, 0, w, h);
-    const data = c.toDataURL("image/jpeg", 0.82);
-    if (data.length > 1400000){ toast("الصورة كبيرة. اختر صورة أخرى."); return; }
+    const data = await shrinkPhoto(file);
+    if (!data){ toast("الصورة كبيرة. اختر صورة أخرى."); return; }
     setPreview(data);
-    toast("تم اختيار الصورة.");
+    renderGalEdit();
+    toast("تم اختيار صورة الغلاف.");
   } catch (err) {
     toast("تعذّرت قراءة هذه الصورة. اختر صورة JPG أو PNG.");
   }
+}
+
+/* several photos at once: the first fills an empty cover, the rest join it */
+async function addPhonePhotos(files){
+  const list = Array.from(files || []);
+  if (!list.length) return;
+  let added = 0, skipped = 0;
+  for (const f of list){
+    if (photoCount() >= MAX_PHOTOS){ skipped++; continue; }
+    if (!/^image\//.test(f.type)){ skipped++; continue; }
+    try {
+      const data = await shrinkPhoto(f);
+      if (!data || data === draftImg || draftImgs.includes(data)){ skipped++; continue; }
+      if (!draftImg) setPreview(data);
+      else draftImgs.push(data);
+      added++;
+    } catch { skipped++; }
+  }
+  renderGalEdit();
+  toast(!added && skipped
+    ? `لم تُضف صورة. الحد ${MAX_PHOTOS} صور للمنتج.`
+    : `أُضيفت ${countOf(added, "صورة واحدة", "صورتان", "صور", "صورة")}${skipped ? ` · ${skipped} متجاهلة` : ""}.`);
 }
 
 /* ---------------- store settings ---------------- */
@@ -918,9 +982,11 @@ function defaultTiers(price){
 }
 function tierRowHtml(t2, i){
   return `<div class="tier-edit-row" data-trow="${i}">
-    <div class="fld"><label>من (قطعة)</label><input type="number" inputmode="numeric" min="1" step="1" data-tmin value="${t2.min === "" ? "" : t2.min}"></div>
-    <div class="fld"><label>الثمن للقطعة (د.م)</label><input type="number" inputmode="numeric" min="1" step="1" data-tprice value="${t2.price === "" ? "" : t2.price}"></div>
+    <div class="fld f-min"><label>من (قطعة)</label><input type="number" inputmode="numeric" min="1" step="1" data-tmin value="${t2.min === "" ? "" : t2.min}"></div>
+    <div class="fld f-price"><label>الثمن للقطعة (د.م)</label><input type="number" inputmode="numeric" min="1" step="1" data-tprice value="${t2.price === "" ? "" : t2.price}"></div>
+    <div class="fld f-disc"><label>التخفيض (د.م)</label><input type="number" inputmode="numeric" min="0" step="1" data-tdisc value=""></div>
     <button type="button" class="icon-btn tier-del" data-tdel="${i}" aria-label="حذف الشريحة" data-icon="trash"></button>
+    <p class="tier-sum"></p>
   </div>`;
 }
 function renderTierRows(list){
@@ -928,8 +994,64 @@ function renderTierRows(list){
   if (!box) return;
   box.innerHTML = list.map(tierRowHtml).join("");
   paintIcons(box);
+  paintTierRows();
   const addBtn = $("#tierAdd");
   if (addBtn) addBtn.disabled = list.length >= TIER_MAX;
+}
+
+/* ---- wholesale price and its reduction ----
+   The price is what the shop stores and what the storefront reads. The
+   reduction is a second way to write that same price: type a reduction and
+   the price follows, type a price and the reduction follows. Neither is ever
+   guessed for the owner, and nothing is carried over to the next band. */
+function tierBase(){
+  const el = $("#fPrice");
+  return Math.max(0, Math.round(Number(el && el.value) || 0));
+}
+function tierSumText(min, price, base){
+  const m = Math.round(Number(min) || 0);
+  const p = Math.round(Number(price) || 0);
+  const head = m > 0 ? `${m} قطعة` : "بلا حد";
+  if (!p) return `${head} · اكتب الثمن أو التخفيض`;
+  if (!base) return `${head} · ${money(p)} · اكتب سعر المنتج أولًا لمعرفة التخفيض`;
+  const d = base - p;
+  if (d > 0) return `${head} · ينقص ${money(d)} · ${money(p)} للقطعة`;
+  if (d === 0) return `${head} · بدون تخفيض · ${money(p)} للقطعة`;
+  return `${head} · أغلى من سعر المنتج · ${money(p)} للقطعة`;
+}
+function paintTierRow(row){
+  if (!row) return;
+  const base = tierBase();
+  const priceEl = row.querySelector("[data-tprice]");
+  const discEl = row.querySelector("[data-tdisc]");
+  const price = Math.round(Number(priceEl.value));
+  if (base > 0 && priceEl.value !== "" && Number.isFinite(price)){
+    discEl.value = String(Math.max(0, base - price));
+  }
+  const sum = row.querySelector(".tier-sum");
+  if (sum) sum.textContent = tierSumText(row.querySelector("[data-tmin]").value, priceEl.value, base);
+}
+function paintTierRows(){
+  $$("#tierRows .tier-edit-row").forEach(paintTierRow);
+}
+function onTierInput(e){
+  const row = e.target.closest(".tier-edit-row");
+  if (!row) return;
+  const base = tierBase();
+  const priceEl = row.querySelector("[data-tprice]");
+  const discEl = row.querySelector("[data-tdisc]");
+  if (e.target === discEl && base > 0 && discEl.value !== ""){
+    const d = Math.round(Number(discEl.value));
+    if (Number.isFinite(d) && d >= 0){
+      const price = Math.max(1, Math.min(base, base - d));
+      priceEl.value = String(price);
+      discEl.value = String(base - price);
+    }
+  } else if (e.target === priceEl && base > 0 && priceEl.value !== ""){
+    const p = Math.round(Number(priceEl.value));
+    if (Number.isFinite(p) && p > 0) discEl.value = String(Math.max(0, base - p));
+  }
+  paintTierRow(row);
 }
 function readTierRows(){
   return $$("#tierRows .tier-edit-row").map(r => ({
@@ -1300,10 +1422,11 @@ function wire(){
     const last = rows[rows.length - 1];
     renderTierRows(rows.concat([{
       min: last ? last.min + 50 : 30,
-      price: last && last.price ? Math.max(1, last.price - Math.round(last.price * 0.04)) : ""
+      price: ""
     }]));
   });
   const tierRowsBox = $("#tierRows");
+  if (tierRowsBox) tierRowsBox.addEventListener("input", onTierInput);
   if (tierRowsBox) tierRowsBox.addEventListener("click", e => {
     const del = e.target.closest("[data-tdel]");
     if (!del) return;
@@ -1315,10 +1438,14 @@ function wire(){
   const tiersOnBox = $("#fTiersOn");
   if (tiersOnBox) tiersOnBox.addEventListener("change", paintTierState);
   const priceField = $("#fPrice");
-  if (priceField) priceField.addEventListener("change", () => {
-    const rows = readTierRows();
-    if (!rows.some(r => r.price > 0)) renderTierRows(defaultTiers(Number(priceField.value) || 0));
-  });
+  if (priceField){
+    priceField.addEventListener("input", paintTierRows);
+    priceField.addEventListener("change", () => {
+      const rows = readTierRows();
+      if (!rows.some(r => r.price > 0)) renderTierRows(defaultTiers(Number(priceField.value) || 0));
+      else paintTierRows();
+    });
+  }
   const shipSave = $("#setShipSave");
   if (shipSave) shipSave.addEventListener("click", () => {
     const v = Math.round(Number($("#setShipFree").value) || 0);
@@ -1345,17 +1472,25 @@ function wire(){
     if ($("#photoLib").hidden) openLib();
     else { $("#photoLib").hidden = true; $("#photoLibBtn").setAttribute("aria-expanded", "false"); }
   });
-  $("#galAdd").addEventListener("click", () => {
+  $("#galAdd").addEventListener("click", () => $("#galFiles").click());
+  $("#galFiles").addEventListener("change", e => {
+    addPhonePhotos(e.target.files);
+    e.target.value = "";
+  });
+  $("#galLibBtn").addEventListener("click", () => {
     libMode = "extra";
-    openLib();
-    $("#photoLib").hidden = false;
+    if ($("#photoLib").hidden) openLib();
+    else { $("#photoLib").hidden = true; $("#photoLibBtn").setAttribute("aria-expanded", "false"); }
   });
   $("#photoLib").addEventListener("click", e => {
     const b = e.target.closest("[data-img]");
     if (!b) return;
     const src = b.getAttribute("data-img");
     if (libMode === "extra"){
-      if (!draftImgs.includes(src)) draftImgs.push(src);
+      if (src === draftImg || draftImgs.includes(src)){ toast("هذه الصورة موجودة."); return; }
+      if (photoCount() >= MAX_PHOTOS){ toast(`الحد ${MAX_PHOTOS} صور للمنتج.`); return; }
+      if (!draftImg) setPreview(src);
+      else draftImgs.push(src);
       renderGalEdit();
       return;
     }
@@ -1364,9 +1499,18 @@ function wire(){
     $("#photoLibBtn").setAttribute("aria-expanded", "false");
   });
   $("#galEdit").addEventListener("click", e => {
+    const cover = e.target.closest("[data-galcover]");
+    if (cover){ setCover(Number(cover.getAttribute("data-galcover"))); return; }
     const rm = e.target.closest("[data-galrm]");
     if (!rm) return;
-    draftImgs.splice(Number(rm.getAttribute("data-galrm")), 1);
+    const which = rm.getAttribute("data-galrm");
+    if (which === "cover"){
+      draftImg = "";
+      if (draftImgs.length) setPreview(draftImgs.shift());
+      else setPreview("");
+    } else {
+      draftImgs.splice(Number(which), 1);
+    }
     renderGalEdit();
   });
 
