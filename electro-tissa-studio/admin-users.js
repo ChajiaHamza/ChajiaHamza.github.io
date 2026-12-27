@@ -93,6 +93,44 @@ function saveAccounts(list){
 const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || "").trim());
 const ownerAccount = () => readAccounts().find(a => a.owner) || null;
 
+/* ---------------- access log: who came in, who went out ---------------- */
+const LOG_KEY = "et3-access-log";
+const LOG_MAX = 80;
+
+function readLog(){
+  const raw = readLS(LOG_KEY, []);
+  return Array.isArray(raw) ? raw.filter(e => e && e.ts && e.email) : [];
+}
+function logAccess(acc, action){
+  if (!acc || !acc.email) return;
+  const list = readLog();
+  list.push({
+    id: "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4),
+    email: acc.email, name: acc.name || acc.email, owner: !!acc.owner,
+    action: action === "out" ? "out" : "in", ts: Date.now()
+  });
+  try { writeLS(LOG_KEY, list.slice(-LOG_MAX)); } catch {}
+}
+function lastIn(email){
+  const list = readLog();
+  for (let i = list.length - 1; i >= 0; i--) if (list[i].email === email && list[i].action === "in") return list[i].ts;
+  return 0;
+}
+function logTime(ts){
+  const d = new Date(ts);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const y = new Date(now.getTime() - 86400000);
+  const hh = String(d.getHours()).padStart(2, "0"), mm = String(d.getMinutes()).padStart(2, "0");
+  if (sameDay) return `اليوم ${hh}:${mm}`;
+  if (d.toDateString() === y.toDateString()) return `أمس ${hh}:${mm}`;
+  return `${d.getDate()}/${d.getMonth() + 1} ${hh}:${mm}`;
+}
+function logSignOut(){
+  const u = me();
+  if (u && u.email) logAccess(u, "out");
+}
+
 /* ---------------- session ---------------- */
 let activeUser = null;
 
@@ -141,8 +179,13 @@ function applyPermissions(){
   const w = $("#whoami");
   if (w){
     w.hidden = false;
-    w.innerHTML = `${ico("user")}<span>${esc(u.name || u.email || "المالك")}${u.owner ? "" : " · صلاحيات محدودة"}</span>`;
+    w.innerHTML = `${ico("user")}<span>${esc(u.name || u.email || "المالك")}</span>${ico("chevron", "who-cv")}`;
   }
+  const mn = $("#userMenuName"), mm = $("#userMenuMail");
+  if (mn) mn.textContent = u.name || "المالك";
+  if (mm) mm.textContent = u.email || "";
+  const mt = $("#menuTeam");
+  if (mt) mt.hidden = !canOpen("team");
   const pc = $("#statProfitCard");
   if (pc) pc.hidden = !can("money");
   const dc = $("#statDebtCard");
@@ -209,6 +252,7 @@ async function gateSubmit(){
     /* the old 4-digit codes are gone for good */
     try { localStorage.removeItem(OLD_USERS_KEY); localStorage.removeItem(OLD_CODE_KEY); } catch {}
     rememberUser(acc);
+    logAccess(acc, "in");
     toast("أُنشئ حساب المدير. احفظ البريد وكلمة المرور.");
     return true;
   }
@@ -219,6 +263,7 @@ async function gateSubmit(){
   const ok = await checkPassword(acc, pass);
   if (!ok) return gateError("كلمة المرور غير صحيحة.", "#authPass");
   rememberUser(acc);
+  logAccess(acc, "in");
   return true;
 }
 
@@ -256,6 +301,7 @@ function renderTeam(){
         ${u.tabs.length ? u.tabs.map(k => `<span class="inv-tag ok">${esc((TABS.find(t => t.k === k) || {}).t || k)}</span>`).join("") : `<span class="inv-tag none">لا يفتح أي شاشة</span>`}
       </div>
       <div class="team-caps">${capTags(u)}</div>
+      <p class="team-last">آخر دخول: ${lastIn(u.email) ? esc(logTime(lastIn(u.email))) : "لم يدخل بعد"}</p>
       <div class="team-acts">
         <button type="button" class="mini" data-uedit>${ico("edit")}<span>تعديل</span></button>
         <button type="button" class="mini" data-utoggle>${u.on ? "إيقاف" : "تفعيل"}</button>
@@ -263,6 +309,23 @@ function renderTeam(){
       </div>
     </article>`).join("");
   paintIcons(box);
+  renderLog();
+}
+
+function renderLog(){
+  const box = $("#teamLog");
+  if (!box) return;
+  const list = readLog().slice().reverse();
+  if (!list.length){
+    box.innerHTML = `<p class="hint">لم يُسجَّل دخول بعد. يظهر هنا كل من يدخل اللوحة ويخرج منها، بالاسم والوقت.</p>`;
+    return;
+  }
+  box.innerHTML = `<div class="log-list">${list.map(e => `
+    <div class="log-row">
+      <span class="log-who">${esc(e.name || e.email)}${e.owner && e.name !== "المالك" ? " · مالك" : ""}</span>
+      <span class="log-act ${e.action === "out" ? "out" : "in"}">${e.action === "out" ? "خرج" : "دخل"}</span>
+      <span class="log-when">${esc(logTime(e.ts))}</span>
+    </div>`).join("")}</div>`;
 }
 
 let editingUser = null;
@@ -371,8 +434,33 @@ async function saveOwnPassword(){
 }
 
 /* ---------------- wiring ---------------- */
+function wireUserMenu(){
+  const btn = $("#whoami"), menu = $("#userMenu");
+  if (!btn || !menu) return;
+  const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    const open = menu.hidden;
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", e => {
+    if (!menu.hidden && !e.target.closest(".adm-user")) close();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) close(); });
+  $("#signOutBtn")?.addEventListener("click", () => {
+    close();
+    if (typeof lock === "function") lock();
+  });
+  $("#menuTeam")?.addEventListener("click", () => {
+    close();
+    if (typeof switchTab === "function") switchTab("team");
+  });
+}
+
 function usersWire(){
   const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+  wireUserMenu();
 
   on("#userAddBtn", "click", () => openUserModal(null));
   on("#userForm", "submit", submitUser);
@@ -398,6 +486,7 @@ function usersWire(){
 
   renderGate();
   renderTeam();
+  renderLog();
   paintIcons();
 }
 usersWire();

@@ -692,12 +692,12 @@ function playChime(){
 }
 
 function renderSoundBtn(){
-  const b = $("#soundBtn");
+  const b = $("#soundToggle");
   if (!b) return;
-  b.setAttribute("aria-pressed", soundOn ? "true" : "false");
-  b.setAttribute("aria-label", soundOn ? "تنبيه الطلبات الجديدة: مُفعّل" : "تنبيه الطلبات الجديدة: مُعطّل");
-  b.setAttribute("title", soundOn ? "تنبيه الطلبات الجديدة: مُفعّل" : "تنبيه الطلبات الجديدة: مُعطّل");
-  b.innerHTML = ico(soundOn ? "bell" : "bellOff");
+  b.setAttribute("aria-checked", soundOn ? "true" : "false");
+  b.classList.toggle("is-on", soundOn);
+  const lbl = $("#soundStateLbl");
+  if (lbl) lbl.textContent = soundOn ? "مُفعّل" : "موقوف";
 }
 
 let alertT = null;
@@ -733,8 +733,7 @@ function pollOrders(){
 function unlock(){
   $("#gate").hidden = true;
   $("#panel").hidden = false;
-  $("#soundBtn").hidden = false;
-  $("#lockBtn").hidden = false;
+
   products = currentProducts();
   orders = loadOrders();
   seenCodes = new Set(orders.map(o => o.code));
@@ -751,11 +750,11 @@ function unlock(){
 function lock(){
   if (pollT){ clearInterval(pollT); pollT = null; }
   try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+  if (typeof logSignOut === "function") logSignOut();
   if (typeof forgetUser === "function") forgetUser();
   $("#panel").hidden = true;
   $("#gate").hidden = false;
-  $("#soundBtn").hidden = true;
-  $("#lockBtn").hidden = true;
+
   $("#alertBar").hidden = true;
   if ($("#authPass")) $("#authPass").value = "";
   if ($("#authPass2")) $("#authPass2").value = "";
@@ -1345,14 +1344,14 @@ function wire(){
     }
   });
 
-  $("#lockBtn").addEventListener("click", lock);
 
-  $("#soundBtn").addEventListener("click", () => {
+
+  $("#soundToggle")?.addEventListener("click", () => {
     soundOn = !soundOn;
     try { writeLS(SOUND_KEY, soundOn); } catch {}
+    if (soundOn) unlockAudio();
     renderSoundBtn();
-    if (soundOn){ unlockAudio(); playChime(); toast("تم تفعيل التنبيه"); }
-    else toast("تم تعطيل التنبيه");
+    toast(soundOn ? "تنبيهات المخزون مُفعّلة." : "تنبيهات المخزون موقوفة.");
   });
 
   $("#alertBar").addEventListener("click", () => {

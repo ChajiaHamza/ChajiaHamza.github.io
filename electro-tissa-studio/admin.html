@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261227a">
-<link rel="stylesheet" href="admin.css?v=20261227c">
+<link rel="stylesheet" href="admin.css?v=20261227d">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -28,10 +28,22 @@
       </span>
     </a>
     <div class="adm-hdr-act">
-      <span class="whoami" id="whoami" hidden></span>
-      <button type="button" class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="تنبيه الطلبات الجديدة" title="تنبيه الطلبات الجديدة" data-icon="bell" hidden></button>
+      <div class="adm-user">
+        <button type="button" class="whoami" id="whoami" hidden aria-haspopup="menu" aria-expanded="false" aria-label="قائمة المالك"></button>
+        <div class="adm-menu" id="userMenu" role="menu" aria-labelledby="whoami" hidden>
+          <div class="adm-menu-who">
+            <b id="userMenuName">المالك</b>
+            <span id="userMenuMail" dir="ltr"></span>
+          </div>
+          <button type="button" class="adm-menu-item" id="menuTeam" role="menuitem">
+            <span data-icon="users" aria-hidden="true"></span><span>الفريق والصلاحيات</span>
+          </button>
+          <button type="button" class="adm-menu-item is-out" id="signOutBtn" role="menuitem">
+            <span data-icon="arrow" aria-hidden="true"></span><span>خروج</span>
+          </button>
+        </div>
+      </div>
       <button type="button" class="icon-btn" id="installBtn" aria-label="تنزيل التطبيق" title="تنزيل التطبيق" data-icon="download"></button>
-      <button type="button" class="icon-btn" id="lockBtn" aria-label="قفل اللوحة" title="قفل اللوحة" data-icon="lock" hidden></button>
     </div>
   </div>
 </header>
@@ -500,11 +512,30 @@
         <span data-icon="alert" aria-hidden="true"></span>
         <span>بصراحة: هذه اللوحة ملفات ثابتة على الجهاز، فالحساب هنا قفل على الباب لا حساب على سيرفر. كلمة المرور لا تُحفظ كما تُكتب، بل بصمة مشفّرة (PBKDF2-SHA256) بملح عشوائي، ولكن من يفتح هذا المتصفح يستطيع قراءة بيانات المحل بأدواته. الصلاحيات هنا تحدد ما يظهر ويعمل في الشاشة، وتصبح حقيقية يوم تنتقل البيانات إلى قاعدة بيانات.</span>
       </p>
+      <div class="log-card">
+        <div class="log-head"><b>سجل الدخول والخروج</b><span>آخر 80 حركة على هذا الجهاز</span></div>
+        <div id="teamLog"></div>
+      </div>
+
     </div>
 
     <!-- ============ settings ============ -->
     <div class="adm-view" id="viewSettings" role="tabpanel" aria-labelledby="tabSettings" hidden>
       <div class="blk-head"><h2>إعدادات المتجر</h2><span class="blk-sub">تُطبَّق على واجهة المتجر</span></div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="bell" aria-hidden="true"></span>
+          <div>
+            <b>تنبيهات المخزون والطلبات</b>
+            <p>تنبيه صوتي واهتزاز عند وصول طلبية جديدة. يعمل ما دامت اللوحة مفتوحة على هذا الجهاز.</p>
+          </div>
+        </div>
+        <div class="set-row set-switch-row">
+          <span class="set-switch-lbl" id="soundStateLbl">مُفعّل</span>
+          <button type="button" class="switch" id="soundToggle" role="switch" aria-checked="true" aria-label="تنبيهات المخزون والطلبات"><span></span></button>
+        </div>
+      </div>
 
       <div class="set-card">
         <div class="set-head">
@@ -988,13 +1019,13 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=20261227c"></script>
-<script src="admin.js?v=20261227c"></script>
-<script src="admin-plus.js?v=20261227c"></script>
-<script src="admin-picker.js?v=20261227c"></script>
-<script src="admin-inventory.js?v=20261227c"></script>
-<script src="admin-sales.js?v=20261227c"></script>
-<script src="admin-users.js?v=20261227c"></script>
+<script src="products.js?v=20261227d"></script>
+<script src="admin.js?v=20261227d"></script>
+<script src="admin-plus.js?v=20261227d"></script>
+<script src="admin-picker.js?v=20261227d"></script>
+<script src="admin-inventory.js?v=20261227d"></script>
+<script src="admin-sales.js?v=20261227d"></script>
+<script src="admin-users.js?v=20261227d"></script>
 <script>
 /* offline shell: the same service worker as the store, now covering the
    admin too, so the panel opens with no connection once it has loaded. */
