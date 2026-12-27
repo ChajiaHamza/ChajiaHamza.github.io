@@ -207,7 +207,7 @@ function tierTableHtml(p, q){
       <b>${money(b.price)}</b>
     </div>`).join("");
   return `<div class="tier-table">
-    <h4>${ico("box")}<span>${t("tier.whole", "ثمن الجملة")}</span><i>${t("tier.hint", "الثمن كينقص مع الكمية")}</i></h4>
+    <h4>${ico("box")}<span>${t("tier.whole", "ثمن الجملة")}</span><i>${t("tier.hint", "ينخفض السعر مع الكمية")}</i></h4>
     ${rows}
     <div class="tier-sum"><span>${t("tier.total", "المجموع")} · ${n} ${t("unit", "قطعة")}</span><b>${money(t2.price * n)}</b></div>
   </div>`;
@@ -689,7 +689,7 @@ function relatedHtml(p){
   if (!list.length) return "";
   return `<section class="rel">
     <div class="rel-head">
-      <h2 class="rel-t">${t("rel", "شفتي هادو")}</h2>
+      <h2 class="rel-t">${t("rel", "منتجات قد تعجبك")}</h2>
       <a class="rel-all" href="#/">${t("rel.all", "شوف كلشي")}${ico("chevron")}</a>
     </div>
     <div class="rel-rail">${list.map(x => {
@@ -812,12 +812,12 @@ function shipBarHtml(total){
   const pct = Math.min(100, Math.round((total / free) * 100));
   if (left === 0){
     return `<div class="ship-bar is-done">
-      <div class="ship-row"><span>${ico("check")}${t("ship.done", "وصلت للشحن المجاني")}</span><b>${money(total)}</b></div>
+      <div class="ship-row"><span>${ico("check")}${t("ship.done", "بلغت الشحن المجاني")}</span><b>${money(total)}</b></div>
       <div class="ship-track"><i style="width:100%"></i></div>
     </div>`;
   }
   return `<div class="ship-bar">
-    <div class="ship-row"><span>${t("ship.left", "باقي ليك")} <b>${money(left)}</b> ${t("ship.to", "وتوصل للشحن المجاني")}</span><b>${pct}%</b></div>
+    <div class="ship-row"><span>${t("ship.left", "يتبقّى لك")} <b>${money(left)}</b> ${t("ship.to", "للوصول إلى الشحن المجاني")}</span><b>${pct}%</b></div>
     <div class="ship-track"><i style="width:${pct}%"></i></div>
   </div>`;
 }

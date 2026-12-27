@@ -551,7 +551,7 @@ function renderProducts(){
 
   const box = $("#prodList");
   if (!products.length){
-    box.innerHTML = `<div class="adm-empty">${ico("box")}<b>لا توجد منتجات في المتجر</b><p>أضف منتجًا جديدًا، أو استعد منتجات النموذج الأصلية من أسفل الصفحة.</p></div>`;
+    box.innerHTML = `<div class="adm-empty">${ico("box")}<b>لا توجد منتجات في المتجر</b><p>أضف منتجك الأول من زر «منتج جديد» أعلاه.</p></div>`;
     paintIcons(box);
     return;
   }
@@ -961,8 +961,8 @@ function paintShipHint(v){
   const el = $("#setShipHint");
   if (!el) return;
   el.textContent = v > 0
-    ? `الشحن المجاني كيبدا من ${money(v)}. الشريط كيتعمّر فالسلة حتى يوصل لهاد المبلغ.`
-    : "الشحن المجاني مطفي: شريط التقدّم ما كيبانش فالسلة.";
+    ? `الشحن المجاني يبدأ من ${money(v)}. يمتلئ الشريط في السلة حتى يبلغ هذا المبلغ.`
+    : "الشحن المجاني موقوف: لا يظهر شريط التقدّم في السلة.";
 }
 function renderSettings(){
   const input = $("#setShipFree");
@@ -1064,11 +1064,11 @@ function paintTierState(){
   const box = $("#tierBox");
   if (box) box.classList.toggle("is-off", !on);
   const txt = $("#tierSwTxt");
-  if (txt) txt.textContent = on ? "شغّال" : "مطفي";
+  if (txt) txt.textContent = on ? "مُفعّل" : "موقوف";
   const hint = $("#tierHint");
   if (hint) hint.textContent = on
-    ? "الثمن كيتبدل حسب الكمية فالكارط، صفحة المنتج والسلة. الشرائح مرتبة من الصغيرة للكبيرة."
-    : "ثمن الجملة مطفي لهاد المنتج: كيبان غير الثمن العادي.";
+    ? "الثمن يتغيّر حسب الكمية في بطاقة المنتج وصفحة المنتج والسلة. الشرائح مرتبة من الصغيرة إلى الكبيرة."
+    : "ثمن الجملة موقوف لهذا المنتج: يظهر الثمن العادي فقط.";
 }
 
 function submitForm(e){
@@ -1257,6 +1257,37 @@ function exportBackup(){
     return;
   }
   setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+/* ---------------- demo data ---------------- */
+/* Everything the demo filled in lives under these keys. The catalogue is
+   written as an empty list, not removed: a missing key would bring the demo
+   products back. Settings, the owner code and the team are left alone. */
+async function wipeDemoData(){
+  if (typeof can === "function" && !can("delete")){ toast("لا تملك صلاحية حذف السجلات."); return; }
+  const ok = await askConfirm(
+    "حذف البيانات التجريبية",
+    "سيُحذف كل ما في هذه اللوحة على هذا الجهاز: المنتجات وكمياتها وأرقامها التسلسلية، الطلبات، المبيعات، التقسيط، المشتريات، العملاء، رموز الخصم، الحزم، والسلة. لا يمكن التراجع.",
+    "حذف الكل"
+  );
+  if (!ok) return;
+  try {
+    writeLS(ADMIN_KEY, []);            /* an empty catalogue keeps the demo list away */
+    ["et3-orders", "et3-sales", "et3-installments", "et3-purchases", "et3-codes", "et3-bundles"].forEach(k => writeLS(k, []));
+    writeLS("et3-cart", {});
+    localStorage.removeItem("et3-customer");
+    localStorage.removeItem("et3-counter");
+    localStorage.removeItem("et3-bulk-undo");
+  } catch {
+    toast("تعذّر الحذف: المتصفح منع الكتابة في مساحة التخزين.");
+    return;
+  }
+  products = [];
+  orders = [];
+  seenCodes = new Set();
+  renderAll();
+  switchTab("stats");
+  toast("حُذفت البيانات التجريبية. اللوحة فارغة وجاهزة لبيانات المحل.");
 }
 
 /* ---------------- order actions ---------------- */
@@ -1525,6 +1556,8 @@ function wire(){
   });
 
   $("#exportBtn").addEventListener("click", exportBackup);
+  const wipeBtn = $("#wipeBtn");
+  if (wipeBtn) wipeBtn.addEventListener("click", wipeDemoData);
 
   $("#confirm").addEventListener("click", e => {
     if (e.target.closest("#cYes")){ answerConfirm(true); return; }
