@@ -20,7 +20,10 @@
   .adm-hdr-act{gap:6px}
 }
 @media (max-width:380px){ .adm-hdr .brand-txt i{display:none} }
-@media (max-width:360px){ .adm-hdr .brand-txt b{font-size:12px; max-width:104px} }
+@media (max-width:360px){
+  .adm-hdr .brand{flex:0 1 auto; min-width:0}
+  .adm-hdr .brand-txt b{font-size:12px; max-width:none}
+}
 
 /* owner menu */
 .adm-user{position:relative}
