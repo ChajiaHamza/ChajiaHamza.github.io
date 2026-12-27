@@ -1070,7 +1070,14 @@ function buildMessage(v, code){
     const p = byId(id);
     return `• ${q} × ${p.name}`;
   });
-  const total = fr ? `Total : ${cartPayable()} DH` : `المجموع: ${money(cartPayable())}`;
+  const d = discountInfo();
+  const used = !!(d && d.state === "ok");
+  const totalLines = used
+    ? [
+        fr ? `Total après réduction : ${cartPayable()} DH` : `المجموع بعد التخفيض: ${money(cartPayable())}`,
+        fr ? `Code de réduction utilisé : "${d.code}"` : `تم استخدام كود التخفيض "${d.code}"`
+      ]
+    : [ fr ? `Total : ${cartPayable()} DH` : `المجموع: ${money(cartPayable())}` ];
   const codeLine = fr ? `N° de commande : ${code}` : `رقم الطلب: ${code}`;
   const who = [
     (fr ? "Nom : " : "الاسم: ") + v.name,
@@ -1083,7 +1090,7 @@ function buildMessage(v, code){
     "",
     ...items,
     "",
-    total,
+    ...totalLines,
     codeLine,
     "",
     ...who
