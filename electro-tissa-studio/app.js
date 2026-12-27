@@ -1065,34 +1065,29 @@ function nextCode(){
 }
 
 function buildMessage(v, code){
-  const lines = cartLines().map(([id, q]) => {
+  const fr = lang === "fr";
+  const items = cartLines().map(([id, q]) => {
     const p = byId(id);
-    return `• ${p.name} × ${q} = ${money(lineTotal(p, q))}`;
+    return `• ${q} × ${p.name}`;
   });
-  const subT = cartTotal();
-  const d = discountInfo();
-  const used = d && d.state === "ok";
+  const total = fr ? `Total : ${cartPayable()} DH` : `المجموع: ${money(cartPayable())}`;
+  const codeLine = fr ? `N° de commande : ${code}` : `رقم الطلب: ${code}`;
+  const who = [
+    (fr ? "Nom : " : "الاسم: ") + v.name,
+    (fr ? "Téléphone : " : "الهاتف: ") + v.phone,
+    (fr ? "Ville : " : "المدينة: ") + v.city,
+    (fr ? "Adresse : " : "العنوان: ") + v.addr
+  ];
   return [
-    t("msg.title", "*طلب جديد من موقع ") + `${CONFIG.name}*`,
+    fr ? "Nouvelle commande depuis le site" : "طلب جديد من الموقع",
     "",
-    ...lines,
+    ...items,
     "",
-    t("msg.sub", "المجموع الفرعي: ") + money(subT),
-    t("msg.deliv", "التوصيل: يُؤكَّد عبر واتساب"),
-    used ? t("msg.code", "رمز الخصم: ") + d.code : "",
-    used ? t("msg.disc", "الخصم: − ") + money(d.amount) : "",
-    appliedBundle() ? t("msg.bundle", "عرض الحزمة: − ") + money(bundleSaving()) : "",
-    t("msg.total", "المجموع: ") + money(cartPayable()),
+    total,
+    codeLine,
     "",
-    t("msg.name", "الاسم: ") + v.name,
-    t("msg.phone", "الهاتف: ") + v.phone,
-    t("msg.city", "المدينة: ") + v.city,
-    t("msg.addr", "العنوان: ") + v.addr,
-    v.note ? t("msg.note", "ملاحظة: ") + v.note : "",
-    "",
-    t("msg.code2", "رقم الطلب: ") + code,
-    t("msg.foot", "— من موقع المتجر")
-  ].filter(l => l !== "").join("\n");
+    ...who
+  ].join("\n");
 }
 
 function waOpen(msg){
