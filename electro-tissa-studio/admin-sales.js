@@ -42,7 +42,7 @@ function readInstallments(){
 }
 function saveInstallments(list){
   try { writeLS(INST_KEY, list); return true; }
-  catch { toast("تعذّر حفظ مبيعات التقسيط في هذا المتصفح."); return false; }
+  catch { toast("تعذّر حفظ الديون في هذا المتصفح."); return false; }
 }
 const paidOf = s => s.payments.reduce((a, p) => a + p.amount, 0);
 const dueOf = s => Math.max(0, s.total - paidOf(s));
@@ -219,7 +219,7 @@ function renderSales(){
       </div>
       <div class="sale-acts">
         <button type="button" class="mini" data-invoice="${esc(s.id)}">${ico("copy")}<span>فاتورة</span></button>
-        ${s.kind === "installment" ? `<button type="button" class="mini" data-goto-inst>${ico("wallet")}<span>التقسيط</span></button>` : ""}
+        ${s.kind === "installment" ? `<button type="button" class="mini" data-goto-inst>${ico("wallet")}<span>الديون</span></button>` : ""}
       </div>
     </article>`;
   }).join("");
@@ -513,7 +513,7 @@ function renderInstallments(){
   const stn = $("#statDebtN");
   if (stn) stn.textContent = openList.length
     ? `${countOf(openList.length, "بيع واحد", "بيعان", "مبيعات", "بيعًا")} على ${countOf(people.size, "عميل واحد", "عميلين", "عملاء", "عميلًا")}`
-    : "لا توجد مبيعات بالتقسيط بعد";
+    : "لا توجد ديون بعد";
 
   const chips = $("#instFilters");
   if (chips){
@@ -527,13 +527,13 @@ function renderInstallments(){
   const list = instList();
   const cnt = $("#instCount");
   if (cnt) cnt.textContent = all.length === 0
-    ? "لا توجد مبيعات بالتقسيط بعد"
+    ? "لا توجد ديون بعد"
     : `${list.length} من ${countOf(all.length, "بيع واحد", "بيعين", "مبيعات", "بيعًا")}`;
 
   if (!list.length){
     box.innerHTML = all.length
       ? `<div class="adm-empty">${ico("wallet")}<b>لا يوجد بيع بهذا الوصف</b><p>جرّب اسمًا أو رقمًا آخر، أو غيّر التصفية.</p></div>`
-      : `<div class="adm-empty">${ico("wallet")}<b>لا توجد مبيعات بالتقسيط بعد</b><p>سجّل بيعًا بالتقسيط: الزبون، الهاتف، المبلغ، وما دفعه الآن. يبقى الباقي ظاهرًا هنا حتى يُسدَّد.</p></div>`;
+      : `<div class="adm-empty">${ico("wallet")}<b>لا توجد ديون بعد</b><p>سجّل دَينًا: الزبون، الهاتف، المبلغ، وما دفعه الآن. يبقى الباقي ظاهرًا هنا حتى يُسدَّد.</p></div>`;
     paintIcons(box);
     return;
   }

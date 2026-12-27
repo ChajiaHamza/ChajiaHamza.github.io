@@ -965,9 +965,9 @@ body.perm-no-delete [data-delcode]{display:none !important}
   .log-when{flex:none}
 }
 
-/* batch e/f, kept on top of the team batch: the team view's two password fields
-   used to force a 568px grid track (main overflow-x:clip then cut the left of
-   every card on a phone). Do not drop these. */
+/* batch e/f, kept on top of every builder batch: the team view's two password
+   fields used to force a 568px grid track (main overflow-x:clip then cut the
+   left of every card on a phone). Do not drop these. */
 .adm-view{grid-template-columns:minmax(0,1fr)}
 .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .row2 .fld input{min-width:0; width:100%}

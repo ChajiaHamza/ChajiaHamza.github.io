@@ -75,10 +75,23 @@ function writeLS(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const SHIP_FREE_DEFAULT = 15000;
 function readSettings(){
   const raw = readLS(SETTINGS_KEY, null);
-  if (!raw || typeof raw !== "object") return { shipFree: SHIP_FREE_DEFAULT };
+  if (!raw || typeof raw !== "object") return { shipFree: SHIP_FREE_DEFAULT, closed: false };
   const v = Number(raw.shipFree);
-  if (!Number.isFinite(v) || v < 0) return { shipFree: SHIP_FREE_DEFAULT };
-  return { shipFree: Math.round(v) };
+  return {
+    shipFree: Number.isFinite(v) && v >= 0 ? Math.round(v) : SHIP_FREE_DEFAULT,
+    closed: raw.closed === true
+  };
+}
+/* the owner can pause orders from the panel; browsing stays open */
+function storeClosed(){ return readSettings().closed === true; }
+function closedNotice(){
+  return `<div class="shop-closed" role="status">
+    <span class="sc-ico" aria-hidden="true">${ico("info")}</span>
+    <div>
+      <b>المتجر مغلق مؤقتًا</b>
+      <p>الطلبات متوقفة الآن. يمكنك تصفّح المنتجات والأسعار، ويعود الطلب عندما يفتح المتجر أبوابه من جديد.</p>
+    </div>
+  </div>`;
 }
 
 /* ---------------- product store ---------------- */
@@ -483,6 +496,7 @@ function toast(msg){
 /* ---------------- cart ops ---------------- */
 function addToCart(id, qty){
   const p = byId(id); if (!p) return;
+  if (storeClosed()){ toast("المتجر مغلق مؤقتًا — الطلبات متوقفة الآن."); return; }
   if (soldOut(p)){ toast("نفدت الكمية"); return; }
   const n = Math.max(Number(qty) || p.min, p.min);
   cart[id] = Math.min(n, p.stock);
@@ -826,6 +840,14 @@ function shipBarHtml(total){
 function renderCart(){
   const view = $("#view-cart");
   const lines = cartLines();
+  if (storeClosed()){
+    view.innerHTML = `<div class="wrap">
+      <div class="page-head"><div><h1>${t("cart.t", "سلة الطلبات")}</h1><p class="sub">${t("cart.paused", "الطلبات متوقفة مؤقتًا")}</p></div></div>
+      ${closedNotice()}
+      <div style="margin-top:18px"><a class="btn btn-primary" href="#/">${ico("arrow")}<span>${t("products", "المنتجات")}</span></a></div>
+    </div>`;
+    return;
+  }
   if (!lines.length){
     cartSummaryOpen = false;
     view.innerHTML = `
@@ -937,6 +959,14 @@ function focusCartSummary(){
 function renderCheckout(){
   const view = $("#view-checkout");
   const lines = cartLines();
+  if (storeClosed()){
+    view.innerHTML = `<div class="wrap">
+      <div class="page-head"><div><h1>${t("co.t", "إتمام الطلب")}</h1><p class="sub">${t("cart.paused", "الطلبات متوقفة مؤقتًا")}</p></div></div>
+      ${closedNotice()}
+      <div style="margin-top:18px"><a class="btn btn-primary" href="#/">${ico("arrow")}<span>${t("products", "المنتجات")}</span></a></div>
+    </div>`;
+    return;
+  }
   if (!lines.length){ location.hash = "#/cart"; return; }
   const saved = readLS("et3-customer", {});
   view.innerHTML = `
@@ -1064,6 +1094,7 @@ function waOpen(msg){
 
 function submitOrder(e){
   e.preventDefault();
+  if (storeClosed()){ toast("المتجر مغلق مؤقتًا — لا تُقبل طلبات جديدة الآن."); return; }
   const v = validateCo();
   if (!v){ toast("يرجى إدخال المعلومات المطلوبة"); $(".fld.is-bad input")?.focus(); return; }
   const code = nextCode();
@@ -1571,7 +1602,18 @@ function wireEvents(){
 }
 
 /* ---------------- boot ---------------- */
+function paintClosedBanner(){
+  const host = document.querySelector("main") || document.body;
+  if (!storeClosed()){ document.querySelectorAll(".shop-closed").forEach(n => n.remove()); return; }
+  if (document.querySelector(".shop-closed")) return;
+  const wrap = document.createElement("div");
+  wrap.innerHTML = closedNotice();
+  const first = host.firstElementChild;
+  if (first) host.insertBefore(wrap.firstElementChild, first); else host.appendChild(wrap.firstElementChild);
+}
+
 function boot(){
+  paintClosedBanner();
   $("#year").textContent = String(new Date().getFullYear());
   paintIcons();
   loadCart();

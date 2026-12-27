@@ -237,6 +237,29 @@ let prodSort = "featured";
 let period = "week";
 let soundOn = true;
 let seenCodes = null;
+
+/* new orders the owner has not looked at yet: they survive a reload */
+const SEEN_KEY = "et3-orders-seen";
+const BASE_TITLE = document.title;
+function readSeen(){
+  const raw = readLS(SEEN_KEY, []);
+  return new Set(Array.isArray(raw) ? raw.map(String) : []);
+}
+function saveSeen(set){
+  try { writeLS(SEEN_KEY, [...set].slice(-400)); } catch {}
+}
+function unseenOrders(){
+  const seen = readSeen();
+  return orders.filter(o => stKey(o) === "new" && !seen.has(String(o.code)));
+}
+function markOrdersSeen(){
+  const seen = readSeen();
+  orders.filter(o => stKey(o) === "new").forEach(o => seen.add(String(o.code)));
+  saveSeen(seen);
+}
+function paintTitleBadge(n){
+  document.title = n > 0 ? `(${n > 9 ? "9+" : n}) ${BASE_TITLE}` : BASE_TITLE;
+}
 let pollT = null;
 let audioCtx = null;
 
@@ -273,7 +296,8 @@ const liveOrders = () => orders.filter(o => stKey(o) !== "cancel");
 
 /* ---------------- badges ---------------- */
 function renderBadges(){
-  const nw = orders.filter(o => stKey(o) === "new").length;
+  const nw = unseenOrders().length;
+  paintTitleBadge(nw);
   const oos = products.filter(soldOut).length;
   const bo = $("#badgeOrders"), bs = $("#badgeStock");
   if (bo){ bo.hidden = nw === 0; bo.textContent = nw > 9 ? "9+" : String(nw); }
@@ -642,7 +666,7 @@ function switchTab(name){
     if (on && b.scrollIntoView) b.scrollIntoView({ inline: "center", block: "nearest" });
   });
   try { sessionStorage.setItem(TAB_KEY, name); } catch {}
-  if (name === "orders"){ orders = loadOrders(); renderOrders(); renderBadges(); }
+  if (name === "orders"){ orders = loadOrders(); renderOrders(); markOrdersSeen(); renderBadges(); }
   if (name === "stats"){ renderStats(); if (typeof renderDashProfit === "function") renderDashProfit(); }
   if (name === "products"){ products = currentProducts(); renderProducts(); renderBadges(); }
   if (name === "inventory"){
@@ -666,6 +690,11 @@ function switchTab(name){
 }
 
 /* ---------------- sound + new order alert ---------------- */
+document.addEventListener("pointerdown", function armAudio(){
+  unlockAudio();
+  document.removeEventListener("pointerdown", armAudio);
+}, { passive: true });
+
 function unlockAudio(){
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -739,6 +768,7 @@ function unlock(){
   orders = loadOrders();
   seenCodes = new Set(orders.map(o => o.code));
   renderSoundBtn();
+  renderBadges();
   let savedTab = "stats";
   try { savedTab = sessionStorage.getItem(TAB_KEY) || "stats"; } catch {}
   renderAll();
@@ -977,9 +1007,25 @@ const SETTINGS_KEY = "et3-settings";
 const SHIP_FREE_DEFAULT = 15000;
 function readStoreSettings(){
   const raw = readLS(SETTINGS_KEY, null);
-  if (!raw || typeof raw !== "object") return { shipFree: SHIP_FREE_DEFAULT };
+  if (!raw || typeof raw !== "object") return { shipFree: SHIP_FREE_DEFAULT, closed: false };
   const v = Number(raw.shipFree);
-  return { shipFree: Number.isFinite(v) && v >= 0 ? Math.round(v) : SHIP_FREE_DEFAULT };
+  return {
+    shipFree: Number.isFinite(v) && v >= 0 ? Math.round(v) : SHIP_FREE_DEFAULT,
+    closed: raw.closed === true
+  };
+}
+function saveStoreSettings(next){
+  try { writeLS(SETTINGS_KEY, Object.assign({}, readStoreSettings(), next)); return true; }
+  catch { toast("تعذّر الحفظ في هذا المتصفح."); return false; }
+}
+function paintStoreOpen(){
+  const st = readStoreSettings();
+  const sw = $("#storeOpenToggle"), lbl = $("#storeOpenLbl");
+  if (sw){
+    sw.setAttribute("aria-checked", st.closed ? "true" : "false");
+    sw.classList.toggle("is-on", st.closed);
+  }
+  if (lbl) lbl.textContent = st.closed ? "المتجر مغلق مؤقتًا" : "المتجر مفتوح";
 }
 function paintShipHint(v){
   const el = $("#setShipHint");
@@ -989,6 +1035,7 @@ function paintShipHint(v){
     : "الشحن المجاني موقوف: لا يظهر شريط التقدّم في السلة.";
 }
 function renderSettings(){
+  paintStoreOpen();
   const input = $("#setShipFree");
   if (!input) return;
   const v = readStoreSettings().shipFree;
@@ -1367,6 +1414,13 @@ function wire(){
 
 
 
+  $("#storeOpenToggle")?.addEventListener("click", () => {
+    const st = readStoreSettings();
+    if (!saveStoreSettings({ closed: !st.closed })) return;
+    paintStoreOpen();
+    toast(st.closed ? "المتجر عاد مفتوحًا: الطلبات تُستقبل من جديد." : "أُغلق المتجر مؤقتًا: الطلبات متوقفة الآن.");
+  });
+
   $("#soundToggle")?.addEventListener("click", () => {
     soundOn = !soundOn;
     try { writeLS(SOUND_KEY, soundOn); } catch {}
@@ -1505,7 +1559,7 @@ function wire(){
   if (shipSave) shipSave.addEventListener("click", () => {
     const v = Math.round(Number($("#setShipFree").value) || 0);
     if (!Number.isFinite(v) || v < 0){ toast("اكتب مبلغًا صحيحًا."); return; }
-    try { writeLS(SETTINGS_KEY, { shipFree: v }); } catch { toast("تعذّر الحفظ."); return; }
+    if (!saveStoreSettings({ shipFree: v })) return;
     paintShipHint(v);
     toast(v > 0 ? `الشحن المجاني من ${money(v)}` : "طُفّي الشحن المجاني");
   });

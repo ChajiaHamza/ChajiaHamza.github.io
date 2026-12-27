@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261227a">
-<link rel="stylesheet" href="admin.css?v=20261227i">
+<link rel="stylesheet" href="admin.css?v=20261227j">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -90,7 +90,7 @@
         </button>
         <button type="button" class="adm-tab" id="tabInstallments" role="tab" aria-selected="false" aria-controls="viewInstallments" data-tab="installments">
           <span class="tb-ico" data-icon="wallet" aria-hidden="true"></span>
-          <span class="tb-t">التقسيط</span>
+          <span class="tb-t">الديون</span>
           <span class="tb-badge warn" id="badgeInst" hidden>0</span>
         </button>
         <button type="button" class="adm-tab" id="tabProducts" role="tab" aria-selected="false" aria-controls="viewProducts" data-tab="products">
@@ -183,7 +183,7 @@
         </div>
         <button type="button" class="stat tap" id="statDebtCard" data-goto="installments">
           <b id="statDebt">0 <i>د.م</i></b>
-          <span id="statDebtN">لا توجد مبيعات بالتقسيط بعد</span>
+          <span id="statDebtN">لا توجد ديون بعد</span>
         </button>
       </div>
 
@@ -425,10 +425,10 @@
 
       <div class="search-box">
         <span data-icon="search" aria-hidden="true"></span>
-        <input id="instQ" type="search" placeholder="ابحث بالاسم أو رقم الهاتف" aria-label="البحث في مبيعات التقسيط" autocomplete="off">
+        <input id="instQ" type="search" placeholder="ابحث بالاسم أو رقم الهاتف" aria-label="البحث في الديون" autocomplete="off">
       </div>
 
-      <div class="chips" id="instFilters" role="group" aria-label="تصفية مبيعات التقسيط"></div>
+      <div class="chips" id="instFilters" role="group" aria-label="تصفية الديون"></div>
       <div class="list-head"><p class="sub" id="instCount"></p></div>
       <div class="debts" id="instList" aria-live="polite"></div>
 
@@ -523,6 +523,20 @@
     <!-- ============ settings ============ -->
     <div class="adm-view" id="viewSettings" role="tabpanel" aria-labelledby="tabSettings" hidden>
       <div class="blk-head"><h2>إعدادات المتجر</h2><span class="blk-sub">تُطبَّق على واجهة المتجر</span></div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="lock" aria-hidden="true"></span>
+          <div>
+            <b>إغلاق المتجر مؤقتًا</b>
+            <p>يوقف استقبال الطلبات وإتمام الشراء في المتجر، ويظهر للزوار إشعار أن المتجر مغلق مؤقتًا. تبقى المنتجات معروضة للتصفّح، وتبقى اللوحة تعمل كالمعتاد.</p>
+          </div>
+        </div>
+        <div class="set-row set-switch-row">
+          <span class="set-switch-lbl" id="storeOpenLbl">المتجر مفتوح</span>
+          <button type="button" class="switch" id="storeOpenToggle" role="switch" aria-checked="false" aria-label="إغلاق المتجر مؤقتًا"><span></span></button>
+        </div>
+      </div>
 
       <div class="set-card">
         <div class="set-head">
@@ -887,7 +901,7 @@
       </div>
       <div class="fld"><label for="saleNote">ملاحظة</label><input id="saleNote" autocomplete="off"></div>
       <label class="chk"><input type="checkbox" id="salePrint"><span>اطبع الوصل بعد الحفظ</span></label>
-      <p class="hint">البيع هنا يخصم من المخزون مباشرة. الباقي على الزبون يُسجّل في قسم «التقسيط».</p>
+      <p class="hint">البيع هنا يخصم من المخزون مباشرة. الباقي على الزبون يُسجّل في قسم «الديون».</p>
       <p class="modal-err" id="saleErr" hidden></p>
       <div class="adm-form-act">
         <button class="btn btn-primary btn-block" type="submit" id="saleSave" disabled>حفظ البيع</button>
@@ -1033,13 +1047,13 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=20261227i"></script>
-<script src="admin.js?v=20261227i"></script>
-<script src="admin-plus.js?v=20261227i"></script>
-<script src="admin-picker.js?v=20261227i"></script>
-<script src="admin-inventory.js?v=20261227i"></script>
-<script src="admin-sales.js?v=20261227i"></script>
-<script src="admin-users.js?v=20261227i"></script>
+<script src="products.js?v=20261227j"></script>
+<script src="admin.js?v=20261227j"></script>
+<script src="admin-plus.js?v=20261227j"></script>
+<script src="admin-picker.js?v=20261227j"></script>
+<script src="admin-inventory.js?v=20261227j"></script>
+<script src="admin-sales.js?v=20261227j"></script>
+<script src="admin-users.js?v=20261227j"></script>
 <script>
 /* offline shell: the same service worker as the store, now covering the
    admin too, so the panel opens with no connection once it has loaded. */
