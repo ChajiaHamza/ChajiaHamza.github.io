@@ -936,3 +936,10 @@ body.perm-no-delete [data-delcode]{display:none !important}
 .log-act.out{background:rgba(255,255,255,.06); color:var(--ink-3)}
 .log-when{font-size:10.5px; color:var(--ink-3); flex:none; font-variant-numeric:tabular-nums}
 .team-last{font-size:10.5px; color:var(--ink-3); margin-top:2px}
+
+/* batch e - keep every panel inside a phone width (360px): the owner card has two
+   password fields side by side, and their intrinsic width forced the whole team
+   view to 568px, so main overflow-x:clip cut the left of every card. */
+.adm-view{grid-template-columns:minmax(0,1fr)}
+.row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.row2 .fld input{min-width:0; width:100%}

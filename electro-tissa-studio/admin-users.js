@@ -282,6 +282,13 @@ function renderTeam(){
   const owner = ownerAccount();
   const ownerEmail = $("#ownerEmailNow");
   if (ownerEmail) ownerEmail.textContent = owner ? owner.email : "—";
+  const ownerLast = $("#ownerLastIn");
+  if (ownerLast){
+    const t = owner ? lastIn(owner.email) : 0;
+    ownerLast.textContent = "آخر دخول: " + (t ? logTime(t) : "لم يدخل بعد");
+  }
+  /* the access log is not part of the member list: draw it even when the owner is alone */
+  renderLog();
   const users = readAccounts().filter(a => !a.owner);
   if (!users.length){
     box.innerHTML = `<div class="adm-empty">${ico("users")}<b>لا يوجد أحد غيرك</b><p>أضف شخصًا ببريده وكلمة مروره، وحدّد ما يفتحه وما يغيّره.</p></div>`;
