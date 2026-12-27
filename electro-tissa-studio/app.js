@@ -23,6 +23,8 @@ const ICONS = {
   copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 6.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h.5"/>',
   share: '<path d="M12 16V4"/><path d="m8 8 4-4 4 4"/><path d="M5 14v4.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V14"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8.2v.1"/>',
+  boxCheck: '<path d="M3.6 8.4 12 4l8.4 4.4v7.2L12 20l-8.4-4.4z"/><path d="M3.6 8.4 12 12.8l8.4-4.4M12 12.8V20"/><circle cx="17.6" cy="16.6" r="4.1"/><path d="m15.8 16.6 1.3 1.3 2.2-2.4"/>',
+  truckGo: '<path d="M6.4 7.4h6.2v7.4H6.4z"/><path d="M12.6 9.6h2.6l2.6 2.4v2.8h-5.2z"/><circle cx="9" cy="16.4" r="1.4"/><circle cx="15.6" cy="16.4" r="1.4"/><path class="sp sp1" d="M3.4 9.2h1.8"/><path class="sp sp2" d="M2.6 12h2.2"/><path class="sp sp3" d="M3.8 14.8h1.6"/>',
   whatsapp: '<path d="M20 11.7a8 8 0 0 1-11.9 7L4 20l1.3-4A8 8 0 1 1 20 11.7Z"/><path d="M9.2 8.6c-.5.6-.4 1.7.4 2.8.8 1.1 2 1.9 2.8 1.9.8 0 1.2-.6 1.3-1l-1.6-.8-.7.6c-.5-.3-1.2-1-1.5-1.5l.6-.7-.7-1.6c-.4 0-.5 0-.6.3Z"/>',
   phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
   cable: '<path d="M6 3v5a2 2 0 0 0 2 2h1v11"/><path d="M18 21v-5a2 2 0 0 0-2-2h-1"/><path d="M4.5 3h3M16.5 21h3"/>',
@@ -324,7 +326,7 @@ function applyLang(){
   if (ann[0]) ann[0].textContent = fr ? FR.ann1 : "الطلب عبر واتساب المتجر";
   if (ann[1]) ann[1].textContent = fr ? FR.ann3 : "الدفع عند الاستلام";
   if (ann[2]) ann[2].textContent = fr ? "Garantie sur les produits" : "ضمان على المنتجات";
-  if (ann[3]) ann[3].textContent = fr ? "Livraison dans toutes les villes" : "توصيل لجميع المدن";
+  if (ann[3]) ann[3].textContent = fr ? "Livraison dans toutes les villes" : "التوصيل لجميع المدن";
   $$(".announce-in .announce-set").forEach((set, i) => {
     if (i > 0){ set.innerHTML = $$(".announce-in .announce-set")[0].innerHTML; set.setAttribute("aria-hidden", "true"); }
   });
@@ -1195,11 +1197,12 @@ function trackSteps(o){
   const st = orderStage(o);
   const reached = { new: 0, way: 1, done: 2, cancel: 0 }[st];
   const labels = [
-    "تم استلام طلبك",
-    "طلبك في الطريق",
-    "تم توصيل الطلب"
+    { label: "تم استلام طلبك", icon: "boxCheck" },
+    { label: "طلبك في الطريق", icon: "truckGo" },
+    { label: "تم توصيل الطلب", icon: "check" }
   ];
-  return labels.map((label, i) => ({
+  return labels.map(({ label, icon }, i) => ({
+    icon,
     label,
     state: st === "cancel" ? (i === 0 ? "is-cancelled" : "is-off") : (i < reached ? "is-done" : i === reached ? "is-now" : "is-next")
   }));
@@ -1213,13 +1216,13 @@ function trackOrderHtml(o){
   const waHref = `https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، أرغب في متابعة الطلب رقم " + o.code)}`;
   const head = st === "cancel"
     ? `<p class="track-state is-cancel">${ico("alert")}<span>تم إلغاء الطلب</span></p>`
-    : `<p class="track-state">${ico(st === "done" ? "check" : "parcel")}<span>${st === "done" ? "تم توصيل الطلب" : st === "way" ? "طلبك في الطريق" : "تم استلام طلبك"}</span></p>`;
+    : "";
   return `<div class="track-res">
     <div class="track-head"><b>${esc(o.code)}</b><span style="font-size:11px;color:var(--ink-3)">${esc(dt)}</span></div>
     <div style="font-size:12.5px;margin-top:4px">${esc(o.name)} · ${esc(o.city)}</div>
     ${head}
     <ol class="track-steps">
-      ${steps.map(x => `<li class="ts ${x.state}"><span class="ts-dot"></span><span class="ts-lbl">${esc(x.label)}</span></li>`).join("")}
+      ${steps.map(x => `<li class="ts ${x.state}"><span class="ts-ico">${ico(x.icon)}</span><span class="ts-lbl">${esc(x.label)}</span></li>`).join("")}
     </ol>
     <div class="track-items">
       ${o.items.map(i => `<div class="co-item"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.subtotal)}</b></div>`).join("")}

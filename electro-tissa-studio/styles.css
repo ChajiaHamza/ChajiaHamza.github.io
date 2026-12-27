@@ -385,17 +385,32 @@ input,select,textarea{font:inherit; color:inherit}
 .track-state.is-cancel svg{color:#FF8A6B}
 .track-steps{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:0}
 .track-steps .ts{position:relative; display:flex; align-items:center; gap:9px; margin:0; padding-block:5px; font-size:12px; line-height:1.5; color:var(--ink-3); max-width:none; text-align:start}
-.track-steps .ts-dot{position:relative; flex:none; width:9px; height:9px; border-radius:50%; background:transparent; border:1px solid var(--line-2)}
-.track-steps .ts:not(:last-child) .ts-dot::after{content:""; position:absolute; inset-inline-start:50%; top:11px; width:1px; height:13px; background:var(--line-2); transform:translateX(-50%)}
+.track-steps .ts{position:relative; display:flex; align-items:center; gap:8px; margin:0; padding-block:4px; font-size:12px; line-height:1.5; color:var(--ink-3); max-width:none; text-align:start}
+.track-steps .ts-ico{position:relative; flex:none; width:20px; height:20px; display:grid; place-items:center; color:var(--ink-3)}
+.track-steps .ts-ico svg{width:17px; height:17px}
+.track-steps .ts:not(:last-child) .ts-ico::after{content:""; position:absolute; inset-inline-start:50%; top:21px; width:1px; height:8px; background:var(--line-2); transform:translateX(-50%)}
 .track-steps .ts.is-done{color:var(--ink-2)}
-.track-steps .ts.is-done .ts-dot{background:var(--accent); border-color:var(--accent)}
-.track-steps .ts.is-done:not(:last-child) .ts-dot::after{background:var(--accent); opacity:.45}
+.track-steps .ts.is-done .ts-ico{color:var(--accent)}
+.track-steps .ts.is-done:not(:last-child) .ts-ico::after{background:var(--accent); opacity:.45}
 .track-steps .ts.is-now{color:var(--ink); font-weight:600}
-.track-steps .ts.is-now .ts-dot{background:var(--accent); border-color:var(--accent); box-shadow:0 0 0 3px rgba(201,243,79,.18)}
+.track-steps .ts.is-now .ts-ico{color:var(--accent)}
 .track-steps .ts.is-cancelled{color:#FF8A6B; font-weight:600}
-.track-steps .ts.is-cancelled .ts-dot{background:#FF8A6B; border-color:#FF8A6B}
-.track-steps .ts.is-off{opacity:.45}
-.track-steps .ts.is-next .ts-dot{border-style:dashed}
+.track-steps .ts.is-cancelled .ts-ico{color:#FF8A6B}
+.track-steps .ts.is-off{opacity:.4}
+.track-steps .ts.is-next .ts-ico{opacity:.6}
+/* the truck's speed lines: three short red dashes sliding back */
+.track-steps .sp{stroke:#FF5A4A; stroke-width:1.6; stroke-linecap:round}
+.track-steps .is-now .sp, .track-steps .is-done .sp{animation:speedLine 1.5s linear infinite}
+.track-steps .sp2{animation-delay:.18s}
+.track-steps .sp3{animation-delay:.36s}
+@keyframes speedLine{
+  0%   { transform:translateX(1.6px); opacity:.25; }
+  45%  { opacity:1; }
+  100% { transform:translateX(-1.6px); opacity:.25; }
+}
+@media (prefers-reduced-motion: reduce){
+  .track-steps .sp{animation:none}
+}
 .track-items{margin-top:12px; border-top:1px solid var(--line); padding-top:10px}
 .track-note{font-size:11px; color:var(--ink-3); margin-top:10px}
 
