@@ -404,9 +404,9 @@ input,select,textarea{font:inherit; color:inherit}
 .track-steps .sp2{animation-delay:.18s}
 .track-steps .sp3{animation-delay:.36s}
 @keyframes speedLine{
-  0%   { transform:translateX(1.3px); opacity:.25; }
+  0%   { transform:translateX(-1.3px); opacity:.25; }
   45%  { opacity:1; }
-  100% { transform:translateX(-1.3px); opacity:.25; }
+  100% { transform:translateX(1.3px); opacity:.25; }
 }
 @media (prefers-reduced-motion: reduce){
   .track-steps .sp{animation:none}
