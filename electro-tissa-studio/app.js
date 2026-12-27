@@ -320,10 +320,10 @@ function applyLang(){
   const setHtml = (sel, html) => { const el = $(sel); if (el) el.innerHTML = html; };
   const fr = lang === "fr";
   setText(".brand-txt i", fr ? FR["brand.sub"] : "بني ملال");
-  const ann = $$(".announce-in span:not(.sep):not(.dot)");
-  if (ann[0]) ann[0].textContent = fr ? FR.ann1 : "أسعار تجريبية للنموذج";
-  if (ann[1]) ann[1].textContent = fr ? FR.ann2 : "الطلب عبر واتساب المتجر";
-  if (ann[2]) ann[2].textContent = fr ? FR.ann3 : "الدفع عند الاستلام";
+  const ann = $$(".announce-in .announce-set:first-child span:not(.sep)");
+  if (ann[0]) ann[0].textContent = fr ? FR.ann1 : "الطلب عبر واتساب المتجر";
+  if (ann[1]) ann[1].textContent = fr ? FR.ann3 : "الدفع عند الاستلام";
+  $$(".announce-set").forEach((set, i) => { if (i > 0) set.setAttribute("aria-hidden", "true"); });
   setText("#trackBtn .lbl", fr ? FR.track : "تتبّع طلبك");
   setText(".hero .eyebrow", fr ? FR.eyebrow : "متجر هواتف وإكسسوارات · بني ملال");
   setHtml(".hero h1", fr ? FR.h1 : "كل ما يحتاجه الهاتف،<br><em>في مكان واحد.</em>");
@@ -331,7 +331,7 @@ function applyLang(){
   setText("#heroShopBtn span", fr ? FR.cta1 : "تسوّق الآن");
   setText("#heroTrackBtn span:last-child", fr ? FR.cta2 : "تتبّع طلبك");
   const facts = $$(".facts li span");
-  if (facts[0]) facts[0].textContent = fr ? FR.fact1 : "منتجات في النموذج";
+  if (facts[0]) facts[0].textContent = fr ? FR.fact1 : "منتج في المتجر";
   if (facts[1]) facts[1].textContent = fr ? FR.fact2 : "أقسام";
   if (facts[2]) facts[2].textContent = fr ? FR.fact3 : "طريقة الطلب";
   const factVals = $$(".facts li b");
@@ -353,13 +353,13 @@ function applyLang(){
     if (pEl) pEl.textContent = fr ? FR["noProd.d"] : "تُضاف المنتجات من لوحة التحكم، وتظهر هنا مباشرة.";
     if (btn) btn.textContent = fr ? FR["noProd.btn"] : "فتح لوحة التحكم"; }
   setText(".band h2", fr ? FR["band.t"] : "هل لديك سؤال عن منتج؟");
-  setText(".band p", fr ? FR["band.d"] : "تواصل مع المتجر مباشرة عبر واتساب. هذه الصفحة نموذج تجريبي — الأسعار والمتجر هما من يؤكدان كل شيء.");
+  setText(".band p", fr ? FR["band.d"] : "تواصل مع المتجر مباشرة عبر واتساب. المتجر يؤكد السعر والتوصيل قبل الإرسال.");
   setText("#askWaBtn span:last-child", fr ? FR["band.btn"] : "تواصل عبر واتساب");
   const fl = $$(".ftr-links a, .ftr-links button");
   if (fl[0]) fl[0].textContent = fr ? FR["ftr.home"] : "الرئيسية";
   if (fl[1]) fl[1].textContent = fr ? FR["ftr.products"] : "المنتجات";
   if (fl[2]) fl[2].textContent = fr ? FR["ftr.track"] : "تتبّع الطلب";
-  setText(".ftr-note p", fr ? FR["ftr.note"] : "الأسعار تجريبية، والمتجر يغيّرها كما يشاء. الطلبات تُرسل عبر واتساب.");
+  setText(".ftr-note p", fr ? FR["ftr.note"] : "الأسعار كما يعرضها المتجر، والطلبات تُرسل عبر واتساب.");
   setText(".ftr-note .copy", fr ? `© ${new Date().getFullYear()} ELECTRO TISSA — ${FR["ftr.copy"]}` : `© ${new Date().getFullYear()} ELECTRO TISSA — جميع الحقوق محفوظة`);
   const admLink = $('.ftr-note a[href="admin.html"]');
   if (admLink) admLink.textContent = fr ? FR["ftr.admin"] : "لوحة التحكم";
@@ -804,7 +804,7 @@ function renderProduct(id){
           <button class="btn btn-wa btn-block" type="button" data-wa-one="${p.id}">${ico("whatsapp")}<span>${t("quick", "طلب سريع عبر واتساب")}</span></button>`}
         </div>
 
-        <div class="pv-note" style="margin-top:16px">${ico("info")}<span>${t("demoNote", "الأسعار تجريبية في هذا النموذج. المتجر هو من يؤكد السعر والتوصيل عبر واتساب قبل الإرسال.")}</span></div>
+        <div class="pv-note" style="margin-top:16px">${ico("info")}<span>${t("demoNote", "المتجر هو من يؤكد السعر والتوصيل عبر واتساب قبل الإرسال.")}</span></div>
 
         ${bundleHtml(p)}
         ${relatedHtml(p)}
@@ -935,7 +935,7 @@ function renderCart(){
           </div>
           <p class="cart-step">${t("cart.step", "الخطوة التالية: الاسم والهاتف والعنوان، ثم إرسال الرسالة في واتساب.")}</p>
           <a class="btn btn-primary btn-block" href="#/checkout">${ico("arrow")}<span>${t("cart.confirm", "تأكيد الطلب")}</span></a>
-          <p class="note">${t("cart.note", "يُرسل الطلب عبر واتساب المتجر، ويؤكد المتجر السعر والتوصيل قبل الدفع. لا يوجد أي دفع إلكتروني في هذا النموذج.")}</p>
+          <p class="note">${t("cart.note", "يُرسل الطلب عبر واتساب المتجر، ويؤكد المتجر السعر والتوصيل قبل الدفع. الدفع عند الاستلام.")}</p>
           <button class="link-btn" type="button" data-go="#/">${t("cart.more", "عرض المزيد من المنتجات")}</button>
         </aside>` : ""}
       </div>
@@ -1084,7 +1084,7 @@ function buildMessage(v, code){
     v.note ? t("msg.note", "ملاحظة: ") + v.note : "",
     "",
     t("msg.code2", "رقم الطلب: ") + code,
-    t("msg.foot", "— من الموقع (نموذج تجريبي)")
+    t("msg.foot", "— من موقع المتجر")
   ].filter(l => l !== "").join("\n");
 }
 
@@ -1175,23 +1175,47 @@ function openMenu(){
       <button type="button" data-install>${ico("download")}<span>تنزيل التطبيق</span></button>
       <a href="https://wa.me/${CONFIG.wa}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>${t("menu.wa", "واتساب المتجر")} · <span class="ltr">${CONFIG.phoneDisplay}</span></span></a>
     </div>
-    <p class="note" style="margin-top:16px;font-size:11.5px;color:var(--ink-3)">${t("menu.note", "أسعار تجريبية للنموذج · الدفع عند الاستلام · الطلب عبر واتساب")}</p>`);
+    <p class="note" style="margin-top:16px;font-size:11.5px;color:var(--ink-3)">${t("menu.note", "الطلب عبر واتساب المتجر · الدفع عند الاستلام")}</p>`);
   $("#menuBtn")?.setAttribute("aria-expanded", "true");
+}
+
+function orderStage(o){
+  const k = String(o && o.status || "new");
+  if (k === "cancel") return "cancel";
+  if (k === "done") return "done";
+  if (k === "way") return "way";
+  return "new";
+}
+function trackSteps(o){
+  const st = orderStage(o);
+  const reached = { new: 0, way: 1, done: 2, cancel: 0 }[st];
+  const labels = [
+    "تم استلام طلبك",
+    "طلبك في الطريق",
+    "تم توصيل الطلب"
+  ];
+  return labels.map((label, i) => ({
+    label,
+    state: st === "cancel" ? (i === 0 ? "is-cancelled" : "is-off") : (i < reached ? "is-done" : i === reached ? "is-now" : "is-next")
+  }));
 }
 
 function trackOrderHtml(o){
   const dt = new Date(o.ts).toLocaleString("ar-MA", { dateStyle:"short", timeStyle:"short" });
   const sent = o.waSent === true;
+  const st = orderStage(o);
+  const steps = trackSteps(o);
   const waHref = `https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("السلام عليكم، أرغب في متابعة الطلب رقم " + o.code)}`;
+  const head = st === "cancel"
+    ? `<p class="track-state is-cancel">${ico("alert")}<span>تم إلغاء الطلب</span></p>`
+    : `<p class="track-state">${ico(st === "done" ? "check" : "parcel")}<span>${st === "done" ? "تم توصيل الطلب" : st === "way" ? "طلبك في الطريق" : "تم استلام طلبك"}</span></p>`;
   return `<div class="track-res">
     <div class="track-head"><b>${esc(o.code)}</b><span style="font-size:11px;color:var(--ink-3)">${esc(dt)}</span></div>
     <div style="font-size:12.5px;margin-top:4px">${esc(o.name)} · ${esc(o.city)}</div>
-    <div class="timeline">
-      <div class="tl done"><span class="pip"></span><span>${t("tr.t1", "أُنشئت رسالة الطلب على هذا الجهاز")}</span></div>
-      <div class="tl ${sent ? "done" : ""}"><span class="pip"></span><span>${sent ? t("tr.t2a", "أُرسلت الرسالة إلى المتجر عبر واتساب") : t("tr.t2b", "لم تُرسل الرسالة بعد — أرسلها في واتساب لإتمام الطلب")}</span></div>
-      <div class="tl"><span class="pip"></span><span>${t("tr.t3", "المتجر يؤكد السعر والتوصيل عبر واتساب")}</span></div>
-      <div class="tl"><span class="pip"></span><span>${t("tr.t4", "التوصيل")}</span></div>
-    </div>
+    ${head}
+    <ol class="track-steps">
+      ${steps.map(x => `<li class="ts ${x.state}"><span class="ts-dot"></span><span class="ts-lbl">${esc(x.label)}</span></li>`).join("")}
+    </ol>
     <div class="track-items">
       ${o.items.map(i => `<div class="co-item"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.subtotal)}</b></div>`).join("")}
       <div class="co-item" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span>${t("tr.total", "المجموع")}</span><b>${money(o.total)}</b></div>
@@ -1200,7 +1224,7 @@ function trackOrderHtml(o){
       ? `<p class="track-note" style="color:var(--ok)">${t("tr.marked", "سجّلت أن الرسالة أُرسلت. المتجر يؤكد الطلب والتوصيل عبر واتساب.")}</p>`
       : `<button class="btn btn-primary btn-block" type="button" style="margin-top:12px" data-mark-sent="${esc(o.code)}">${ico("check")}<span>${t("tr.mark", "أرسلتُ الرسالة في واتساب")}</span></button>
          <p class="track-note">${t("tr.markNote", "لا يصل الطلب إلى المتجر حتى ترسل الرسالة في واتساب. هذا الزر يحدّث الحالة هنا فقط.")}</p>`}
-    <p class="track-note">${t("tr.local", "هذه الحالة محفوظة في هذا المتصفح وحده. المتجر هو من يتابع التوصيل عبر واتساب.")}</p>
+    <p class="track-note">${t("tr.local", "هذه الحالة محفوظة في هذا المتصفح وحده، وتتبع حالة الطلب التي يسجّلها المتجر على هذا الجهاز.")}</p>
     <a class="btn btn-wa btn-block" style="margin-top:12px" href="${waHref}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>${t("tr.follow", "تابع عبر واتساب")}</span></a>
   </div>`;
 }
@@ -1450,7 +1474,7 @@ function wireEvents(){
         `• ${p.name} × ${q} = ${money(lineTotal(p, q))}`, "",
         t("msg.total", "المجموع: ") + money(lineTotal(p, q)),
         t("msg.deliv", "التوصيل: يُؤكَّد عبر واتساب"), "",
-        t("msg.foot", "— من الموقع (نموذج تجريبي)")
+        t("msg.foot", "— من موقع المتجر")
       ].join("\n");
       waOpen(msg);
       return;

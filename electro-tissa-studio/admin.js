@@ -1331,37 +1331,6 @@ function exportBackup(){
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-/* ---------------- demo data ---------------- */
-/* Everything the demo filled in lives under these keys. The catalogue is
-   written as an empty list, not removed: a missing key would bring the demo
-   products back. Settings, the owner code and the team are left alone. */
-async function wipeDemoData(){
-  if (typeof can === "function" && !can("delete")){ toast("لا تملك صلاحية حذف السجلات."); return; }
-  const ok = await askConfirm(
-    "حذف البيانات التجريبية",
-    "سيُحذف كل ما في هذه اللوحة على هذا الجهاز: المنتجات وكمياتها وأرقامها التسلسلية، الطلبات، المبيعات، التقسيط، المشتريات، العملاء، رموز الخصم، الحزم، والسلة. لا يمكن التراجع.",
-    "حذف الكل"
-  );
-  if (!ok) return;
-  try {
-    writeLS(ADMIN_KEY, []);            /* an empty catalogue keeps the demo list away */
-    ["et3-orders", "et3-sales", "et3-installments", "et3-purchases", "et3-codes", "et3-bundles"].forEach(k => writeLS(k, []));
-    writeLS("et3-cart", {});
-    localStorage.removeItem("et3-customer");
-    localStorage.removeItem("et3-counter");
-    localStorage.removeItem("et3-bulk-undo");
-  } catch {
-    toast("تعذّر الحذف: المتصفح منع الكتابة في مساحة التخزين.");
-    return;
-  }
-  products = [];
-  orders = [];
-  seenCodes = new Set();
-  renderAll();
-  switchTab("stats");
-  toast("حُذفت البيانات التجريبية. اللوحة فارغة وجاهزة لبيانات المحل.");
-}
-
 /* ---------------- order actions ---------------- */
 function setOrderStatus(code, key){
   if (!STATUS[key]) return;
@@ -1634,8 +1603,6 @@ function wire(){
   });
 
   $("#exportBtn").addEventListener("click", exportBackup);
-  const wipeBtn = $("#wipeBtn");
-  if (wipeBtn) wipeBtn.addEventListener("click", wipeDemoData);
 
   $("#confirm").addEventListener("click", e => {
     if (e.target.closest("#cYes")){ answerConfirm(true); return; }
