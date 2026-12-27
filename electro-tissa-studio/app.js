@@ -299,7 +299,7 @@ const FR = {
   "tr.t1": "Message de commande créé sur cet appareil", "tr.t2a": "Message envoyé à la boutique sur WhatsApp", "tr.t2b": "Message pas encore envoyé — envoyez-le sur WhatsApp",
   "tr.t3": "La boutique confirme le prix et la livraison sur WhatsApp", "tr.t4": "Livraison",
   "tr.marked": "Message marqué comme envoyé. La boutique confirme la commande sur WhatsApp.",
-  "tr.mark": "J'ai envoyé le message sur WhatsApp", "tr.markNote": "La commande n'arrive qu'après l'envoi du message. Ce bouton ne met à jour que cet écran.",
+  "tr.mark": "J'ai envoyé le message sur WhatsApp", "tr.markNote": "La commande n'arrive qu'après l'envoi du message.",
   "tr.local": "Cet état est enregistré dans ce navigateur seulement. La boutique suit la livraison sur WhatsApp.",
   "tr.follow": "Suivre sur WhatsApp", "tr.enter": "Entrez le numéro de commande et le téléphone.",
   "tr.none": "Aucune commande avec ce numéro et ce téléphone dans ce navigateur.", "tr.none.d": "Une commande créée sur un autre appareil n'apparaît pas ici. Suivez-la avec la boutique sur WhatsApp.",
@@ -1231,7 +1231,7 @@ function trackOrderHtml(o){
     ${sent
       ? `<p class="track-note" style="color:var(--ok)">${t("tr.marked", "سجّلت أن الرسالة أُرسلت. المتجر يؤكد الطلب والتوصيل عبر واتساب.")}</p>`
       : `<button class="btn btn-primary btn-block" type="button" style="margin-top:12px" data-mark-sent="${esc(o.code)}">${ico("check")}<span>${t("tr.mark", "أرسلتُ الرسالة في واتساب")}</span></button>
-         <p class="track-note">${t("tr.markNote", "لا يصل الطلب إلى المتجر حتى ترسل الرسالة في واتساب. هذا الزر يحدّث الحالة هنا فقط.")}</p>`}
+         <p class="track-note">${t("tr.markNote", "لا يصل الطلب إلى المتجر حتى ترسل الرسالة في واتساب.")}</p>`}
     <p class="track-note">${t("tr.local", "هذه الحالة محفوظة في هذا المتصفح وحده، وتتبع حالة الطلب التي يسجّلها المتجر على هذا الجهاز.")}</p>
     <a class="btn btn-wa btn-block" style="margin-top:12px" href="${waHref}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>${t("tr.follow", "تابع عبر واتساب")}</span></a>
   </div>`;
