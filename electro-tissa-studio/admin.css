@@ -761,8 +761,8 @@
 .team-acts{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
 .team-acts .mini{height:32px; font-size:11px}
 .team-acts .team-last{margin-inline-end:auto; margin-top:0; white-space:nowrap}
-.owner-acts{justify-content:flex-start; margin-top:12px}
-.owner-acts .btn{width:auto}
+.owner-acts{justify-content:flex-start; align-items:flex-start; margin-top:12px}
+.owner-acts .btn{width:auto; margin-top:12px}
 
 .chk{display:flex; align-items:flex-start; gap:8px; font-size:12px; color:var(--ink-2); cursor:pointer; line-height:1.5}
 .chk input{width:17px; height:17px; margin-top:2px; accent-color:var(--accent); flex-shrink:0}
