@@ -282,11 +282,10 @@ function renderTeam(){
   const owner = ownerAccount();
   const ownerEmail = $("#ownerEmailNow");
   if (ownerEmail) ownerEmail.textContent = owner ? owner.email : "—";
-  const ownerLast = $("#ownerLastIn");
-  if (ownerLast){
-    const t = owner ? lastIn(owner.email) : 0;
-    ownerLast.textContent = "آخر دخول: " + (t ? logTime(t) : "لم يدخل بعد");
-  }
+  const ownerSeen = $("#ownerLastSeen");
+  if (ownerSeen) ownerSeen.textContent = owner && lastIn(owner.email)
+    ? `آخر ظهور: ${logTime(lastIn(owner.email))}`
+    : "آخر ظهور: لم يدخل بعد";
   /* the access log is not part of the member list: draw it even when the owner is alone */
   renderLog();
   const users = readAccounts().filter(a => !a.owner);
@@ -308,8 +307,8 @@ function renderTeam(){
         ${u.tabs.length ? u.tabs.map(k => `<span class="inv-tag ok">${esc((TABS.find(t => t.k === k) || {}).t || k)}</span>`).join("") : `<span class="inv-tag none">لا يفتح أي شاشة</span>`}
       </div>
       <div class="team-caps">${capTags(u)}</div>
-      <p class="team-last">آخر دخول: ${lastIn(u.email) ? esc(logTime(lastIn(u.email))) : "لم يدخل بعد"}</p>
       <div class="team-acts">
+        <span class="team-last">آخر ظهور: ${lastIn(u.email) ? esc(logTime(lastIn(u.email))) : "لم يدخل بعد"}</span>
         <button type="button" class="mini" data-uedit>${ico("edit")}<span>تعديل</span></button>
         <button type="button" class="mini" data-utoggle>${u.on ? "إيقاف" : "تفعيل"}</button>
         <button type="button" class="mini danger" data-udel>${ico("trash")}<span>حذف</span></button>

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261227a">
-<link rel="stylesheet" href="admin.css?v=20261227g">
+<link rel="stylesheet" href="admin.css?v=20261227h">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -480,7 +480,6 @@
           <div>
             <b>حساب المدير</b>
             <p>البريد: <b class="ltr" id="ownerEmailNow">—</b> — هذا الحساب يفتح كل شيء.</p>
-            <p class="team-last" id="ownerLastIn"></p>
           </div>
         </div>
         <div class="row2">
@@ -494,7 +493,10 @@
           </div>
         </div>
         <p class="modal-err" id="ownPassErr" hidden></p>
-        <button class="btn btn-primary" type="button" id="ownPassSave">تغيير كلمة المرور</button>
+        <div class="team-acts owner-acts">
+          <span class="team-last" id="ownerLastSeen"></span>
+          <button class="btn btn-primary" type="button" id="ownPassSave">تغيير كلمة المرور</button>
+        </div>
       </div>
 
       <div class="list-head">
@@ -1031,13 +1033,13 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=20261227g"></script>
-<script src="admin.js?v=20261227g"></script>
-<script src="admin-plus.js?v=20261227g"></script>
-<script src="admin-picker.js?v=20261227g"></script>
-<script src="admin-inventory.js?v=20261227g"></script>
-<script src="admin-sales.js?v=20261227g"></script>
-<script src="admin-users.js?v=20261227g"></script>
+<script src="products.js?v=20261227h"></script>
+<script src="admin.js?v=20261227h"></script>
+<script src="admin-plus.js?v=20261227h"></script>
+<script src="admin-picker.js?v=20261227h"></script>
+<script src="admin-inventory.js?v=20261227h"></script>
+<script src="admin-sales.js?v=20261227h"></script>
+<script src="admin-users.js?v=20261227h"></script>
 <script>
 /* offline shell: the same service worker as the store, now covering the
    admin too, so the panel opens with no connection once it has loaded. */
