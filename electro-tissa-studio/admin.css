@@ -514,3 +514,265 @@
 .sw input:checked + .sw-ui::after{background:var(--accent); transform:translateX(16px)}
 [dir="rtl"] .sw input:checked + .sw-ui::after{transform:translateX(-16px)}
 .sw input:focus-visible + .sw-ui{outline:2px solid var(--accent); outline-offset:2px}
+
+/* ============================================================
+   phase three — stock, purchases, sales, installments, team
+   ============================================================ */
+
+/* who is signed in */
+.whoami{
+  display:inline-flex; align-items:center; gap:6px; max-width:190px;
+  font-size:11px; color:var(--ink-2); background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--r-pill); padding:4px 10px; white-space:nowrap; overflow:hidden;
+}
+.whoami svg{width:13px; height:13px; color:var(--accent); flex-shrink:0}
+.whoami span{overflow:hidden; text-overflow:ellipsis}
+@media (max-width:520px){ .whoami{max-width:120px} .whoami span{font-size:10px} }
+
+/* ten tabs: one scrollable row on phones, a 5 × 2 grid on wide screens */
+@media (min-width:700px){
+  .adm-tabs{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px}
+  .adm-tab{min-width:0; padding:7px 2px 6px}
+  .adm-tab .tb-t{font-size:11.5px}
+}
+
+.period-row.four{grid-template-columns:repeat(4,1fr)}
+.stat-grid.three{grid-template-columns:repeat(3,1fr)}
+.stat b i{font-style:normal; font-size:10.5px; font-weight:500; color:var(--ink-3)}
+#statProfit{color:var(--accent)}
+
+/* ---------- sales ---------- */
+.sales{display:grid; gap:9px}
+.sale-row{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md);
+  padding:12px 13px; display:grid; gap:9px;
+}
+.sale-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+.sale-who{display:grid; gap:2px; min-width:0}
+.sale-who b{font-size:13px; font-weight:600; overflow-wrap:anywhere}
+.sale-who span{font-size:10.5px; color:var(--ink-3); font-variant-numeric:tabular-nums}
+.sale-amt{display:grid; gap:1px; justify-items:end; text-align:end; flex-shrink:0}
+.sale-amt b{font-family:var(--font-d); font-size:14px; color:var(--ink); font-variant-numeric:tabular-nums}
+.sale-profit{font-size:10.5px; color:var(--ok); font-variant-numeric:tabular-nums}
+.sale-meta{display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:10.5px; color:var(--ink-3)}
+.sale-kind{font-size:9.5px; font-weight:700; padding:2px 8px; border-radius:var(--r-pill)}
+.sale-kind.k-order{background:rgba(130,175,255,.16); color:#9FC2FF}
+.sale-kind.k-installment{background:var(--accent-soft); color:var(--accent)}
+.sale-kind.k-counter{background:rgba(123,228,149,.15); color:var(--ok)}
+.sale-due{color:var(--accent); font-weight:600}
+.sale-acts{display:flex; gap:6px; flex-wrap:wrap}
+
+/* ---------- installments ---------- */
+.debt-hero-stats{display:flex; gap:18px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line)}
+.debt-hero-stats > div{display:grid; gap:1px}
+.debt-hero-stats b{font-family:var(--font-d); font-size:17px; color:var(--ink); font-variant-numeric:tabular-nums}
+.debt-hero-stats span{font-size:10.5px; color:var(--ink-3)}
+.debts{display:grid; gap:9px}
+.debt-row{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md);
+  padding:13px; display:grid; gap:9px;
+}
+.debt-row.is-open{border-color:rgba(201,243,79,.26)}
+.debt-row.is-done{opacity:.86}
+.debt-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+.debt-who{display:grid; gap:2px; min-width:0}
+.debt-who b{font-size:13.5px; font-weight:600; overflow-wrap:anywhere}
+.debt-who span{font-size:11px; color:var(--ink-3)}
+.debt-due{display:grid; gap:1px; justify-items:end; text-align:end; flex-shrink:0}
+.debt-due b{font-family:var(--font-d); font-size:16px; color:var(--accent); font-variant-numeric:tabular-nums}
+.debt-row.is-done .debt-due b{color:var(--ok)}
+.debt-due span{font-size:10px; color:var(--ink-3)}
+.debt-meta{display:grid; gap:4px; font-size:11px; color:var(--ink-2)}
+.debt-meta > span{display:flex; align-items:center; gap:6px; min-width:0; overflow-wrap:anywhere}
+.debt-meta svg{width:12.5px; height:12.5px; color:var(--ink-3); flex-shrink:0}
+.debt-bar{position:relative; height:6px; border-radius:999px; background:var(--surface-2); overflow:hidden}
+.debt-bar i{display:block; height:100%; background:linear-gradient(90deg,var(--accent-d),var(--accent)); border-radius:999px}
+.debt-bar em{position:absolute; inset-inline-end:0; top:-1.35em; font-style:normal; font-size:9.5px; color:var(--ink-3); font-variant-numeric:tabular-nums}
+.debt-note{font-size:11px; color:var(--ink-3); line-height:1.65; border-inline-start:2px solid var(--line-2); padding-inline-start:8px}
+.debt-acts{display:flex; flex-wrap:wrap; gap:6px}
+.debt-acts .mini{height:32px; font-size:11px}
+.debt-pay{display:grid; gap:9px; padding:10px; border:1px dashed var(--line-2); border-radius:var(--r-sm)}
+.debt-pay .fld input{height:40px}
+.debt-pay-acts{display:flex; gap:8px; flex-wrap:wrap}
+.debt-pay-acts .btn{flex:1 1 auto; height:40px}
+.debt-hist{display:grid; gap:6px; padding:10px; border:1px dashed var(--line-2); border-radius:var(--r-sm)}
+.pay-row{display:flex; align-items:center; gap:10px; font-size:11.5px; color:var(--ink-2); flex-wrap:wrap}
+.pay-row b{font-family:var(--font-d); color:var(--ink); font-variant-numeric:tabular-nums}
+.pay-note{color:var(--ink-3); font-size:10.5px}
+.pay-row .mini{margin-inline-start:auto}
+
+/* ---------- inventory ---------- */
+.inv-hero{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:1px; text-align:center;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); overflow:hidden;
+}
+.inv-hero > div{display:grid; gap:2px; padding:13px 6px}
+.inv-hero > div + div{border-inline-start:1px solid var(--line)}
+.inv-hero b{font-family:var(--font-d); font-size:21px; font-variant-numeric:tabular-nums; line-height:1.2}
+.inv-hero b.is-bad{color:var(--accent)}
+.inv-hero span{font-size:10px; color:var(--ink-3); line-height:1.35}
+
+.inv-row{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md);
+  padding:12px 13px; display:grid; gap:10px;
+}
+.inv-row.is-out{border-color:rgba(255,107,90,.3)}
+.inv-head{display:grid; grid-template-columns:56px minmax(0,1fr) auto; gap:11px; align-items:start}
+.inv-main{display:grid; gap:3px; min-width:0}
+.inv-qty{display:grid; justify-items:center; gap:0; min-width:52px; padding-inline-start:4px}
+.inv-qty b{font-family:var(--font-d); font-size:24px; line-height:1.05; font-variant-numeric:tabular-nums}
+.inv-qty span{font-size:9.5px; color:var(--ink-3)}
+.inv-qty.zero b{color:var(--bad)}
+.inv-tags{display:flex; flex-wrap:wrap; gap:4px; margin-top:2px}
+.inv-tag{
+  display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:600;
+  padding:2px 8px; border-radius:var(--r-pill); border:1px solid var(--line-2); color:var(--ink-2);
+}
+.inv-tag svg{width:11px; height:11px}
+.inv-tag.ok{color:var(--accent); border-color:rgba(201,243,79,.32); background:var(--accent-soft)}
+.inv-tag.warn{color:var(--accent); border-color:rgba(201,243,79,.32)}
+.inv-tag.bad{color:var(--bad); border-color:rgba(255,107,90,.34); background:rgba(255,107,90,.1)}
+.inv-tag.none{color:var(--ink-3); border-style:dashed}
+.inv-tag.cost{color:var(--ink-2)}
+.inv-acts{display:flex; flex-wrap:wrap; gap:6px}
+.inv-acts .mini{height:32px; font-size:11px}
+@media (max-width:520px){
+  .inv-acts{display:grid; grid-template-columns:1fr 1fr}
+  .inv-acts .mini{width:100%}
+  .inv-acts .mini:last-child{grid-column:1 / -1}
+}
+.inv-panel{display:grid; gap:10px; padding-top:4px; border-top:1px solid var(--line)}
+.inv-add{display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:end}
+.inv-add .fld{min-width:0}
+.inv-add .fld label{font-size:10.5px; color:var(--ink-3); margin-bottom:4px; display:block}
+.inv-add .fld input{height:40px; width:100%}
+.inv-add .btn{grid-column:1 / -1; height:40px}
+@media (min-width:560px){
+  .inv-add{grid-template-columns:1fr 1fr auto}
+  .inv-add .btn{grid-column:auto}
+}
+.unit-list{display:grid; gap:6px}
+.unit-row{
+  display:grid; grid-template-columns:1fr auto; grid-template-areas:"serial state" "warranty acts";
+  gap:5px 10px; align-items:center; padding:8px 10px;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:10px;
+}
+.unit-row.is-out{opacity:.66}
+.u-serial{grid-area:serial; font-family:var(--font-d); font-size:12px; letter-spacing:.02em; overflow-wrap:anywhere; min-width:0}
+.u-state{grid-area:state; font-size:10px; color:var(--ink-3); justify-self:end}
+.u-warranty{grid-area:warranty; display:inline-flex; align-items:center; gap:5px; font-size:10.5px; color:var(--ink-3)}
+.u-warranty svg{width:12px; height:12px}
+.u-warranty.is-soon{color:var(--accent)}
+.u-warranty.is-ended{color:var(--bad)}
+.u-warranty.is-none{color:var(--ink-3)}
+.u-acts{grid-area:acts; display:flex; gap:5px; justify-self:end}
+.inv-fix{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  font-size:10.5px; color:var(--ink-2); background:rgba(255,107,90,.08);
+  border:1px solid rgba(255,107,90,.26); border-radius:var(--r-sm); padding:8px 10px;
+}
+.inv-fix svg{width:13px; height:13px; color:var(--bad); flex-shrink:0}
+.inv-fix .mini{margin-inline-start:auto; height:30px}
+
+/* ---------- purchases ---------- */
+.pur-list{display:grid; gap:8px; margin-top:10px}
+.pur-row{border:1px solid var(--line); border-radius:var(--r-sm); padding:10px 11px; display:grid; gap:6px; background:var(--surface-2)}
+.pur-head{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; font-size:11.5px; color:var(--ink-3)}
+.pur-head b{font-size:12.5px; color:var(--ink)}
+.pur-head .pur-total{margin-inline-start:auto; font-family:var(--font-d); color:var(--accent); font-size:13px}
+.pur-lines{display:flex; flex-wrap:wrap; gap:4px 10px; font-size:11px; color:var(--ink-2)}
+.pur-row .mini{align-self:start}
+
+/* ---------- line builders (quick sale, purchase) ---------- */
+.line-draft{display:grid; gap:6px}
+.line-row{
+  display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center;
+  padding:8px 10px; background:var(--surface-2); border:1px solid var(--line); border-radius:10px;
+  font-size:12px;
+}
+.line-name{overflow-wrap:anywhere; min-width:0}
+.line-qty{color:var(--ink-3); font-size:11px; font-variant-numeric:tabular-nums}
+.line-row b{font-family:var(--font-d); font-variant-numeric:tabular-nums}
+.line-row .mini{grid-column:1 / -1; justify-self:start}
+.line-total{display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:9px 2px; border-top:1px solid var(--line); font-size:12px; color:var(--ink-3)}
+.line-total b{font-family:var(--font-d); font-size:17px; color:var(--accent)}
+
+/* ---------- team ---------- */
+.team-row{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); padding:12px 13px; display:grid; gap:8px}
+.team-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+.team-who{display:grid; gap:2px; min-width:0}
+.team-who b{font-size:13px}
+.team-who span{font-size:10.5px; color:var(--ink-3)}
+.team-who span b{font-family:var(--font-d); color:var(--ink-2); letter-spacing:.08em}
+.team-tabs, .team-caps{display:flex; flex-wrap:wrap; gap:4px}
+.team-acts{display:flex; gap:6px; flex-wrap:wrap}
+.team-acts .mini{height:32px; font-size:11px}
+
+.chk{display:flex; align-items:flex-start; gap:8px; font-size:12px; color:var(--ink-2); cursor:pointer; line-height:1.5}
+.chk input{width:17px; height:17px; margin-top:2px; accent-color:var(--accent); flex-shrink:0}
+.chk-grid{display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; margin-top:6px}
+.chk-list{display:grid; gap:7px; margin-top:6px}
+@media (max-width:420px){ .chk-grid{grid-template-columns:1fr} }
+
+/* ---------- printable invoice ---------- */
+@media print{
+  .slip-brand{display:flex; align-items:center; gap:3mm}
+  .slip-brand svg{width:12mm; height:12mm}
+  .slip-brand b{font-size:15pt; letter-spacing:.08em}
+  .slip-kind{font-size:9pt; text-transform:none; letter-spacing:.04em; border-bottom:1px solid #000; padding-bottom:1mm; margin-bottom:3mm}
+  .slip-balance{display:grid; gap:1mm; margin-top:3mm; border-top:2px solid #000; padding-top:2mm; font-size:10.5pt}
+  .slip-balance > div{display:flex; justify-content:space-between}
+  .slip-balance .is-due{font-size:12pt; font-weight:700}
+}
+
+/* ---------- what a limited user cannot touch ---------- */
+body.perm-no-products [data-edit],
+body.perm-no-products [data-dup],
+body.perm-no-products #addBtn,
+body.perm-no-products #importBtn,
+body.perm-no-products #bulkBtn,
+body.perm-no-products #bundleBtn,
+body.perm-no-products #resetBtn{display:none !important}
+body.perm-no-stock [data-stock],
+body.perm-no-stock [data-type-stock],
+body.perm-no-stock [data-restock],
+body.perm-no-stock #purBtn,
+body.perm-no-stock [data-invadd],
+body.perm-no-stock [data-unitsell],
+body.perm-no-stock [data-invsync],
+body.perm-no-stock .inv-add{display:none !important}
+body.perm-no-money #statProfitCard,
+body.perm-no-money #salesProfitCard,
+body.perm-no-money #salesCost,
+body.perm-no-money .sale-profit{display:none !important}
+body.perm-no-sell .ocard-acts,
+body.perm-no-sell [data-payopen],
+body.perm-no-sell #saleBtn,
+body.perm-no-sell #instBtn{display:none !important}
+body.perm-no-delete [data-del],
+body.perm-no-delete [data-unitdel],
+body.perm-no-delete [data-instdel],
+body.perm-no-delete [data-paydel],
+body.perm-no-delete [data-purdrop],
+body.perm-no-delete [data-udel],
+body.perm-no-delete [data-delcode]{display:none !important}
+
+/* the product thumb inside an inventory row sits in the grid's first column,
+   not in the named area the product list uses */
+.inv-head .prow-thumb{grid-area:auto}
+
+/* the paid share of a debt fills from the inline start, i.e. from the right */
+.debt-bar{display:flex; justify-content:flex-start}
+.debt-bar i{flex:0 0 auto}
+
+.team-cap-lbl{font-size:10px; color:var(--ink-3); align-self:center}
+
+/* a checkbox inside a form field must stay a checkbox: the field rule above
+   stretches every input to the full width, labels included */
+.adm-form .fld .chk{display:flex; align-items:flex-start; gap:8px}
+.adm-form .fld .chk input[type="checkbox"],
+.adm-form .chk input[type="checkbox"]{
+  width:17px; height:17px; min-width:17px; max-width:17px; margin:2px 0 0;
+  padding:0; flex:0 0 auto; accent-color:var(--accent);
+}
+.adm-form .fld .chk span{flex:1 1 auto; min-width:0; line-height:1.5}

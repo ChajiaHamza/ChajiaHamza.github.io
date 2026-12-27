@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261224c">
-<link rel="stylesheet" href="admin.css?v=20261224c">
+<link rel="stylesheet" href="styles.css?v=20261227a">
+<link rel="stylesheet" href="admin.css?v=20261227a">
 </head>
 <body class="adm">
 
@@ -26,6 +26,7 @@
       </span>
     </a>
     <div class="adm-hdr-act">
+      <span class="whoami" id="whoami" hidden></span>
       <button type="button" class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="تنبيه الطلبات الجديدة" title="تنبيه الطلبات الجديدة" data-icon="bell" hidden></button>
       <a class="icon-btn" href="index.html" aria-label="عرض المتجر" title="عرض المتجر" data-icon="arrow"></a>
       <button type="button" class="icon-btn" id="lockBtn" aria-label="قفل اللوحة" title="قفل اللوحة" data-icon="lock" hidden></button>
@@ -46,7 +47,8 @@
         <p class="gate-err" id="gateErr" hidden>الرمز غير صحيح. حاول مرة أخرى.</p>
         <button class="btn btn-primary btn-block" type="submit">دخول</button>
       </form>
-      <p class="gate-hint">رمز النموذج التجريبي: <b class="ltr">1234</b></p>
+      <p class="gate-hint" id="gateHint">رمز النموذج التجريبي: <b class="ltr">1234</b></p>
+      <p class="gate-hint">للبائع رمز خاص به، يعطيه إياه المالك.</p>
     </div>
   </section>
 
@@ -63,16 +65,23 @@
           <span class="tb-t">الطلبات</span>
           <span class="tb-badge" id="badgeOrders" hidden>0</span>
         </button>
+        <button type="button" class="adm-tab" id="tabSales" role="tab" aria-selected="false" aria-controls="viewSales" data-tab="sales">
+          <span class="tb-ico" data-icon="chart" aria-hidden="true"></span>
+          <span class="tb-t">المبيعات</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabInstallments" role="tab" aria-selected="false" aria-controls="viewInstallments" data-tab="installments">
+          <span class="tb-ico" data-icon="wallet" aria-hidden="true"></span>
+          <span class="tb-t">التقسيط</span>
+          <span class="tb-badge warn" id="badgeInst" hidden>0</span>
+        </button>
         <button type="button" class="adm-tab" id="tabProducts" role="tab" aria-selected="false" aria-controls="viewProducts" data-tab="products">
           <span class="tb-ico" data-icon="box" aria-hidden="true"></span>
           <span class="tb-t">المنتجات</span>
           <span class="tb-count" id="countProducts">0</span>
         </button>
-        <button type="button" class="adm-tab" id="tabStock" role="tab" aria-selected="false" aria-controls="viewStock" data-tab="stock">
-          <span class="tb-ico" data-icon="alert" aria-hidden="true"></span>
-          <span class="tb-t">النواقص</span>
-          <span class="tb-badge warn" id="badgeStock" hidden>0</span>
-          <span class="tb-badge low" id="badgeLow" hidden>0</span>
+        <button type="button" class="adm-tab" id="tabInventory" role="tab" aria-selected="false" aria-controls="viewInventory" data-tab="inventory">
+          <span class="tb-ico" data-icon="hash" aria-hidden="true"></span>
+          <span class="tb-t">المخزون</span>
         </button>
         <button type="button" class="adm-tab" id="tabCustomers" role="tab" aria-selected="false" aria-controls="viewCustomers" data-tab="customers">
           <span class="tb-ico" data-icon="user" aria-hidden="true"></span>
@@ -83,6 +92,10 @@
           <span class="tb-ico" data-icon="copy" aria-hidden="true"></span>
           <span class="tb-t">الخصومات</span>
           <span class="tb-badge warn" id="badgeCodes" hidden>0</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabTeam" role="tab" aria-selected="false" aria-controls="viewTeam" data-tab="team">
+          <span class="tb-ico" data-icon="users" aria-hidden="true"></span>
+          <span class="tb-t">الفريق</span>
         </button>
         <button type="button" class="adm-tab" id="tabSettings" role="tab" aria-selected="false" aria-controls="viewSettings" data-tab="settings">
           <span class="tb-ico" data-icon="sliders" aria-hidden="true"></span>
@@ -138,9 +151,20 @@
           <b id="statProducts">0</b>
           <span>منتجات في المتجر</span>
         </button>
-        <button type="button" class="stat tap" id="statOosCard" data-goto="stock">
+        <button type="button" class="stat tap" id="statOosCard" data-goto="inventory">
           <b id="statOos" class="is-bad">0</b>
           <span>منتجات نفدت من المخزون</span>
+        </button>
+      </div>
+
+      <div class="stat-grid two">
+        <div class="stat" id="statProfitCard">
+          <b id="statProfit">0 <i>د.م</i></b>
+          <span id="statProfitLbl">صافي الربح في المدة</span>
+        </div>
+        <button type="button" class="stat tap" id="statDebtCard" data-goto="installments">
+          <b id="statDebt">0 <i>د.م</i></b>
+          <span id="statDebtN">لا توجد مبيعات بالتقسيط بعد</span>
         </button>
       </div>
 
@@ -252,24 +276,6 @@
       </div>
     </div>
 
-    <!-- ============ out of stock ============ -->
-    <div class="adm-view" id="viewStock" role="tabpanel" aria-labelledby="tabStock" hidden>
-      <div class="oos-hero">
-        <b id="oosBig">0</b>
-        <span id="oosLbl">لا توجد منتجات ناقصة</span>
-      </div>
-
-      <div class="plist" id="oosList" aria-live="polite"></div>
-
-      <h2 class="sec-t" id="lowTitle" hidden>تنبيه المخزون · خمس قطع أو أقل</h2>
-      <div class="plist" id="lowList"></div>
-
-      <p class="adm-note">
-        <span data-icon="info" aria-hidden="true"></span>
-        <span>المنتج الذي نفد مخزونه، أو نزل تحت حدّه الأدنى، يظهر في المتجر «نفدت الكمية» ولا يمكن طلبه. أضف إلى المخزون ليعود للبيع.</span>
-      </p>
-    </div>
-
     <!-- ============ customers ============ -->
     <div class="adm-view" id="viewCustomers" role="tabpanel" aria-labelledby="tabCustomers" hidden>
       <div class="search-box">
@@ -322,6 +328,168 @@
       </p>
     </div>
 
+    <!-- ============ sales + profit ============ -->
+    <div class="adm-view" id="viewSales" role="tabpanel" aria-labelledby="tabSales" hidden>
+      <div class="period-row four" id="salesPeriod" role="group" aria-label="مدة المبيعات">
+        <button type="button" class="period-btn" data-sp="today">اليوم</button>
+        <button type="button" class="period-btn is-on" data-sp="week">آخر 7 أيام</button>
+        <button type="button" class="period-btn" data-sp="month">هذا الشهر</button>
+        <button type="button" class="period-btn" data-sp="custom">مدة</button>
+      </div>
+
+      <div class="row2" id="salesCustom" hidden>
+        <div class="fld"><label for="salesFrom">من</label><input id="salesFrom" type="date" dir="ltr"></div>
+        <div class="fld"><label for="salesTo">إلى</label><input id="salesTo" type="date" dir="ltr"></div>
+      </div>
+
+      <div class="stat-hero">
+        <div class="stat-hero-top">
+          <span class="stat-hero-lbl">إجمالي المبيعات</span>
+          <span class="stat-hero-per" id="salesPer">آخر 7 أيام</span>
+        </div>
+        <b class="stat-hero-num" id="salesRevenue">0 <i>د.م</i></b>
+        <p class="stat-hero-sub" id="salesCost">التكلفة 0 د.م</p>
+      </div>
+
+      <div class="stat-grid three">
+        <div class="stat" id="salesProfitCard">
+          <b id="salesProfit">0 <i>د.م</i></b>
+          <span>صافي الربح</span>
+        </div>
+        <div class="stat">
+          <b id="salesCount">0</b>
+          <span>عمليات بيع</span>
+        </div>
+        <div class="stat">
+          <b id="salesAvg">0</b>
+          <span>متوسط البيع (د.م)</span>
+        </div>
+      </div>
+
+      <p class="adm-note small" id="salesNote" hidden></p>
+
+      <div class="tools-row">
+        <button type="button" class="mini" id="saleBtn">
+          <span data-icon="plus" aria-hidden="true"></span><span>بيع سريع في المحل</span>
+        </button>
+      </div>
+
+      <div class="chips" id="salesFilters" role="group" aria-label="نوع البيع"></div>
+      <div class="list-head"><p class="sub" id="salesCount2"></p></div>
+      <div class="sales" id="salesList" aria-live="polite"></div>
+
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>تدخل الطلبية هنا عندما تصير حالتها «تم الاستلام»، ويدخل بيع التقسيط بتاريخه، وبيع المحل مباشرة. الربح = الثمن ناقص ثمن الشراء المسجّل في المخزون.</span>
+      </p>
+    </div>
+
+    <!-- ============ installment sales ============ -->
+    <div class="adm-view" id="viewInstallments" role="tabpanel" aria-labelledby="tabInstallments" hidden>
+      <div class="stat-hero debt-hero">
+        <div class="stat-hero-top">
+          <span class="stat-hero-lbl">المبلغ المتبقي على الزبناء</span>
+          <span class="stat-hero-per" id="instDueSub">لا يوجد أي دين مسجّل</span>
+        </div>
+        <b class="stat-hero-num" id="instDue">0 <i>د.م</i></b>
+        <div class="debt-hero-stats">
+          <div><b id="instOpen">0</b><span>بيع غير مكتمل</span></div>
+          <div><b id="instCust">0</b><span>عميل عليه دين</span></div>
+        </div>
+      </div>
+
+      <div class="tools-row">
+        <button type="button" class="mini" id="instBtn">
+          <span data-icon="plus" aria-hidden="true"></span><span>بيع بالتقسيط</span>
+        </button>
+      </div>
+
+      <div class="search-box">
+        <span data-icon="search" aria-hidden="true"></span>
+        <input id="instQ" type="search" placeholder="ابحث بالاسم أو رقم الهاتف" aria-label="البحث في مبيعات التقسيط" autocomplete="off">
+      </div>
+
+      <div class="chips" id="instFilters" role="group" aria-label="تصفية مبيعات التقسيط"></div>
+      <div class="list-head"><p class="sub" id="instCount"></p></div>
+      <div class="debts" id="instList" aria-live="polite"></div>
+
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>الأقدم أولًا: من عليه دين منذ مدة يظهر في الأعلى. «فاتورة» تُخرج وصلًا فيه المجموع والمدفوع والباقي.</span>
+      </p>
+    </div>
+
+    <!-- ============ stock with serials, warranty, purchases ============ -->
+    <div class="adm-view" id="viewInventory" role="tabpanel" aria-labelledby="tabInventory" hidden>
+      <div class="inv-hero">
+        <div><b id="invUnitsTotal">0</b><span>قطعة في المخزون</span></div>
+        <div><b id="invSerials">0</b><span>رقم تسلسلي مسجّل</span></div>
+        <div><b id="invWarranty">0</b><span>ضمان ينتهي في 60 يومًا</span></div>
+      </div>
+
+      <div class="search-box">
+        <span data-icon="search" aria-hidden="true"></span>
+        <input id="invQ" type="search" placeholder="ابحث باسم المنتج أو الرقم التسلسلي" aria-label="البحث في المخزون" autocomplete="off">
+      </div>
+
+      <div class="chips" id="invFilters" role="group" aria-label="تصفية المخزون"></div>
+      <div class="list-head"><p class="sub" id="invCount"></p></div>
+      <div class="plist" id="invList" aria-live="polite"></div>
+
+      <section class="card-blk" aria-labelledby="purTitle">
+        <div class="blk-head">
+          <h2 id="purTitle">المشتريات</h2>
+          <span class="blk-sub" id="purSub"></span>
+        </div>
+        <div class="tools-row">
+          <button type="button" class="mini" id="purBtn">
+            <span data-icon="truck" aria-hidden="true"></span><span>تسجيل شراء</span>
+          </button>
+        </div>
+        <div class="pur-list" id="purList"></div>
+      </section>
+
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>الكمية أمام كل منتج هي ما بقي فعلًا. كل قطعة مسجّلة برقمها التسلسلي وتاريخ نهاية الضمان، وبيعها ينقص المخزون. تسجيل الشراء يزيد المخزون ويضبط ثمن الشراء الذي يُحسب منه الربح.</span>
+      </p>
+    </div>
+
+    <!-- ============ team and permissions ============ -->
+    <div class="adm-view" id="viewTeam" role="tabpanel" aria-labelledby="tabTeam" hidden>
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="lock" aria-hidden="true"></span>
+          <div>
+            <b>رمز دخول المالك</b>
+            <p>الرمز الحالي: <b class="ltr" id="ownerCodeNow">1234</b> — يفتح كل شيء.</p>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="fld">
+            <label for="ownerCodeInput">رمز جديد (4 أرقام أو أكثر)</label>
+            <input id="ownerCodeInput" inputmode="numeric" maxlength="8" placeholder="• • • •" dir="ltr" autocomplete="off">
+          </div>
+          <button class="btn btn-primary" type="button" id="ownerCodeSave">تغيير</button>
+        </div>
+      </div>
+
+      <div class="list-head">
+        <p class="sub">المستخدمون والصلاحيات</p>
+        <button type="button" class="btn btn-primary btn-add" id="userAddBtn">
+          <span data-icon="plus" aria-hidden="true"></span>
+          <span>مستخدم جديد</span>
+        </button>
+      </div>
+
+      <div class="plist" id="teamList" aria-live="polite"></div>
+
+      <p class="adm-note">
+        <span data-icon="alert" aria-hidden="true"></span>
+        <span>بصراحة: هذه اللوحة ملفات ثابتة على الجهاز، فالرمز قفل على الباب لا حساب على سيرفر. من يفتح هذا المتصفح يستطيع قراءة المعطيات بأدواته. الصلاحيات هنا تحدد ما يظهر ويعمل في الشاشة، وتصبح حقيقية يوم تنتقل البيانات إلى قاعدة بيانات.</span>
+      </p>
+    </div>
+
     <!-- ============ settings ============ -->
     <div class="adm-view" id="viewSettings" role="tabpanel" aria-labelledby="tabSettings" hidden>
       <div class="blk-head"><h2>إعدادات المتجر</h2><span class="blk-sub">تُطبَّق على واجهة المتجر</span></div>
@@ -356,6 +524,21 @@
           <li>الشرائح الافتراضية: 30–49، 50–99، 100 وفوق.</li>
           <li>الثمن الافتراضي: 80% و76% و72% من ثمن المنتج.</li>
           <li>منتج بلا شرائح ديالو كيستعمل هاد القيم تلقائيًا.</li>
+        </ul>
+      </div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="lock" aria-hidden="true"></span>
+          <div>
+            <b>البيانات والعمل بلا إنترنت</b>
+            <p>كل ما في اللوحة محفوظ في هذا المتصفح وحده. بعد أول فتح تُخزَّن اللوحة على الجهاز، فتفتح بلا إنترنت؛ لكن البيانات لا تنتقل بين الأجهزة.</p>
+          </div>
+        </div>
+        <ul class="set-list">
+          <li>نسخة احتياطية: زر التصدير أسفل قسم «المنتجات».</li>
+          <li>مسح بيانات المتصفح يمسح الطلبات والمبيعات معها.</li>
+          <li>العمل من أكثر من جهاز على نفس البيانات يحتاج قاعدة بيانات، لا ملفات ثابتة.</li>
         </ul>
       </div>
     </div>
@@ -439,6 +622,12 @@
         </div>
       </div>
       <p class="hint">اترك «السعر قبل التخفيض» فارغًا فلا تظهر شارة «عرض».</p>
+
+      <div class="fld">
+        <label for="fCost">ثمن الشراء للقطعة (د.م) — اختياري</label>
+        <input id="fCost" type="number" inputmode="numeric" min="0" step="1" placeholder="يُحسب به الربح، لا يظهر في المتجر">
+      </div>
+      <p class="hint">ثمن الشراء لا يراه الزبون. بدونه يبقى ربح هذا المنتج غير معروف في تقرير المبيعات.</p>
 
       <div class="tier-box" id="tierBox">
         <div class="tier-box-head">
@@ -592,10 +781,157 @@
 
 <div id="printArea" aria-hidden="true"></div>
 
+<!-- ============ quick sale ============ -->
+<div class="adm-modal" id="saleModal" hidden>
+  <div class="adm-modal-scrim" data-close-sale></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="saleTitle">
+    <header class="adm-modal-head">
+      <h2 id="saleTitle">بيع سريع</h2>
+      <button type="button" class="icon-btn" data-close-sale aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <form id="saleForm" class="adm-form" novalidate>
+      <div class="row2">
+        <div class="fld"><label for="saleProduct">المنتج</label><select id="saleProduct"></select></div>
+        <div class="fld"><label for="saleQty">الكمية</label><input id="saleQty" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label for="saleUnit">ثمن القطعة (د.م)</label><input id="saleUnit" type="number" inputmode="numeric" min="1" step="1"></div>
+        <div class="fld"><label>&nbsp;</label><button class="btn btn-ghost" type="button" id="saleAdd">إضافة السطر</button></div>
+      </div>
+      <div class="line-draft" id="saleDraft"></div>
+      <div class="line-total"><span>المجموع</span><b id="saleTotal">0 د.م</b></div>
+      <div class="row2">
+        <div class="fld"><label for="saleCustomer">اسم الزبون (اختياري)</label><input id="saleCustomer" autocomplete="off"></div>
+        <div class="fld"><label for="salePhone">الهاتف (اختياري)</label><input id="salePhone" inputmode="tel" dir="ltr" autocomplete="off"></div>
+      </div>
+      <div class="fld"><label for="saleNote">ملاحظة</label><input id="saleNote" autocomplete="off"></div>
+      <label class="chk"><input type="checkbox" id="salePrint"><span>اطبع الوصل بعد الحفظ</span></label>
+      <p class="hint">البيع هنا يخصم من المخزون مباشرة. الباقي على الزبون يُسجّل في قسم «التقسيط».</p>
+      <p class="modal-err" id="saleErr" hidden></p>
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="submit" id="saleSave" disabled>حفظ البيع</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-sale>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ installment sale ============ -->
+<div class="adm-modal" id="instModal" hidden>
+  <div class="adm-modal-scrim" data-close-inst></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="instTitle">
+    <header class="adm-modal-head">
+      <h2 id="instTitle">بيع بالتقسيط</h2>
+      <button type="button" class="icon-btn" data-close-inst aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <form id="instForm" class="adm-form" novalidate>
+      <div class="row2">
+        <div class="fld"><label for="iName">اسم الزبون <span class="req">*</span></label><input id="iName" autocomplete="off"></div>
+        <div class="fld"><label for="iPhone">الهاتف <span class="req">*</span></label><input id="iPhone" inputmode="tel" dir="ltr" autocomplete="off"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label for="iTotal">مجموع البيع (د.م) <span class="req">*</span></label><input id="iTotal" type="number" inputmode="numeric" min="1" step="1"></div>
+        <div class="fld"><label for="iPaid">دفع الآن (د.م)</label><input id="iPaid" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label for="iDate">تاريخ البيع</label><input id="iDate" type="date" dir="ltr"></div>
+        <div class="fld"><label for="iProduct">المنتج (اختياري)</label><select id="iProduct"></select></div>
+      </div>
+      <div class="row2" id="iStockRow" hidden>
+        <div class="fld"><label for="iQty">الكمية</label><input id="iQty" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+        <div class="fld"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="iStockOn" checked><span>خصم من المخزون</span></label></div>
+      </div>
+      <div class="fld"><label for="iNote">ملاحظة</label><input id="iNote" autocomplete="off"></div>
+      <p class="hint">الباقي = المجموع ناقص المدفوع، ويبقى ظاهرًا في هذه الشاشة حتى يُسدَّد.</p>
+      <p class="modal-err" id="instErr" hidden></p>
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="submit">حفظ البيع</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-inst>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ purchase ============ -->
+<div class="adm-modal" id="purModal" hidden>
+  <div class="adm-modal-scrim" data-close-pur></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="purTitleM">
+    <header class="adm-modal-head">
+      <h2 id="purTitleM">تسجيل شراء</h2>
+      <button type="button" class="icon-btn" data-close-pur aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <form id="purForm" class="adm-form" novalidate>
+      <div class="row2">
+        <div class="fld"><label for="purSupplier">الموزّع (اختياري)</label><input id="purSupplier" autocomplete="off"></div>
+        <div class="fld"><label for="purDate">تاريخ الشراء</label><input id="purDate" type="date" dir="ltr"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label for="purProduct">المنتج</label><select id="purProduct"></select></div>
+        <div class="fld"><label for="purQty">الكمية</label><input id="purQty" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label for="purCost">ثمن الشراء للقطعة (د.م)</label><input id="purCost" type="number" inputmode="numeric" min="1" step="1"></div>
+        <div class="fld"><label>&nbsp;</label><button class="btn btn-ghost" type="button" id="purAdd">إضافة السطر</button></div>
+      </div>
+      <div class="line-draft" id="purDraft"></div>
+      <div class="line-total"><span>المجموع</span><b id="purTotal">0 د.م</b></div>
+      <div class="fld"><label for="purNote">ملاحظة</label><input id="purNote" autocomplete="off"></div>
+      <p class="hint">الكمية تدخل المخزون فورًا، وثمن الشراء يُحسب به الربح. إذا كان للمنتج ثمن شراء قديم يُحسب المتوسط.</p>
+      <p class="modal-err" id="purErr" hidden></p>
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="submit" id="purSave" disabled>حفظ الشراء</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-pur>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ user ============ -->
+<div class="adm-modal" id="userModal" hidden>
+  <div class="adm-modal-scrim" data-close-user></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="uTitle">
+    <header class="adm-modal-head">
+      <h2 id="uTitle">مستخدم جديد</h2>
+      <button type="button" class="icon-btn" data-close-user aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <form id="userForm" class="adm-form" novalidate>
+      <div class="row2">
+        <div class="fld"><label for="uName">الاسم <span class="req">*</span></label><input id="uName" autocomplete="off"></div>
+        <div class="fld"><label for="uCode">رمز الدخول <span class="req">*</span></label><input id="uCode" inputmode="numeric" maxlength="8" placeholder="4 أرقام" dir="ltr" autocomplete="off"></div>
+      </div>
+      <div class="fld">
+        <label>الشاشات التي يفتحها</label>
+        <div class="chk-grid" id="uTabs"></div>
+      </div>
+      <div class="fld">
+        <label>ما يستطيع تغييره</label>
+        <div class="chk-list" id="uCaps"></div>
+      </div>
+      <p class="modal-err" id="uErr" hidden></p>
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="submit">حفظ المستخدم</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-user>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=20261224c"></script>
-<script src="admin.js?v=20261224c"></script>
-<script src="admin-plus.js?v=20261224c"></script>
+<script src="products.js?v=20261227a"></script>
+<script src="admin.js?v=20261227a"></script>
+<script src="admin-plus.js?v=20261227a"></script>
+<script src="admin-inventory.js?v=20261227a"></script>
+<script src="admin-sales.js?v=20261227a"></script>
+<script src="admin-users.js?v=20261227a"></script>
+<script>
+/* offline shell: the same service worker as the store, now covering the
+   admin too, so the panel opens with no connection once it has loaded. */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
 </body>
 </html>

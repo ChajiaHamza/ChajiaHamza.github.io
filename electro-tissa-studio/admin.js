@@ -109,6 +109,25 @@ function answerConfirm(value){
 }
 
 /* ---------------- product data ---------------- */
+/* Serialised pieces: one record per unit, with its warranty end. Kept in
+   the product so the quantity and the ledger travel together. */
+function normalizeUnits(list){
+  if (!Array.isArray(list)) return [];
+  return list.map(u => {
+    if (!u || typeof u !== "object") return null;
+    return {
+      id: String(u.id || "u" + Math.random().toString(36).slice(2, 9)),
+      serial: String(u.serial || "").trim(),
+      warranty: /^\d{4}-\d{2}-\d{2}$/.test(String(u.warranty || "")) ? String(u.warranty) : "",
+      state: u.state === "out" ? "out" : "in",
+      addedAt: Number(u.addedAt) || 0,
+      outAt: Number(u.outAt) || 0,
+      orderCode: String(u.orderCode || ""),
+      note: String(u.note || "")
+    };
+  }).filter(Boolean);
+}
+
 function normalizeProduct(p){
   if (!p || typeof p !== "object") return null;
   const name = String(p.name || "").trim();
@@ -123,6 +142,8 @@ function normalizeProduct(p){
     old: Number.isFinite(old) && old > price ? Math.round(old) : null,
     stock: Number.isFinite(stock) ? Math.max(0, Math.round(stock)) : NEW_STOCK,
     min: Number.isFinite(min) && min > 0 ? Math.round(min) : NEW_MIN_RANGE[0],
+    cost: Number.isFinite(Number(p.cost)) && Number(p.cost) > 0 ? Math.round(Number(p.cost)) : 0,
+    units: normalizeUnits(p.units),
     img: String(p.img || ""),
     desc: String(p.desc || ""),
     brand: String(p.brand || ""),
@@ -251,10 +272,8 @@ function renderBadges(){
   const nw = orders.filter(o => stKey(o) === "new").length;
   const oos = products.filter(soldOut).length;
   const bo = $("#badgeOrders"), bs = $("#badgeStock");
-  bo.hidden = nw === 0;
-  bo.textContent = nw > 9 ? "9+" : String(nw);
-  bs.hidden = oos === 0;
-  bs.textContent = String(oos);
+  if (bo){ bo.hidden = nw === 0; bo.textContent = nw > 9 ? "9+" : String(nw); }
+  if (bs){ bs.hidden = oos === 0; bs.textContent = String(oos); }
   $("#countProducts").textContent = String(products.length);
   const cust = $("#countCustomers");
   if (cust && typeof customerRows === "function") cust.textContent = String(customerRows().length);
@@ -465,7 +484,9 @@ function sortedProducts(){
   let list = products.filter(p => {
     if (prodCat && p.cat !== prodCat) return false;
     if (!q) return true;
-    return p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+    return p.name.toLowerCase().includes(q)
+      || p.cat.toLowerCase().includes(q)
+      || (typeof serialMatch === "function" && serialMatch(p, q));
   });
   if (prodSort === "name") list = list.slice().sort((a, b) => a.name.localeCompare(b.name, "ar"));
   if (prodSort === "price-asc") list = list.slice().sort((a, b) => a.price - b.price);
@@ -560,6 +581,7 @@ function stockRow(p){
 }
 
 function renderStock(){
+  if (!$("#oosList")) return;          /* the shortages screen now lives inside المخزون */
   const oos = products.filter(soldOut);
   const low = products.filter(p => p.stock <= 5);
   $("#oosBig").textContent = String(oos.length);
@@ -594,11 +616,18 @@ function renderAll(){
   if (typeof renderCustomers === "function") renderCustomers();
   if (typeof renderCodes === "function") renderCodes();
   if (typeof renderSettings === "function") renderSettings();
+  if (typeof renderInventory === "function") renderInventory();
+  if (typeof renderPurchases === "function") renderPurchases();
+  if (typeof renderSales === "function") renderSales();
+  if (typeof renderInstallments === "function") renderInstallments();
+  if (typeof renderTeam === "function") renderTeam();
+  if (typeof renderDashProfit === "function") renderDashProfit();
 }
 
 /* ---------------- tabs ---------------- */
 function switchTab(name){
-  if (!["stats", "orders", "products", "stock", "customers", "codes", "settings"].includes(name)) name = "stats";
+  if (typeof canOpen === "function" && !canOpen(name)) name = (typeof firstAllowed === "function") ? firstAllowed() : "stats";
+  if (!["stats", "orders", "sales", "installments", "products", "inventory", "customers", "codes", "team", "settings"].includes(name)) name = "stats";
   tab = name;
   const id = "view" + name.charAt(0).toUpperCase() + name.slice(1);
   $$("#panel .adm-view").forEach(v => { v.hidden = v.id !== id; });
@@ -610,9 +639,22 @@ function switchTab(name){
   });
   try { sessionStorage.setItem(TAB_KEY, name); } catch {}
   if (name === "orders"){ orders = loadOrders(); renderOrders(); renderBadges(); }
-  if (name === "stats") renderStats();
+  if (name === "stats"){ renderStats(); if (typeof renderDashProfit === "function") renderDashProfit(); }
   if (name === "products"){ products = currentProducts(); renderProducts(); renderBadges(); }
-  if (name === "stock"){ products = currentProducts(); renderStock(); renderBadges(); }
+  if (name === "inventory"){
+    products = currentProducts();
+    if (typeof renderInventory === "function") renderInventory();
+    if (typeof renderPurchases === "function") renderPurchases();
+    renderBadges();
+  }
+  if (name === "sales"){
+    orders = loadOrders();
+    products = currentProducts();
+    if (typeof renderSales === "function") renderSales();
+    if (typeof renderDashProfit === "function") renderDashProfit();
+  }
+  if (name === "installments" && typeof renderInstallments === "function") renderInstallments();
+  if (name === "team" && typeof renderTeam === "function") renderTeam();
   if (name === "customers"){ orders = loadOrders(); renderCustomers(); renderBadges(); }
   if (name === "codes") renderCodes();
   if (name === "settings") renderSettings();
@@ -698,6 +740,7 @@ function unlock(){
   try { savedTab = sessionStorage.getItem(TAB_KEY) || "stats"; } catch {}
   renderAll();
   switchTab(savedTab);
+  if (typeof applyPermissions === "function") applyPermissions();
   if (pollT) clearInterval(pollT);
   pollT = setInterval(pollOrders, 8000);
 }
@@ -705,6 +748,7 @@ function unlock(){
 function lock(){
   if (pollT){ clearInterval(pollT); pollT = null; }
   try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+  if (typeof forgetUser === "function") forgetUser();
   $("#panel").hidden = true;
   $("#gate").hidden = false;
   $("#soundBtn").hidden = true;
@@ -736,6 +780,7 @@ function renderGalEdit(){
 }
 
 function openModal(product){
+  if (typeof can === "function" && !can("editProducts")){ toast("لا تملك صلاحية تعديل المنتجات."); return; }
   editingId = product ? product.id : null;
   $("#mTitle").textContent = product ? "تعديل المنتج" : "منتج جديد";
   $("#formErr").hidden = true;
@@ -753,6 +798,7 @@ function openModal(product){
   $("#fName").value = product ? product.name : "";
   $("#fPrice").value = product ? product.price : "";
   $("#fOld").value = product && product.old ? product.old : "";
+  $("#fCost").value = product && product.cost ? product.cost : "";
   $("#fDesc").value = product ? (product.desc || "") : "";
   $("#fBrand").value = product ? (product.brand || "") : "";
   $("#fSpecs").value = product ? (product.specs || []).join("\n") : "";
@@ -905,6 +951,7 @@ function paintTierState(){
 
 function submitForm(e){
   e.preventDefault();
+  if (typeof can === "function" && !can("editProducts")){ toast("لا تملك صلاحية تعديل المنتجات."); return; }
   const err = $("#formErr");
   err.hidden = true;
 
@@ -912,6 +959,8 @@ function submitForm(e){
   const newCat = $("#fNewCat").value.trim();
   const cat = newCat || $("#fCat").value;
   const price = Number($("#fPrice").value);
+  const costRaw = $("#fCost").value.trim();
+  const costVal = costRaw === "" ? 0 : Math.round(Number(costRaw));
   const oldRaw = $("#fOld").value.trim();
   const oldVal = oldRaw === "" ? null : Number(oldRaw);
   const stockRaw = $("#fStock").value.trim();
@@ -932,6 +981,7 @@ function submitForm(e){
     return;
   }
   if (!Number.isFinite(stockVal) || stockVal < 0){ err.textContent = "المخزون يجب أن يكون 0 أو أكثر."; err.hidden = false; $("#fStock").focus(); return; }
+  if (costRaw !== "" && (!Number.isFinite(costVal) || costVal < 0)){ err.textContent = "ثمن الشراء يجب أن يكون 0 أو أكثر، أو اتركه فارغًا."; err.hidden = false; $("#fCost").focus(); return; }
   if (!Number.isFinite(minVal) || minVal < 1){ err.textContent = "حد أدنى للطلب يجب أن يكون 1 أو أكثر."; err.hidden = false; $("#fMin").focus(); return; }
   for (let i = 1; i < tierRows.length; i++){
     if (tierRows[i].min <= tierRows[i - 1].min){
@@ -949,6 +999,7 @@ function submitForm(e){
       name, cat,
       price: Math.round(price),
       old: oldVal === null ? null : Math.round(oldVal),
+      cost: costVal,
       stock: Math.round(stockVal),
       min: Math.round(minVal),
       desc, specs, brand, img: draftImg, imgs: draftImgs.slice(),
@@ -959,6 +1010,7 @@ function submitForm(e){
       id: newId(), name, cat,
       price: Math.round(price),
       old: oldVal === null ? null : Math.round(oldVal),
+      cost: costVal,
       stock: Math.round(stockVal),
       min: Math.round(minVal),
       img: draftImg, desc, specs, brand, imgs: draftImgs.slice(),
@@ -978,6 +1030,7 @@ function submitForm(e){
 async function deleteProduct(id){
   const p = products.find(x => x.id === id);
   if (!p) return;
+  if (typeof can === "function" && !can("editProducts")){ toast("لا تملك صلاحية تعديل المنتجات."); return; }
   const ok = await askConfirm("حذف منتج", `سيُحذف «${p.name}» من المتجر على هذا الجهاز.`, "حذف المنتج");
   if (!ok) return;
   products = products.filter(x => x.id !== id);
@@ -990,6 +1043,7 @@ async function deleteProduct(id){
 function duplicateProduct(id){
   const p = products.find(x => x.id === id);
   if (!p) return;
+  if (typeof can === "function" && !can("editProducts")){ toast("لا تملك صلاحية تعديل المنتجات."); return; }
   const copy = Object.assign({}, p, {
     id: newId(),
     name: p.name + " (نسخة)",
@@ -1004,6 +1058,7 @@ function duplicateProduct(id){
 function setStock(id, value, msg){
   const p = products.find(x => x.id === id);
   if (!p) return;
+  if (typeof can === "function" && !can("editStock")){ toast("لا تملك صلاحية تعديل المخزون."); return; }
   p.stock = Math.max(0, Math.round(value));
   if (!persist()) return;
   renderAll();
@@ -1085,9 +1140,11 @@ function exportBackup(){
 /* ---------------- order actions ---------------- */
 function setOrderStatus(code, key){
   if (!STATUS[key]) return;
-  const list = loadOrders().map(o => o.code === code
-    ? Object.assign({}, o, { status: key, statusAt: Date.now() })
-    : o);
+  if (typeof can === "function" && !can("sell")){ toast("لا تملك صلاحية تغيير الطلبات."); return; }
+  const before = orders.find(o => o.code === code) || null;
+  const after = Object.assign({}, before, { status: key, statusAt: Date.now() });
+  if (typeof moveOrderStock === "function") moveOrderStock(before, after);
+  const list = loadOrders().map(o => o.code === code ? after : o);
   if (!saveOrders(list)) return;
   orders = list;
   renderAll();
@@ -1097,6 +1154,7 @@ function setOrderStatus(code, key){
 async function deleteOrder(code){
   const o = orders.find(x => x.code === code);
   if (!o) return;
+  if (typeof can === "function" && !can("delete")){ toast("لا تملك صلاحية حذف السجلات."); return; }
   const ok = await askConfirm("حذف طلبية", `ستُحذف الطلبية ${code} من هذا الجهاز. لا يمكن التراجع.`, "حذف الطلبية");
   if (!ok) return;
   const list = loadOrders().filter(x => x.code !== code);
@@ -1113,11 +1171,16 @@ function wire(){
 
   $("#gateForm").addEventListener("submit", e => {
     e.preventDefault();
-    if ($("#pass").value.trim() === PASSCODE){
+    const code = $("#pass").value.trim();
+    const who = (typeof authenticate === "function")
+      ? authenticate(code)
+      : (code === PASSCODE ? { id: "owner", name: "المالك", owner: true } : null);
+    if (who){
+      if (typeof rememberUser === "function") rememberUser(who);
       try { sessionStorage.setItem(SESSION_KEY, "1"); } catch {}
       unlockAudio();
       unlock();
-      toast("مرحبًا. هذه لوحة المتجر.");
+      toast(who.owner ? "مرحبًا. هذه لوحة المتجر." : `مرحبًا ${who.name}.`);
     } else {
       $("#gateErr").hidden = false;
       $("#pass").value = "";
@@ -1224,8 +1287,9 @@ function wire(){
     if (e.target.closest("[data-del]")) deleteProduct(id);
   }
   $("#prodList").addEventListener("click", productClick);
-  $("#oosList").addEventListener("click", productClick);
-  $("#lowList").addEventListener("click", productClick);
+  const oosBox = $("#oosList"), lowBox = $("#lowList");
+  if (oosBox) oosBox.addEventListener("click", productClick);
+  if (lowBox) lowBox.addEventListener("click", productClick);
 
   $("#pForm").addEventListener("submit", submitForm);
 

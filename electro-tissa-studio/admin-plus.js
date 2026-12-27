@@ -103,6 +103,16 @@ function renderCustomers(){
 function printOrder(code){
   const o = loadOrders().find(x => x.code === code);
   if (!o) return;
+  if (typeof printDoc === "function"){
+    printDoc({
+      title: "فاتورة طلبية",
+      code: o.code, ts: o.ts, customer: o.name, phone: o.phone,
+      items: (o.items || []).map(it => ({ name: it.name, qty: Number(it.qty) || 0, unit: Number(it.unit) || 0 })),
+      total: Number(o.total) || 0,
+      note: o.note || ""
+    });
+    return;
+  }
   const rows = o.items.map(it => `<tr><td>${esc(it.name)}</td><td>${it.qty}</td><td>${money(it.subtotal ?? (Number(it.unit) || 0) * (Number(it.qty) || 0))}</td></tr>`).join("");
   $("#printArea").innerHTML = `
   <div class="slip">

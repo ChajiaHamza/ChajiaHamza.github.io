@@ -1,8 +1,13 @@
 /* ELECTRO TISSA — store #2 service worker.
-   Network first, so a demo never shows a stale price. The admin panel
-   is never cached at all: it must always be the live file. */
-const CACHE = "et3-shell-20261224c";
-const CORE = ["./", "index.html", "app.js", "products.js", "styles.css", "manifest.webmanifest", "icon.svg"];
+   Network first, so a demo never shows a stale price; the cache is the
+   fallback that keeps the store and the admin panel working offline.
+   The admin is cached too: the owner opens it on a phone with no signal. */
+const CACHE = "et3-shell-20261227a";
+const CORE = [
+  "./",
+  "index.html", "app.js", "products.js", "styles.css", "manifest.webmanifest", "icon.svg",
+  "admin.html", "admin.css", "admin.js", "admin-plus.js", "admin-inventory.js", "admin-sales.js", "admin-users.js"
+];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -30,7 +35,7 @@ async function networkFirst(request){
     const hit = await cache.match(request, { ignoreSearch: true });
     if (hit) return hit;
     if (request.mode === "navigate") {
-      const shell = await cache.match("index.html", { ignoreSearch: true });
+      const shell = await cache.match(/admin/i.test(new URL(request.url).pathname) ? "admin.html" : "index.html", { ignoreSearch: true });
       if (shell) return shell;
     }
     throw err;
@@ -42,6 +47,5 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (/admin/i.test(url.pathname)) return;
   event.respondWith(networkFirst(req));
 });
