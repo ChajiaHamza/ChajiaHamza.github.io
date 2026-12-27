@@ -23,8 +23,8 @@ const ICONS = {
   copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 6.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h.5"/>',
   share: '<path d="M12 16V4"/><path d="m8 8 4-4 4 4"/><path d="M5 14v4.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V14"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8.2v.1"/>',
-  boxCheck: '<path d="M3.6 8.4 12 4l8.4 4.4v7.2L12 20l-8.4-4.4z"/><path d="M3.6 8.4 12 12.8l8.4-4.4M12 12.8V20"/><circle cx="17.6" cy="16.6" r="4.1"/><path d="m15.8 16.6 1.3 1.3 2.2-2.4"/>',
-  truckGo: '<path d="M6.4 7.4h6.2v7.4H6.4z"/><path d="M12.6 9.6h2.6l2.6 2.4v2.8h-5.2z"/><circle cx="9" cy="16.4" r="1.4"/><circle cx="15.6" cy="16.4" r="1.4"/><path class="sp sp1" d="M3.4 9.2h1.8"/><path class="sp sp2" d="M2.6 12h2.2"/><path class="sp sp3" d="M3.8 14.8h1.6"/>',
+  boxParcel: '<path d="M12 3.4 20.2 7.7v8.6L12 20.6 3.8 16.3V7.7z"/><path d="M3.8 7.7 12 12l8.2-4.3M12 12v8.6"/><path d="M7.9 5.6 16.1 9.9v3.1"/>',
+  truckGo: '<path d="M10.8 6.6h9.6v7.9h-9.6z"/><path d="M10.8 9.3h-3L4.2 12.6v1.9h6.6z"/><path d="M7.4 9.9v2.7H4.2"/><circle cx="16.4" cy="16.6" r="1.8"/><circle cx="7.6" cy="16.6" r="1.8"/><path class="sp sp1" d="M19.4 8.2h2.4"/><path class="sp sp2" d="M19.1 11.2h2.7"/><path class="sp sp3" d="M19.4 14.2h2.2"/>',
   whatsapp: '<path d="M20 11.7a8 8 0 0 1-11.9 7L4 20l1.3-4A8 8 0 1 1 20 11.7Z"/><path d="M9.2 8.6c-.5.6-.4 1.7.4 2.8.8 1.1 2 1.9 2.8 1.9.8 0 1.2-.6 1.3-1l-1.6-.8-.7.6c-.5-.3-1.2-1-1.5-1.5l.6-.7-.7-1.6c-.4 0-.5 0-.6.3Z"/>',
   phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
   cable: '<path d="M6 3v5a2 2 0 0 0 2 2h1v11"/><path d="M18 21v-5a2 2 0 0 0-2-2h-1"/><path d="M4.5 3h3M16.5 21h3"/>',
@@ -1197,7 +1197,7 @@ function trackSteps(o){
   const st = orderStage(o);
   const reached = { new: 0, way: 1, done: 2, cancel: 0 }[st];
   const labels = [
-    { label: "تم استلام طلبك", icon: "boxCheck" },
+    { label: "تم استلام طلبك", icon: "boxParcel" },
     { label: "طلبك في الطريق", icon: "truckGo" },
     { label: "تم توصيل الطلب", icon: "check" }
   ];
