@@ -14,9 +14,11 @@ const ACT_KEY = "et3-activity";
 const ACT_MAX = 300;
 const ACT_SHOW = 60;          /* rows drawn at once; the filter narrows the rest */
 
+/* Only changes. Signing in and out is not kept here — «آخر ظهور» on the
+   member cards answers that from the access log. */
 function readActivity(){
   const raw = readLS(ACT_KEY, []);
-  return (Array.isArray(raw) ? raw : []).filter(e => e && e.ts);
+  return (Array.isArray(raw) ? raw : []).filter(e => e && e.ts && e.kind !== "in" && e.kind !== "out");
 }
 function actLog(entry){
   if (!entry) return;
@@ -33,7 +35,9 @@ function actLog(entry){
     label: String(entry.label || ""),
     detail: String(entry.detail || "")
   });
-  try { writeLS(ACT_KEY, list.slice(-ACT_MAX)); } catch {}
+  /* old rows that still carry a sign-in are dropped as the list is rewritten */
+  const clean = list.filter(e => e.kind !== "in" && e.kind !== "out");
+  try { writeLS(ACT_KEY, clean.slice(-ACT_MAX)); } catch {}
 }
 
 function actDayKey(ts){
@@ -87,25 +91,22 @@ function renderActivity(){
   if (!list.length){
     box.innerHTML = all.length
       ? `<p class="hint">لا يوجد حدث بهذا الوصف. جرّب عضوًا آخر أو يومًا آخر.</p>`
-      : `<p class="hint">لا يوجد حدث بعد. كل تعديل تقوم به في اللوحة — منتج، طلبية، بيع، دفعة، إعداد — يُكتب هنا بالاسم والوقت.</p>`;
+      : `<p class="hint">لا يوجد حدث بعد. كل تعديل تقوم به في اللوحة — منتج، طلبية، بيع، دفعة، إعداد — يُكتب هنا بالاسم والوقت. الدخول والخروج لا يُسجَّل هنا.</p>`;
     return;
   }
 
-  box.innerHTML = `<div class="log-list">${list.slice(0, ACT_SHOW).map(e => {
-    const isIn = e.kind === "in", isOut = e.kind === "out";
-    const head = isIn ? "دخل اللوحة" : isOut ? "خرج من اللوحة" : e.act;
-    return `<div class="log-row${isIn || isOut ? " is-access" : ""}">
+  box.innerHTML = `<div class="log-list">${list.slice(0, ACT_SHOW).map(e => `
+    <div class="log-row">
       <div class="log-line">
         <span class="log-who">${esc(e.name)}${e.owner && e.name !== "المالك" ? " · مالك" : ""}</span>
         <span class="log-when">${esc(actDayLabel(actDayKey(e.ts)))} ${esc(actTime(e.ts))}</span>
       </div>
       <div class="log-line">
-        <span class="log-act ${isOut ? "out" : isIn ? "in" : "chg"}">${esc(head)}</span>
+        <span class="log-act chg">${esc(e.act)}</span>
         ${e.label ? `<b class="log-target">${esc(e.label)}</b>` : ""}
       </div>
       ${e.detail ? `<div class="log-detail">${esc(e.detail)}</div>` : ""}
-    </div>`;
-  }).join("")}</div>${list.length > ACT_SHOW ? `<p class="hint">تظهر هنا أحدث ${ACT_SHOW} حركة. ضيّق البحث بالعضو أو باليوم لترى الباقي.</p>` : ""}`;
+    </div>`).join("")}</div>${list.length > ACT_SHOW ? `<p class="hint">تظهر هنا أحدث ${ACT_SHOW} حركة. ضيّق البحث بالعضو أو باليوم لترى الباقي.</p>` : ""}`;
 }
 
 function actWire(){

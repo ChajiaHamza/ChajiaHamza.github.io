@@ -111,7 +111,6 @@ function logAccess(acc, action){
     action: action === "out" ? "out" : "in", ts: Date.now()
   });
   try { writeLS(LOG_KEY, list.slice(-LOG_MAX)); } catch {}
-  if (typeof actLog === "function") actLog({ kind: action === "out" ? "out" : "in", act: action === "out" ? "خرج من اللوحة" : "دخل اللوحة" });
 }
 function lastIn(email){
   const list = readLog();
