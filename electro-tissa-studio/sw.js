@@ -4,7 +4,7 @@
    The admin is cached too: the owner opens it on a phone with no signal.
    The cut-out model and its WASM runtime under models/ are cache first:
    they never change, and a phone should download them once. */
-const CACHE = "et3-shell-20261228n";
+const CACHE = "et3-shell-20261228o";
 const CORE = [
   "./",
   "index.html", "app.js", "lens-tabs.js", "products.js", "styles.css", "manifest.webmanifest", "icon.svg",

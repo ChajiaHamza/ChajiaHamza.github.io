@@ -77,7 +77,7 @@
       lens.appendChild(sheen);
     }
 
-    var lastScroll = row.scrollLeft;
+    var lastScrollX = row.scrollLeft, lastScrollY = row.scrollTop;
     var S = {
       x: 0, vx: 0, y: 0, vy: 0,     /* lens box + velocity, host coords */
       w: 0, vw: 0, h: 0, vh: 0,
@@ -212,8 +212,10 @@
          scrollIntoView() before this runs — so the content has moved under
          the glass. Move the pill with it first, or the travel starts from a
          stale place and the spring is thrown away. */
-      var ds = row.scrollLeft - lastScroll;
-      if (ds) { S.x -= ds; S.y -= ds; lastScroll = row.scrollLeft; }
+      var dsx = row.scrollLeft - lastScrollX;
+      var dsy = row.scrollTop - lastScrollY;
+      if (dsx) { S.x -= dsx; lastScrollX = row.scrollLeft; }
+      if (dsy) { S.y -= dsy; lastScrollY = row.scrollTop; }
 
       if (S.chip && S.chip !== chip && row.scrollWidth > row.clientWidth + 1) {
         var before = row.scrollLeft;
