@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261228i">
-<link rel="stylesheet" href="admin.css?v=20261228i">
+<link rel="stylesheet" href="styles.css?v=20261228j">
+<link rel="stylesheet" href="admin.css?v=20261228j">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -630,8 +630,14 @@
             <span data-icon="box" aria-hidden="true"></span>
             <span>من صور المتجر</span>
           </button>
+          <button class="btn btn-ghost btn-sm st-open" type="button" id="photoStudio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M18.5 15.5 19.4 18l2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9.9-2.5Z"/></svg>
+            <span>صورة المنتج</span>
+          </button>
         </div>
       </div>
+
+      <p class="hint st-open-hint">«صورة المنتج» تقصّ صورة الهاتف 1:1، تحسّن ضوءها، وتضع الماركة والموديل فوق خلفية نظيفة.</p>
 
       <div class="photo-lib" id="photoLib" hidden></div>
 
@@ -1009,14 +1015,15 @@
 </div>
 
 
-<script src="products.js?v=20261228i"></script>
-<script src="admin.js?v=20261228i"></script>
-<script src="admin-plus.js?v=20261228i"></script>
-<script src="admin-picker.js?v=20261228i"></script>
-<script src="admin-inventory.js?v=20261228i"></script>
-<script src="admin-sales.js?v=20261228i"></script>
-<script src="admin-users.js?v=20261228i"></script>
-<script src="admin-log.js?v=20261228i"></script>
+<script src="products.js?v=20261228j"></script>
+<script src="admin.js?v=20261228j"></script>
+<script src="admin-plus.js?v=20261228j"></script>
+<script src="admin-picker.js?v=20261228j"></script>
+<script src="admin-inventory.js?v=20261228j"></script>
+<script src="admin-sales.js?v=20261228j"></script>
+<script src="admin-users.js?v=20261228j"></script>
+<script src="admin-log.js?v=20261228j"></script>
+<script src="admin-photo.js?v=20261228j"></script>
 <script>
 /* offline shell: the same service worker as the store, now covering the
    admin too, so the panel opens with no connection once it has loaded. */
