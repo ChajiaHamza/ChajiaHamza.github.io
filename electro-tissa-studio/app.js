@@ -149,12 +149,43 @@ function phChar(p){
   return n ? n[0] : "؟";
 }
 
-/* a photo that will not load leaves the letter behind it showing instead of
-   the browser's broken-image marker */
+/* the letter behind a photo is only a fallback: the moment the photo is really
+   there it takes the box, and a photo that fails leaves the letter showing
+   instead of the browser's broken-image marker */
+function photoBox(img){
+  return img.closest ? img.closest(".card-media, .pv-stage, .cart-thumb, .wish-thumb") : null;
+}
+function photoSettled(img){
+  const box = photoBox(img);
+  if (box) box.classList.add("is-loaded");
+}
+document.addEventListener("load", function (e) {
+  const t = e.target;
+  if (t && t.tagName === "IMG" && t.hasAttribute("data-ph")) photoSettled(t);
+}, true);
 document.addEventListener("error", function (e) {
   const t = e.target;
-  if (t && t.tagName === "IMG" && t.hasAttribute("data-ph")) t.style.visibility = "hidden";
+  if (!t || t.tagName !== "IMG" || !t.hasAttribute("data-ph")) return;
+  t.style.visibility = "hidden";
+  const box = photoBox(t);
+  if (box) box.classList.add("is-failed");
 }, true);
+/* a photo already decoded when it was inserted (from the cache) fires no load */
+try {
+  new MutationObserver(function (records) {
+    records.forEach(function (r) {
+      Array.prototype.forEach.call(r.addedNodes, function (n) {
+        if (!n || n.nodeType !== 1) return;
+        const imgs = n.matches && n.matches('img[data-ph]')
+          ? [n]
+          : (n.querySelectorAll ? n.querySelectorAll('img[data-ph]') : []);
+        Array.prototype.forEach.call(imgs, function (img) {
+          if (img.complete && img.naturalWidth > 0) photoSettled(img);
+        });
+      });
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+} catch (e) {}
 
 /* ---------------- wholesale price bands ----------------
    The admin sets the bands per product. A product with no bands of its own
@@ -663,9 +694,9 @@ function renderGrid(){
 
 function wireImages(root){
   $$("img", root).forEach(img => {
-    const done = () => { img.classList.add("is-ready"); img.closest(".card-media")?.classList.add("is-loaded"); };
+    const done = () => { img.classList.add("is-ready"); const box = img.closest(".card-media"); if (box) box.classList.add("is-loaded"); };
     if (img.complete && img.naturalWidth) done();
-    else { img.addEventListener("load", done, { once:true }); img.addEventListener("error", done, { once:true }); }
+    else img.addEventListener("load", done, { once:true });
   });
 }
 
