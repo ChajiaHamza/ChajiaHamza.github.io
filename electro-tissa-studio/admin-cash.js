@@ -2,9 +2,11 @@
    ELECTRO TISSA — store #2 · admin, the day's cash
    One screen that answers "how much is in the drawer today":
 
-     installment payments received  +  received store orders  −  purchases paid
+     installment payments received  +  received store orders
 
-   In-store sales are not part of this figure: they live in «المبيعات».
+   Two sources only. In-store sales live in «المبيعات», and purchases are
+   recorded in «المخزون»: they add quantity, set the purchase price and feed
+   the profit figure there. Neither one is cash on this screen.
 
    Everything comes from what the panel already stores — المبيعات,
    الديون, الطلبات and المخزون. Nothing new is recorded here.
@@ -52,12 +54,6 @@ function cashMovements(iso){
       });
     });
   }
-  if (typeof readPurchases === "function"){
-    readPurchases().forEach(x => {
-      if (!inDay(x.ts)) return;
-      rows.push({ grp: "buy", ts: x.ts, label: `شراء من ${x.supplier || "موزّع"}`, who: countOf(x.lines.length, "سطر واحد", "سطران", "أسطر", "سطرًا"), amount: -(Number(x.total) || 0) });
-    });
-  }
   loadOrders().forEach(o => {
     const key = stKey(o);
     if (key === "cancel") return;
@@ -80,14 +76,11 @@ function cashMovements(iso){
 function cashTotals(rows){
   const sum = g => rows.filter(r => r.grp === g).reduce((a, r) => a + r.amount, 0);
   const debt = sum("debt"), order = sum("order");
-  /* purchases are stored as a negative movement; the cost itself is positive */
-  const buy = rows.filter(r => r.grp === "buy").reduce((a, r) => a - r.amount, 0);
-  return { counter: 0, debt, buy, order, drawer: debt + order - buy };
+  return { debt, order, drawer: debt + order };
 }
 
 const CASH_GRP = {
   debt:    { t: "دفعات الديون المستلمة", ic: "wallet", sign: "+" },
-  buy:     { t: "مشتريات مدفوعة", ic: "box", sign: "−" },
   order:   { t: "طلبات المتجر المستلمة", ic: "truck", sign: "+" },
   orderWait: { t: "طلبات لم تُستلم بعد", ic: "bag", sign: "" }
 };
@@ -112,7 +105,7 @@ function renderCash(){
       <b class="cash-hero-val is-zero">${showMoney ? money(0) : "—"}</b>
       <span class="cash-hero-day">${esc(dayName)}</span>
     </div>
-    <div class="adm-empty">${ico("cash")}<b>لا حركة في هذا اليوم</b><p>لم يُسجَّل في ${esc(dayName)} دفعة على دين، ولا طلب مستلم، ولا شراء. اختر يومًا آخر أو بدّل التاريخ من الأعلى.</p></div>`;
+    <div class="adm-empty">${ico("cash")}<b>لا حركة في هذا اليوم</b><p>لم يُسجَّل في ${esc(dayName)} دفعة على دين، ولا طلب مستلم. اختر يومًا آخر أو بدّل التاريخ من الأعلى.</p></div>`;
     paintIcons(box);
     return;
   }
@@ -121,7 +114,7 @@ function renderCash(){
     <div class="cash-line">
       <span class="cash-ic">${ico(CASH_GRP[g].ic)}</span>
       <span class="cash-line-t">${CASH_GRP[g].t}</span>
-      <b class="cash-line-v ${g === "buy" ? "is-out" : "is-in"}">${showMoney ? `${CASH_GRP[g].sign} ${money(v)}` : "—"}</b>
+      <b class="cash-line-v is-in">${showMoney ? `${CASH_GRP[g].sign} ${money(v)}` : "—"}</b>
     </div>`;
 
   const detail = rows.map(r => `
@@ -139,15 +132,13 @@ function renderCash(){
   <div class="cash-card">
     ${line("debt", t.debt)}
     ${line("order", t.order)}
-    ${line("buy", t.buy)}
     <div class="cash-split"></div>
     <div class="cash-hero">
       <span class="cash-hero-lbl">صندوق ${esc(label)}</span>
-      <b class="cash-hero-val${t.drawer < 0 ? " is-bad" : ""}">${showMoney ? money(t.drawer) : "—"}</b>
+      <b class="cash-hero-val">${showMoney ? money(t.drawer) : "—"}</b>
       <span class="cash-hero-day">${esc(dayName)}</span>
     </div>
-    ${showMoney ? `<p class="cash-calc" dir="ltr">${t.debt} + ${t.order} − ${t.buy} = ${t.drawer}</p>` : ""}
-    ${t.drawer < 0 ? `<p class="cash-warn">${ico("alert")}<span>الصندوق سالب في هذا اليوم: المشتريات المدفوعة أكبر من الوارد.</span></p>` : ""}
+    ${showMoney ? `<p class="cash-calc" dir="ltr">${t.debt} + ${t.order} = ${t.drawer}</p>` : ""}
   </div>
 
   <div class="cash-sec">
