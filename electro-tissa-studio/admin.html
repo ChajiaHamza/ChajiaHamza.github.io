@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261228j">
-<link rel="stylesheet" href="admin.css?v=20261228j">
+<link rel="stylesheet" href="styles.css?v=20261228k">
+<link rel="stylesheet" href="admin.css?v=20261228k">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -74,6 +74,7 @@
   <section id="panel" hidden aria-labelledby="tabStats">
 
     <div class="adm-bar">
+      <div class="adm-tabs-lens lens-host" data-lens=".adm-tabs" data-lens-active='.adm-tab[aria-selected="true"]' data-lens-mag="1.08">
       <div class="adm-tabs" role="tablist" aria-label="أقسام اللوحة">
         <button type="button" class="adm-tab is-on" id="tabStats" role="tab" aria-selected="true" aria-controls="viewStats" data-tab="stats">
           <span class="tb-ico" data-icon="chart" aria-hidden="true"></span>
@@ -120,12 +121,12 @@
           <span class="tb-ico" data-icon="sliders" aria-hidden="true"></span>
           <span class="tb-t">الإعدادات</span>
         </button>
-      </div>
+      </div></div>
     </div>
 
     <!-- ============ statistics ============ -->
     <div class="adm-view" id="viewStats" role="tabpanel" aria-labelledby="tabStats">
-      <div class="period-row" id="periodRow" role="group" aria-label="مدة الإحصاءات">
+      <div class="period-row" id="periodRow" role="group" aria-label="مدة الإحصاءات" data-lens data-lens-active=".period-btn.is-on" data-lens-mag="1.08">
         <button type="button" class="period-btn" data-period="today">اليوم</button>
         <button type="button" class="period-btn is-on" data-period="week">آخر 7 أيام</button>
         <button type="button" class="period-btn" data-period="month">هذا الشهر</button>
@@ -216,7 +217,7 @@
         <input id="orderQ" type="search" placeholder="ابحث بالاسم، الهاتف، رقم الطلب، المنتج أو العنوان" aria-label="البحث في الطلبات" autocomplete="off">
       </div>
 
-      <div class="chips" id="orderFilters" role="group" aria-label="تصفية الطلبات">
+      <div class="chips" id="orderFilters" role="group" aria-label="تصفية الطلبات" data-lens data-lens-active=".chip-f.is-on" data-lens-mag="1.08">
         <button type="button" class="chip-f is-on" data-f="all">الكل <i id="cAll">0</i></button>
         <button type="button" class="chip-f" data-f="new">جديد <i id="cNew">0</i></button>
         <button type="button" class="chip-f" data-f="way">في الطريق <i id="cWay">0</i></button>
@@ -349,7 +350,7 @@
 
     <!-- ============ sales + profit ============ -->
     <div class="adm-view" id="viewSales" role="tabpanel" aria-labelledby="tabSales" hidden>
-      <div class="period-row four" id="salesPeriod" role="group" aria-label="مدة المبيعات">
+      <div class="period-row four" id="salesPeriod" role="group" aria-label="مدة المبيعات" data-lens data-lens-active=".period-btn.is-on" data-lens-mag="1.08">
         <button type="button" class="period-btn" data-sp="today">اليوم</button>
         <button type="button" class="period-btn is-on" data-sp="week">آخر 7 أيام</button>
         <button type="button" class="period-btn" data-sp="month">هذا الشهر</button>
@@ -393,7 +394,7 @@
         </button>
       </div>
 
-      <div class="chips" id="salesFilters" role="group" aria-label="نوع البيع"></div>
+      <div class="chips" id="salesFilters" role="group" aria-label="نوع البيع" data-lens data-lens-active=".chip-f.is-on" data-lens-mag="1.08"></div>
       <div class="list-head"><p class="sub" id="salesCount2"></p></div>
       <div class="sales" id="salesList" aria-live="polite"></div>
 
@@ -428,7 +429,7 @@
         <input id="instQ" type="search" placeholder="ابحث بالاسم أو رقم الهاتف" aria-label="البحث في الديون" autocomplete="off">
       </div>
 
-      <div class="chips" id="instFilters" role="group" aria-label="تصفية الديون"></div>
+      <div class="chips" id="instFilters" role="group" aria-label="تصفية الديون" data-lens data-lens-active=".chip-f.is-on" data-lens-mag="1.08"></div>
       <div class="list-head"><p class="sub" id="instCount"></p></div>
       <div class="debts" id="instList" aria-live="polite"></div>
 
@@ -449,7 +450,7 @@
         <input id="invQ" type="search" placeholder="ابحث باسم المنتج أو القسم" aria-label="البحث في المخزون" autocomplete="off">
       </div>
 
-      <div class="chips" id="invFilters" role="group" aria-label="تصفية المخزون"></div>
+      <div class="chips" id="invFilters" role="group" aria-label="تصفية المخزون" data-lens data-lens-active=".chip-f.is-on" data-lens-mag="1.08"></div>
       <div class="list-head"><p class="sub" id="invCount"></p></div>
       <div class="plist" id="invList" aria-live="polite"></div>
 
@@ -691,7 +692,7 @@
 
       <div class="fld">
         <label for="fWarranty">الضمان (اختياري)</label>
-        <div class="war-chips" id="warChips" role="group" aria-label="مدد ضمان جاهزة">
+        <div class="war-chips" id="warChips" role="group" aria-label="مدد ضمان جاهزة" data-lens data-lens-active=".chip-f.is-on" data-lens-mag="1.06">
           <button type="button" class="chip-f" data-war="أسبوع">أسبوع</button>
           <button type="button" class="chip-f" data-war="أسبوعان">أسبوعان</button>
           <button type="button" class="chip-f" data-war="شهر">شهر</button>
@@ -978,7 +979,7 @@
       <span data-icon="search" aria-hidden="true"></span>
       <input id="pickSearch" type="search" placeholder="ابحث بالاسم…" autocomplete="off" aria-label="ابحث في المنتجات">
     </div>
-    <div class="pick-list" id="pickList" role="listbox" aria-labelledby="pickTitle"></div>
+    <div class="pick-list" id="pickList" role="listbox" aria-labelledby="pickTitle" data-lens data-lens-active=".pick-row.is-on" data-lens-mag="1.06"></div>
   </div>
 </div>
 
@@ -1015,15 +1016,16 @@
 </div>
 
 
-<script src="products.js?v=20261228j"></script>
-<script src="admin.js?v=20261228j"></script>
-<script src="admin-plus.js?v=20261228j"></script>
-<script src="admin-picker.js?v=20261228j"></script>
-<script src="admin-inventory.js?v=20261228j"></script>
-<script src="admin-sales.js?v=20261228j"></script>
-<script src="admin-users.js?v=20261228j"></script>
-<script src="admin-log.js?v=20261228j"></script>
-<script src="admin-photo.js?v=20261228j"></script>
+<script src="products.js?v=20261228k"></script>
+<script src="lens-tabs.js?v=20261228k"></script>
+<script src="admin.js?v=20261228k"></script>
+<script src="admin-plus.js?v=20261228k"></script>
+<script src="admin-picker.js?v=20261228k"></script>
+<script src="admin-inventory.js?v=20261228k"></script>
+<script src="admin-sales.js?v=20261228k"></script>
+<script src="admin-users.js?v=20261228k"></script>
+<script src="admin-log.js?v=20261228k"></script>
+<script src="admin-photo.js?v=20261228k"></script>
 <script>
 /* offline shell: the same service worker as the store, now covering the
    admin too, so the panel opens with no connection once it has loaded. */

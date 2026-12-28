@@ -186,6 +186,7 @@
 
     <footer class="st-foot">
       <button class="btn btn-ghost" type="button" data-st-close>إلغاء</button>
+      <button class="btn btn-card" type="button" id="stCard" disabled>كارطة المنتج</button>
       <button class="btn btn-primary" type="button" id="stSave" disabled>استعمال الصورة</button>
     </footer>
 
@@ -262,6 +263,8 @@
       if (bb) frameTo(bb);
       $("#stEmpty").hidden = true;
       $("#stSave").disabled = false;
+      const cardBtn = $("#stCard");
+      if (cardBtn) cardBtn.disabled = false;
       $("#stZoom").value = String(clamp(st.minS / st.s, 1, ZOOM_MAX));
       paint();
     } catch (err) {
@@ -702,6 +705,220 @@
   }
 
   /* ---------------- painting the stage ---------------- */
+  /* ---------------- the product card ----------------
+     One press, nothing to fill: a 1000×1000 card in the shop's own
+     colours — near-black ground, a lime frame, the cut-out large in the
+     middle, the product name bottom left and the model in a lime chip.
+     The logo comes from the panel settings when one is stored; otherwise
+     the shop name is drawn in lime. If the background cannot be isolated
+     the whole photo is fitted inside the frame instead: the card is
+     always produced, never an error. */
+  const CARD = 1000;
+  const LIME = "#C9F34F";
+  const INK = "#07080A";
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function wrapLines(ctx, text, maxW, maxLines) {
+    const words = String(text || "").split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = "";
+    for (const w of words) {
+      const next = line ? line + " " + w : w;
+      if (ctx.measureText(next).width <= maxW || !line) line = next;
+      else { lines.push(line); line = w; }
+      if (lines.length === maxLines) break;
+    }
+    if (lines.length < maxLines && line) lines.push(line);
+    if (lines.length === maxLines && line && lines[lines.length - 1] !== line) {
+      /* the last line keeps its ellipsis instead of a third row */
+      let last = lines[maxLines - 1];
+      while (last.length > 1 && ctx.measureText(last + "…").width > maxW) last = last.slice(0, -1);
+      lines[maxLines - 1] = last + "…";
+    }
+    return lines.slice(0, maxLines);
+  }
+
+  function shopLogo() {
+    try {
+      if (typeof readStoreSettings === "function") {
+        const s = readStoreSettings();
+        if (s && typeof s.logo === "string" && /^data:image\//.test(s.logo)) return s.logo;
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function drawBadge(ctx, logoUrl, done) {
+    const bw = 340, bh = 132, bx = (CARD - bw) / 2, by = 62;
+    roundRect(ctx, bx, by, bw, bh, 34);
+    ctx.fillStyle = "#15181C";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(201,243,79,.28)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    if (!logoUrl) {
+      ctx.fillStyle = LIME;
+      ctx.font = `700 34px ${FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("ELECTRO TISSA", CARD / 2, by + bh / 2 + 2);
+      done();
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const pad = 18;
+      const box = { w: bw - pad * 2, h: bh - pad * 2 };
+      const k = Math.min(box.w / img.width, box.h / img.height);
+      const w = img.width * k, h = img.height * k;
+      ctx.drawImage(img, CARD / 2 - w / 2, by + bh / 2 - h / 2, w, h);
+      done();
+    };
+    img.onerror = () => {
+      ctx.fillStyle = LIME;
+      ctx.font = `700 34px ${FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("ELECTRO TISSA", CARD / 2, by + bh / 2 + 2);
+      done();
+    };
+    img.src = logoUrl;
+  }
+
+  function buildCard() {
+    const o = st.opts;
+    const c = document.createElement("canvas");
+    c.width = c.height = CARD;
+    const ctx = c.getContext("2d");
+
+    /* ground */
+    ctx.fillStyle = "#0A0B0D";
+    ctx.fillRect(0, 0, CARD, CARD);
+    const glow = ctx.createRadialGradient(CARD / 2, CARD * 0.44, 40, CARD / 2, CARD * 0.44, CARD * 0.52);
+    glow.addColorStop(0, "rgba(201,243,79,.16)");
+    glow.addColorStop(0.55, "rgba(201,243,79,.05)");
+    glow.addColorStop(1, "rgba(201,243,79,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, CARD, CARD);
+
+    /* the product: cut out when the studio managed it, the whole photo when not */
+    const prod = processSquare(CARD);
+    const cutOk = o.cut && !st.weak && st.bbox && st.bbox.w > 0.08 && st.bbox.h > 0.08;
+    const area = { x: 110, y: 210, w: CARD - 220, h: CARD - 210 - 250 };
+    if (cutOk) {
+      const b = st.bbox;
+      const sx = b.x * CARD, sy = b.y * CARD, sw = b.w * CARD, sh = b.h * CARD;
+      const k = Math.min(area.w / sw, area.h / sh);
+      const w = sw * k, h = sh * k;
+      const dx = area.x + (area.w - w) / 2;
+      const dy = area.y + (area.h - h) / 2;
+      /* a soft shadow so the piece sits on the ground */
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,.55)";
+      ctx.shadowBlur = 34;
+      ctx.shadowOffsetY = 14;
+      ctx.drawImage(prod, sx, sy, sw, sh, dx, dy, w, h);
+      ctx.restore();
+    } else {
+      /* no cut-out: the photo itself, fitted inside the frame */
+      const k = Math.min(area.w / CARD, area.h / CARD);
+      const w = CARD * k, h = CARD * k;
+      const dx = area.x + (area.w - w) / 2;
+      const dy = area.y + (area.h - h) / 2;
+      ctx.save();
+      roundRect(ctx, dx, dy, w, h, 26);
+      ctx.clip();
+      ctx.drawImage(rawSquare(CARD), dx, dy, w, h);
+      ctx.restore();
+      ctx.strokeStyle = "rgba(255,255,255,.10)";
+      ctx.lineWidth = 2;
+      roundRect(ctx, dx, dy, w, h, 26);
+      ctx.stroke();
+    }
+
+    /* the lime frame, inset a few pixels from the edge */
+    roundRect(ctx, 18, 18, CARD - 36, CARD - 36, 40);
+    ctx.strokeStyle = LIME;
+    ctx.lineWidth = 7;
+    ctx.stroke();
+
+    /* the logo badge */
+    drawBadge(ctx, shopLogo(), function () {
+      /* text over everything else, once the badge is in place */
+      const nameEl = $("#fName");
+      const name = (nameEl ? nameEl.value.trim() : "") || (o.brand ? o.brand : "منتج");
+      const model = (($("#stModel") || {}).value || o.model || "").trim();
+      const left = 74;
+      const maxW = CARD - left * 2;
+      let y = CARD - 168;
+
+      if (model) {
+        ctx.font = `700 30px ${FONT}`;
+        const chipTxt = "MODEL " + model;
+        const tw = ctx.measureText(chipTxt).width;
+        const cw = tw + 44, ch = 56;
+        roundRect(ctx, left, CARD - 130, cw, ch, 16);
+        ctx.fillStyle = LIME;
+        ctx.fill();
+        ctx.fillStyle = INK;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(chipTxt, left + 22, CARD - 130 + ch / 2 + 1);
+      }
+
+      if (name) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        const size = 58;
+        ctx.font = `700 ${size}px ${FONT}`;
+        const lines = wrapLines(ctx, name, maxW, 2);
+        const startY = CARD - (model ? 190 : 140) - (lines.length - 1) * (size + 8);
+        lines.forEach((ln, i) => ctx.fillText(ln, left, startY + i * (size + 8)));
+        y = startY;
+      }
+    });
+
+    return c;
+  }
+
+  async function makeCard() {
+    if (!st.img) return;
+    const btn = $("#stCard");
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "جارٍ التجهيز…";
+    try {
+      await fontsReady();
+      const card = buildCard();
+      let q = 0.9;
+      let url = card.toDataURL("image/jpeg", q);
+      while (url.length * 0.75 > MAX_BYTES * 1.6 && q > 0.6) {
+        q -= 0.06;
+        url = card.toDataURL("image/jpeg", q);
+      }
+      setPreview(url);
+      if (typeof renderGalEdit === "function") renderGalEdit();
+      toast("كارطة المنتج جاهزة.");
+      close();
+    } catch (err) {
+      toast("تعذّر إنشاء الكارطة. جرّب صورة أخرى.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  }
+
   function paint() {
     if (!root) return;
     const canvas = $("#stCanvas");
@@ -847,6 +1064,8 @@
 
     $$("[data-st-close]", root).forEach(b => b.addEventListener("click", close));
     $("#stSave").addEventListener("click", save);
+    const cardBtn = $("#stCard");
+    if (cardBtn) cardBtn.addEventListener("click", makeCard);
 
     $$("[data-view]", root).forEach(b => b.addEventListener("click", () => {
       st.view = b.getAttribute("data-view");

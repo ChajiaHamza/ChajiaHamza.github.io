@@ -1174,3 +1174,14 @@ body.perm-no-delete [data-delcode]{display:none !important}
 /* the studio sits above the panel; its messages must sit above the studio */
 body.st-live .toast{z-index:120}
 @media (max-width:899px){ body.st-live .toast{inset-block-end:82px} }
+
+/* ---------- the product card button in the studio ---------- */
+.btn-card{border-color:rgba(201,243,79,.42); color:var(--accent); background:rgba(201,243,79,.08)}
+.btn-card:hover{background:rgba(201,243,79,.16); border-color:var(--accent)}
+.btn-card:disabled{opacity:.5; color:var(--ink-3); border-color:var(--line)}
+/* three buttons now: on a phone the card and cancel share a row and the
+   save button keeps a full row of its own */
+@media (max-width:899px){
+  .st-foot{grid-template-columns:1fr 1fr}
+  .st-foot #stSave{grid-column:1 / -1}
+}

@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="styles.css?v=20261228h">
+<link rel="stylesheet" href="styles.css?v=20261228k">
 </head>
 <body>
 <a class="skip" href="#main">تجاوز إلى المحتوى</a>
@@ -132,10 +132,10 @@
           <input id="q" type="search" placeholder="ابحث عن منتج… نوكيا، كابل، شاحن" aria-label="البحث في المنتجات">
           <button type="button" class="search-clear" id="qClear" hidden aria-label="مسح البحث" data-icon="close"></button>
         </form>
-        <div class="cats-lens" id="catsLens">
+        <div class="cats-lens lens-host" id="catsLens" data-lens=".cats" data-lens-active='.cat[aria-pressed="true"]' data-lens-mag="1.14">
           <nav class="cats" id="cats" aria-label="الأقسام"></nav>
-          <div class="lens" id="lens" aria-hidden="true">
-            <div class="lens-mag" id="lensMag" aria-hidden="true"></div>
+          <div class="lens" aria-hidden="true">
+            <div class="lens-mag" aria-hidden="true"></div>
             <span class="lens-sheen"></span>
           </div>
         </div>
@@ -212,9 +212,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=20261228h"></script>
-<script src="app.js?v=20261228h"></script>
-<script src="lens-tabs.js?v=20261228h"></script>
+<script src="products.js?v=20261228k"></script>
+<script src="app.js?v=20261228k"></script>
+<script src="lens-tabs.js?v=20261228k"></script>
 <script>
 /* installable shell: the service worker never caches the admin panel */
 if ("serviceWorker" in navigator && location.protocol === "https:") {

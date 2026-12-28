@@ -224,7 +224,7 @@ function tierTableHtml(p, q){
     </div>`).join("");
   return `<div class="tier-table">
     <h4>${ico("box")}<span>${t("tier.whole", "ثمن الجملة")}</span><i>${t("tier.hint", "ينخفض السعر مع الكمية")}</i></h4>
-    ${rows}
+    <div class="tier-rows" data-lens data-lens-key="tiers" data-lens-active=".tier-row.is-on" data-lens-mag="1.06">${rows}</div>
     <div class="tier-sum"><span>${t("tier.total", "المجموع")} · ${n} ${t("unit", "قطعة")}</span><b>${money(t2.price * n)}</b></div>
   </div>`;
 }
@@ -765,6 +765,7 @@ function renderProduct(id){
   const unit = unitPrice(p, qty);
   const gallery = [imgUrl(p)].concat((p.imgs || []).filter(Boolean).map(src => /^(https?:|data:|blob:)/i.test(src) ? src : CONFIG.img + src));
   gallerySet(gallery);
+  const oldTier = view.querySelector(".tier-rows");
   view.innerHTML = `
   <div class="wrap">
     <nav class="crumbs" aria-label="المسار">
@@ -781,7 +782,7 @@ function renderProduct(id){
             <button type="button" class="pv-nav prev" data-gal-step="-1" aria-label="${t("gal.prev", "الصورة السابقة")}">${ico("chevron")}</button>
             <button type="button" class="pv-nav next" data-gal-step="1" aria-label="${t("gal.next", "الصورة التالية")}">${ico("chevron")}</button>` : ""}
         </div>
-        ${gallery.length > 1 ? `<div class="pv-thumbs" role="group" aria-label="${t("gal.thumbs", "صور المنتج")}">${gallery.map((g, i) => `<button type="button" class="pv-thumb${i === 0 ? " is-on" : ""}" data-gal="${i}" aria-label="${t("gal.photo", "صورة")} ${i + 1}"><img src="${g}" alt="" width="80" height="80"></button>`).join("")}</div>` : ""}
+        ${gallery.length > 1 ? `<div class="pv-thumbs" role="group" aria-label="${t("gal.thumbs", "صور المنتج")}" data-lens data-lens-active=".pv-thumb.is-on" data-lens-mag="1" data-lens-inset="-3,-3" data-lens-radius="14px">${gallery.map((g, i) => `<button type="button" class="pv-thumb${i === 0 ? " is-on" : ""}" data-gal="${i}" aria-label="${t("gal.photo", "صورة")} ${i + 1}"><img src="${g}" alt="" width="80" height="80"></button>`).join("")}</div>` : ""}
       </div>
       <div>
         <span class="pv-cat">${esc(catLabel(p.cat))}</span>
@@ -822,6 +823,14 @@ function renderProduct(id){
       </div>
     </div>
   </div>`;
+  const freshTier = view.querySelector(".tier-rows");
+  if (oldTier && freshTier){
+    Array.prototype.slice.call(oldTier.children).forEach(function (c){
+      if (!c.classList.contains("lens")) c.remove();
+    });
+    Array.prototype.slice.call(freshTier.children).forEach(function (c){ oldTier.appendChild(c); });
+    freshTier.replaceWith(oldTier);
+  }
   view.hidden = false;
   paintGallery();
 }
@@ -1164,6 +1173,7 @@ function openSheet(title, bodyHtml, onMount){
   paintIcons($("#sheetBody"));
   sheet.hidden = false;
   document.body.style.overflow = "hidden";
+  if (window.LensTabs) window.LensTabs.scan($("#sheetBody"));
   const first = $("#sheetBody input, #sheetBody button, #sheetBody a");
   if (first) setTimeout(() => first.focus(), 30);
   if (onMount) onMount();
@@ -1176,8 +1186,13 @@ function closeSheet(){
 }
 
 function openMenu(){
-  const items = CATS.map(c => `<button type="button" data-cat-menu="${esc(c)}">${ico(c === "الكل" ? "box" : (CAT_ICONS[c] || "box"))}<span>${esc(c === "الكل" ? t("filters.all", "الكل") : catLabel(c))}</span></button>`).join("");
+  const items = CATS.map(c => {
+    const on = state.cat === c;
+    const label = c === "الكل" ? t("filters.all", "الكل") : catLabel(c);
+    return `<button type="button" data-cat-menu="${esc(c)}"${on ? ' aria-current="true"' : ""}>${ico(c === "الكل" ? "box" : (CAT_ICONS[c] || "box"))}<span>${esc(label)}</span></button>`;
+  }).join("");
   openSheet(t("sheet.menu", "القائمة"), `
+    <div class="menu-lens lens-host" data-lens=".menu-list" data-lens-active='[aria-current="true"]' data-lens-inset="0,4" data-lens-mag="1.06">
     <div class="menu-list">
       <a href="#/">${ico("arrow")}<span>${t("ftr.home", "الرئيسية")}</span></a>
       ${items}
@@ -1185,6 +1200,7 @@ function openMenu(){
       <button type="button" data-open-track>${ico("parcel")}<span>${t("menu.track", "تتبّع الطلب")}</span></button>
       <button type="button" data-install>${ico("download")}<span>تنزيل التطبيق</span></button>
       <a href="https://wa.me/${CONFIG.wa}" target="_blank" rel="noopener noreferrer">${ico("whatsapp")}<span>${t("menu.wa", "واتساب المتجر")} · <span class="ltr">${CONFIG.phoneDisplay}</span></span></a>
+    </div>
     </div>
     <p class="note" style="margin-top:16px;font-size:11.5px;color:var(--ink-3)">${t("menu.note", "الطلب عبر واتساب المتجر · الدفع عند الاستلام")}</p>`);
   $("#menuBtn")?.setAttribute("aria-expanded", "true");
@@ -1389,7 +1405,9 @@ function openSortSheet(){
   const rows = SORT_KEYS.map(k =>
     `<button type="button" class="opt" data-sort="${k}" aria-pressed="${state.sort === k}"><span>${esc(sortLabel(k))}</span>${ico("check")}</button>`).join("");
   openSheet(t("sort", "ترتيب"), `
-    <div class="opt-list">${rows}</div>
+    <div class="opt-lens lens-host" data-lens=".opt-list" data-lens-active='.opt[aria-pressed="true"]' data-lens-mag="1.06">
+      <div class="opt-list">${rows}</div>
+    </div>
     <div class="sheet-sep"></div>
     <div class="pf-fields">
       <div class="fld"><label for="mMin">${t("price.min", "من (د.م)")}</label><input id="mMin" type="number" inputmode="numeric" min="0" placeholder="0" value="${state.min === null ? "" : state.min}"></div>

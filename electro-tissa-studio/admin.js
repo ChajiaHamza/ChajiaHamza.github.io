@@ -455,7 +455,7 @@ function orderCard(o){
       ${o.items.map(it => `<li><span>${esc(it.name)} × ${it.qty}</span>${o.items.length > 1 ? `<b>${money(it.subtotal ?? (Number(it.unit) || 0) * (Number(it.qty) || 0))}</b>` : ""}</li>`).join("") || `<li><span>بلا منتجات</span></li>`}
     </ul>
     <div class="ocard-total"><span>المجموع</span><b>${money(o.total)}</b></div>
-    <div class="ocard-acts">
+    <div class="ocard-acts" data-lens data-lens-active="button.is-on" data-lens-mag="1.08">
       <button type="button" data-set="new" class="${key === "new" ? "is-on" : ""}">جديد</button>
       <button type="button" data-set="way" class="${key === "way" ? "is-on" : ""}">في الطريق</button>
       <button type="button" data-set="done" class="${key === "done" ? "is-on" : ""}">تم الاستلام</button>
