@@ -45,7 +45,6 @@ const ICONS = {
   call: '<path d="M7 4h3l1.5 4-2 1.5a11 11 0 0 0 5 5L16 12.5 20 14v3a2 2 0 0 1-2.2 2A15 15 0 0 1 5 6.2 2 2 0 0 1 7 4Z"/>',
   sliders: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
-  cash: '<rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/>',
   download: '<path d="M12 4v10.5"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>',
   users: '<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6"/><path d="M18 14.4a6.5 6.5 0 0 1 3.5 5.6"/>',
   wa: '<path d="M20 11.7a8 8 0 0 1-11.9 7L4 20l1.3-4A8 8 0 1 1 20 11.7Z"/><path d="M9.2 8.6c-.5.6-.4 1.7.4 2.8.8 1.1 2 1.9 2.8 1.9.8 0 1.2-.6 1.3-1l-1.6-.8-.7.6c-.5-.3-1.2-1-1.5-1.5l.6-.7-.7-1.6c-.4 0-.5 0-.6.3Z"/>'
@@ -649,7 +648,6 @@ function renderAll(){
   if (typeof renderPurchases === "function") renderPurchases();
   if (typeof renderSales === "function") renderSales();
   if (typeof renderInstallments === "function") renderInstallments();
-  if (typeof renderCash === "function") renderCash();
   if (typeof renderTeam === "function") renderTeam();
   if (typeof renderDashProfit === "function") renderDashProfit();
 }
@@ -657,7 +655,7 @@ function renderAll(){
 /* ---------------- tabs ---------------- */
 function switchTab(name){
   if (typeof canOpen === "function" && !canOpen(name)) name = (typeof firstAllowed === "function") ? firstAllowed() : "stats";
-  if (!["stats", "orders", "sales", "installments", "cash", "products", "inventory", "customers", "codes", "team", "settings"].includes(name)) name = "stats";
+  if (!["stats", "orders", "sales", "installments", "products", "inventory", "customers", "codes", "team", "settings"].includes(name)) name = "stats";
   tab = name;
   const id = "view" + name.charAt(0).toUpperCase() + name.slice(1);
   $$("#panel .adm-view").forEach(v => { v.hidden = v.id !== id; });
@@ -684,7 +682,6 @@ function switchTab(name){
     if (typeof renderDashProfit === "function") renderDashProfit();
   }
   if (name === "installments" && typeof renderInstallments === "function") renderInstallments();
-  if (name === "cash" && typeof renderCash === "function") renderCash();
   if (name === "team" && typeof renderTeam === "function") renderTeam();
   if (name === "customers"){ orders = loadOrders(); renderCustomers(); renderBadges(); }
   if (name === "codes") renderCodes();

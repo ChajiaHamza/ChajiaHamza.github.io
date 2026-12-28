@@ -25,7 +25,6 @@ const TABS = [
   { k: "orders", t: "الطلبات" },
   { k: "sales", t: "المبيعات" },
   { k: "installments", t: "الديون" },
-  { k: "cash", t: "الصندوق" },
   { k: "products", t: "المنتجات" },
   { k: "inventory", t: "المخزون" },
   { k: "customers", t: "العملاء" },
@@ -160,7 +159,6 @@ function canOpen(tab){
   const u = me();
   if (u.owner) return true;
   if (tab === "team") return false;
-  if (tab === "cash") return u.tabs.includes(tab) && can("money");   /* the drawer is money */
   return u.tabs.includes(tab);
 }
 function firstAllowed(){
@@ -194,7 +192,6 @@ function applyPermissions(){
   if (dc) dc.hidden = !can("money");
   if (typeof renderSales === "function") renderSales();
   if (typeof renderInstallments === "function") renderInstallments();
-  if (typeof renderCash === "function") renderCash();
   if (typeof renderInventory === "function") renderInventory();
 }
 
