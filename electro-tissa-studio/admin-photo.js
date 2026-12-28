@@ -812,6 +812,43 @@
   }
 
   /* ---------------- painting the stage ---------------- */
+  /* ---------------- cards this studio made ----------------
+     Every card carries a tiny comment segment right after the JPEG header,
+     so a card can be told apart from a photo even after a reload. The studio
+     never starts from a card it made: the card would be cut as the product
+     and a second mark drawn under the first. */
+  const CARD_TAG = "ETCARD1";
+  const CARD_SEG = [0xFF, 0xEF, 0x00, 0x09, 0x45, 0x54, 0x43, 0x41, 0x52, 0x44, 0x31];
+
+  function stampCard(url) {
+    try {
+      if (!/^data:image\/jpeg;base64,/i.test(url)) return url;
+      const cut = url.indexOf(",");
+      const bin = atob(url.slice(cut + 1));
+      if (bin.charCodeAt(0) !== 0xFF || bin.charCodeAt(1) !== 0xD8) return url;
+      if (bin.charCodeAt(2) === 0xFF && bin.charCodeAt(3) === 0xEF) return url;
+      const out = new Uint8Array(bin.length + CARD_SEG.length);
+      out[0] = 0xFF; out[1] = 0xD8;
+      out.set(CARD_SEG, 2);
+      for (let i = 2; i < bin.length; i++) out[i + CARD_SEG.length] = bin.charCodeAt(i);
+      let str = "";
+      const CH = 0x8000;
+      for (let i = 0; i < out.length; i += CH) str += String.fromCharCode.apply(null, out.subarray(i, i + CH));
+      return url.slice(0, cut + 1) + btoa(str);
+    } catch (e) { return url; }
+  }
+
+  function isCard(src) {
+    if (!/^data:image\/jpeg;base64,/i.test(src || "")) return false;
+    try {
+      const at = src.indexOf(",") + 1;
+      const bin = atob(src.slice(at, at + 40));
+      if (bin.charCodeAt(0) !== 0xFF || bin.charCodeAt(1) !== 0xD8) return false;
+      if (bin.charCodeAt(2) !== 0xFF || bin.charCodeAt(3) !== 0xEF) return false;
+      return bin.slice(6, 6 + CARD_TAG.length) === CARD_TAG;
+    } catch (e) { return false; }
+  }
+
   /* ---------------- the product card ----------------
      One press, nothing to fill: a 1000×1000 card in the shop's own
      colours — near-black ground, a lime frame, the cut-out large in the
@@ -1003,7 +1040,7 @@
         q -= 0.06;
         url = card.toDataURL("image/jpeg", q);
       }
-      applyResult(url);
+      applyResult(stampCard(url));
       toast("كارطة المنتج جاهزة.");
       close();
     } catch (err) {
@@ -1131,6 +1168,10 @@
      the slot the caller names, not to the cover */
   function openFor(src, apply) {
     if (!src) return;
+    if (isCard(src)) {
+      toast("هذه الصورة كارطة صنعها الاستوديو. اختر صورة المنتج الأصلية لتشتغل عليها.");
+      return;
+    }
     if (!root) build();
     st.target = typeof apply === "function" ? apply : null;
     open(true);
@@ -1279,5 +1320,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 
-  window.ETPhotoStudio = { open, close, openFor };
+  window.ETPhotoStudio = { open, close, openFor, isCard };
 })();
