@@ -87,12 +87,18 @@ function readLS(k, fb){ try { const v = JSON.parse(localStorage.getItem(k)); ret
 function writeLS(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
 
 let toastT = null;
+/* The message shows inside the sticky bar at the top of the panel, in its
+   own row: the bar grows, the view moves down, and no price or button of a
+   row can ever be sitting behind it. */
 function toast(msg){
-  const el = $("#toast");
+  const el = $("#admFlash") || $("#toast");
+  if (!el) return;
   el.textContent = msg;
-  el.classList.add("is-on");
+  if ("hidden" in el) el.hidden = false; else el.classList.add("is-on");
   clearTimeout(toastT);
-  toastT = setTimeout(() => el.classList.remove("is-on"), 2400);
+  toastT = setTimeout(function () {
+    if ("hidden" in el) el.hidden = true; else el.classList.remove("is-on");
+  }, 2400);
 }
 
 /* The panel's own confirmation dialog, instead of the browser's. */
@@ -183,6 +189,13 @@ function persist(){
 
 function newId(){ return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function randomMin(){ return NEW_MIN_RANGE[0] + Math.floor(Math.random() * (NEW_MIN_RANGE[1] - NEW_MIN_RANGE[0] + 1)); }
+
+/* the letter a product shows when it has no photo */
+function phChar(p){
+  const n = String((p && p.name) || "").trim();
+  return n ? n[0] : "؟";
+}
+function phSpan(p){ return `<span class="prow-ph" aria-hidden="true">${esc(phChar(p))}</span>`; }
 
 function imgSrc(img){
   if (!img) return PLACEHOLDER_IMG;
@@ -547,7 +560,8 @@ function productRow(p){
   const off = p.old && p.old > p.price;
   return `
   <article class="prow${soldOut(p) ? " is-out" : ""}" data-id="${esc(p.id)}">
-    <img class="prow-thumb" src="${esc(imgSrc(p.img))}" alt="" width="56" height="56" loading="lazy">
+    ${phSpan(p)}
+    <img class="prow-thumb" src="${esc(imgSrc(p.img))}" alt="" width="56" height="56" loading="lazy" data-ph>
     <div class="prow-main">
       <b class="prow-name">${esc(p.name)}</b>
       <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>الحد الأدنى ${p.min}</span>${p.tiersOff === true ? "" : `<span class="dot"></span><span class="chip-tier">جملة ${Array.isArray(p.tiers) && p.tiers.length ? p.tiers.length : 3}</span>`}${soldOut(p) ? `<span class="dot"></span><span style="color:var(--bad)">نفد المخزون</span>` : ""}${p.specs && p.specs.length ? `<span class="dot"></span><span>${p.specs.length} مواصفات</span>` : ""}
@@ -599,7 +613,8 @@ function renderProducts(){
 function stockRow(p){
   return `
   <article class="prow${soldOut(p) ? " is-out" : ""}" data-id="${esc(p.id)}">
-    <img class="prow-thumb" src="${esc(imgSrc(p.img))}" alt="" width="56" height="56" loading="lazy">
+    ${phSpan(p)}
+    <img class="prow-thumb" src="${esc(imgSrc(p.img))}" alt="" width="56" height="56" loading="lazy" data-ph>
     <div class="prow-main">
       <b class="prow-name">${esc(p.name)}</b>
       <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>${money(p.price)}</span><span class="dot"></span><span>الحد الأدنى ${p.min}</span></div>
@@ -686,6 +701,13 @@ function switchTab(name){
 }
 
 /* ---------------- sound + new order alert ---------------- */
+/* a photo that will not load leaves the letter behind it showing instead of
+   the browser's broken-image marker */
+document.addEventListener("error", function (e) {
+  const t = e.target;
+  if (t && t.tagName === "IMG" && t.hasAttribute("data-ph")) t.style.visibility = "hidden";
+}, true);
+
 document.addEventListener("pointerdown", function armAudio(){
   unlockAudio();
   document.removeEventListener("pointerdown", armAudio);

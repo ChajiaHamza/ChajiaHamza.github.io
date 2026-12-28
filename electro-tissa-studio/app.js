@@ -143,6 +143,19 @@ refreshCats();
 /* A product is on sale only while its stock covers its own minimum. */
 const soldOut = p => !!p && Number(p.stock) < Number(p.min);
 
+/* the letter a product shows when it has no photo */
+function phChar(p){
+  const n = String((p && p.name) || "").trim();
+  return n ? n[0] : "؟";
+}
+
+/* a photo that will not load leaves the letter behind it showing instead of
+   the browser's broken-image marker */
+document.addEventListener("error", function (e) {
+  const t = e.target;
+  if (t && t.tagName === "IMG" && t.hasAttribute("data-ph")) t.style.visibility = "hidden";
+}, true);
+
 /* ---------------- wholesale price bands ----------------
    The admin sets the bands per product. A product with no bands of its own
    uses the default 30–49 / 50–99 / 100+ priced off its own price, and any
@@ -490,13 +503,35 @@ function discountLine(){
 }
 
 /* ---------------- toast ---------------- */
-let toastT = null;
+let toastT = null, barT = null;
 function toast(msg){
+  /* On a phone the cart bar is already at the foot of the screen: the
+     confirmation goes inside it, in its own label, so no second layer can
+     ever sit on a price, a total or a button. */
+  const bar = $(".cart-bar");
+  const cnt = bar && bar.querySelector(".cnt");
+  if (cnt && bar.classList.contains("is-on") && window.matchMedia("(max-width:939px)").matches){
+    const el = $("#toast");
+    el.classList.remove("is-on");
+    clearTimeout(toastT);
+    cnt.textContent = msg;
+    cnt.classList.add("is-flash");
+    clearTimeout(barT);
+    barT = setTimeout(function () {
+      cnt.textContent = `${cartCount()} ${t("bar.in", "في السلة")}`;
+      cnt.classList.remove("is-flash");
+    }, 2200);
+    return;
+  }
   const el = $("#toast");
   el.textContent = msg;
   el.classList.add("is-on");
+  document.body.classList.add("toast-on");
   clearTimeout(toastT);
-  toastT = setTimeout(() => el.classList.remove("is-on"), 2200);
+  toastT = setTimeout(function () {
+    el.classList.remove("is-on");
+    document.body.classList.remove("toast-on");
+  }, 2200);
 }
 
 /* ---------------- cart ops ---------------- */
@@ -590,7 +625,8 @@ function cardHtml(p){
   return `
   <article class="card${out ? " is-out" : ""}" data-id="${p.id}">
     <button class="card-media" type="button" data-open="${p.id}" aria-label="عرض ${esc(p.name)}">
-      <img src="${imgUrl(p)}" alt="${esc(p.name)}" width="560" height="560" loading="lazy" decoding="async">
+      <span class="ph-glyph" aria-hidden="true">${esc(phChar(p))}</span>
+      <img src="${imgUrl(p)}" alt="${esc(p.name)}" width="560" height="560" loading="lazy" decoding="async" data-ph>
       ${out ? `<span class="badge out">${t("soldout", "نفدت الكمية")}</span>` : hasOff ? `<span class="badge">${t("promo", "عرض")}</span>` : ""}
     </button>
     <button class="wish-btn${inWish(p.id) ? " is-on" : ""}" type="button" data-wish="${p.id}" aria-pressed="${inWish(p.id)}" aria-label="حفظ ${esc(p.name)} في المفضلة">${ico("heart")}</button>
@@ -775,7 +811,8 @@ function renderProduct(id){
     <div class="pv">
       <div class="pv-media${gallery.length > 1 ? " has-gal" : ""}">
         <div class="pv-stage">
-          <img id="pvMain" src="${imgUrl(p)}" alt="${esc(p.name)}" width="560" height="560">
+          <span class="ph-glyph" aria-hidden="true">${esc(phChar(p))}</span>
+          <img id="pvMain" src="${imgUrl(p)}" alt="${esc(p.name)}" width="560" height="560" data-ph>
           ${gallery.length > 1 ? `
             <span class="pv-count" id="pvCount" dir="ltr" aria-hidden="true">1 / ${gallery.length}</span>
             <button type="button" class="pv-nav prev" data-gal-step="-1" aria-label="${t("gal.prev", "الصورة السابقة")}">${ico("chevron")}</button>
@@ -885,7 +922,7 @@ function renderCart(){
     const p = byId(id);
     return `
       <div class="cart-row" data-id="${p.id}">
-        <button class="cart-thumb" type="button" data-open="${p.id}" aria-label="عرض ${esc(p.name)}"><img src="${imgUrl(p)}" alt="" width="88" height="88"></button>
+        <button class="cart-thumb" type="button" data-open="${p.id}" aria-label="عرض ${esc(p.name)}"><span class="ph-glyph" aria-hidden="true">${esc(phChar(p))}</span><img src="${imgUrl(p)}" alt="" width="88" height="88" data-ph></button>
         <div class="cart-main">
           <button class="cart-name" type="button" data-open="${p.id}">${esc(p.name)}</button>
           <div class="cart-meta">${money(unitPrice(p, qty))} ${t("perUnit", "للوحدة")}${tiersOf(p) ? ` · ${t("tier.whole", "ثمن الجملة")} <span dir="ltr">${bandLabel(tierAt(p, qty).list, Math.max(0, tierAt(p, qty).idx))}</span>` : ""}</div>
@@ -1270,7 +1307,7 @@ function openWish(){
     const p = byId(id);
     const out = soldOut(p);
     return `<div class="wish-row">
-      <a class="wish-thumb" href="#/p/${p.id}"><img src="${imgUrl(p)}" alt="" width="64" height="64"></a>
+      <a class="wish-thumb" href="#/p/${p.id}"><span class="ph-glyph" aria-hidden="true">${esc(phChar(p))}</span><img src="${imgUrl(p)}" alt="" width="64" height="64" data-ph></a>
       <div class="wish-main">
         <a class="wish-name" href="#/p/${p.id}">${esc(p.name)}</a>
         <b>${money(unitPrice(p, p.min))}</b>

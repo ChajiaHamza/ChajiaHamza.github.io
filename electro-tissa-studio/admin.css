@@ -1189,6 +1189,30 @@ body.perm-no-delete [data-delcode]{display:none !important}
 }
 
 /* the studio sits above the panel; its messages must sit above the studio */
+/* the toast is a band at the foot of the screen: it never sits on a price
+   or a stock row in the middle of the list */
+.toast{
+  position:fixed; inset-inline:0; inset-block-end:0; margin:0; width:auto; max-width:none;
+  border-radius:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  box-shadow:0 -14px 34px -24px rgba(0,0,0,.9); transform:translateY(100%);
+}
+.toast.is-on{transform:none}
+/* the message sits inside the sticky bar and takes its own space, so the
+   view moves down for it: nothing of a row can be behind it */
+.adm-flash[hidden], .adm-flash:empty{display:none}
+.adm-flash{
+  margin-top:8px; padding:9px 14px; border-radius:var(--r-sm);
+  background:var(--accent); color:var(--on-accent);
+  font-size:12.5px; font-weight:600; text-align:center;
+}
+
+/* a product with no photo keeps the thumbnail's box and shows its first
+   letter instead of the browser's broken-image marker */
+.prow-ph{
+  grid-area:thumb; width:56px; aspect-ratio:1/1; border-radius:10px;
+  display:grid; place-items:center; background:var(--surface-2); border:1px solid var(--line);
+  font-family:var(--font-d); font-weight:600; font-size:19px; color:var(--ink-3); line-height:1;
+}
 body.st-live .toast{z-index:120}
 @media (max-width:899px){ body.st-live .toast{inset-block-end:82px} }
 
