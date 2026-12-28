@@ -77,6 +77,7 @@
       lens.appendChild(sheen);
     }
 
+    var lastScroll = row.scrollLeft;
     var S = {
       x: 0, vx: 0, y: 0, vy: 0,     /* lens box + velocity, host coords */
       w: 0, vw: 0, h: 0, vh: 0,
@@ -106,10 +107,17 @@
     /* the row scrolls on a phone: bring the chosen item back into view once
        when it changes, so the lens never travels to something off-screen */
     function ensureVisible(chip) {
-      var pad = 12, vis = row.scrollLeft, cx = chip.offsetLeft, cw = chip.offsetWidth;
       if (row.scrollWidth <= row.clientWidth + 1) return;
-      if (cx < vis + pad) row.scrollLeft = cx - pad;
-      else if (cx + cw > vis + row.clientWidth - pad) row.scrollLeft = cx + cw - row.clientWidth + pad;
+      var pad = 12;
+      var rr = row.getBoundingClientRect(), cr = chip.getBoundingClientRect();
+      /* rect maths: offsetLeft is measured from the right in RTL, rects are not */
+      var past = 0;
+      if (cr.left < rr.left + pad) past = cr.left - rr.left - pad;            /* off the start edge */
+      else if (cr.right > rr.right - pad) past = cr.right - rr.right + pad;   /* off the end edge */
+      if (!past) return;
+      /* rects and scrollLeft deltas are both physical, so one rule serves
+         left-to-right and right-to-left rows alike */
+      row.scrollLeft += past;
     }
 
     function strip(g) {
@@ -180,7 +188,7 @@
       if (row !== host) row.classList.toggle("is-live", on);
     }
 
-    function measure(animate) {
+    function measure(animate, follow) {
       if (!host.contains(lens)) host.appendChild(lens);   /* row re-rendered */
       var chip = activeItem();
       if (!chip) {                        /* nothing chosen: no lens at all */
@@ -200,10 +208,17 @@
       var oy = hr.top + (host.clientTop || 0);
       var sx = host.scrollLeft || 0, sy = host.scrollTop || 0;
 
+      /* The row may have scrolled since the last measure — switchTab() calls
+         scrollIntoView() before this runs — so the content has moved under
+         the glass. Move the pill with it first, or the travel starts from a
+         stale place and the spring is thrown away. */
+      var ds = row.scrollLeft - lastScroll;
+      if (ds) { S.x -= ds; S.y -= ds; lastScroll = row.scrollLeft; }
+
       if (S.chip && S.chip !== chip && row.scrollWidth > row.clientWidth + 1) {
         var before = row.scrollLeft;
         ensureVisible(chip);
-        if (row.scrollLeft !== before) { measure(animate); return; }
+        if (row.scrollLeft !== before) { measure(animate, follow); return; }
       }
       S.chip = chip;
 
@@ -214,7 +229,7 @@
 
       buildCopy(ox, oy, sx, sy);
 
-      if (!S.ready || !animate || reduce) {
+      if (!S.ready || (!animate && !follow) || reduce) {
         S.x = S.tx; S.vx = 0;
         S.y = S.ty; S.vy = 0;
         S.w = S.tw; S.vw = 0;
@@ -226,6 +241,7 @@
         return;
       }
       live(true);
+      if (follow) apply();
       start();
     }
 
@@ -300,8 +316,8 @@
         attributeFilter: ["aria-pressed", "aria-selected", "aria-current", "class", "hidden"]
       });
     }
-    row.addEventListener("scroll", function () { measure(false); }, { passive: true });
-    if (host !== row) host.addEventListener("scroll", function () { measure(false); }, { passive: true });
+    row.addEventListener("scroll", function () { measure(false, true); }, { passive: true });
+    if (host !== row) host.addEventListener("scroll", function () { measure(false, true); }, { passive: true });
     window.addEventListener("resize", function () { measure(false); });
     window.addEventListener("hashchange", function () {
       requestAnimationFrame(function () { measure(false); });

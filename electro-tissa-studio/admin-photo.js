@@ -34,7 +34,9 @@
     cx: 0, cy: 0, s: 0, minS: 0,
     view: "after",
     opts: Object.assign({}, DEFAULTS),
-    raf: 0, weak: false, bbox: null, autoOff: false
+    raf: 0, weak: false, bbox: null, autoOff: false,
+    gen: 0,          /* bumps for every photo loaded into the studio */
+    target: null     /* where a finished photo goes; empty means the cover */
   };
 
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -65,7 +67,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>
           </span>
           <b>اختر صورة المنتج</b>
-          <span>صوّر السلعة على ورقة بيضاء، وسنقصّها ونحسّن ضوءها ونضع الماركة والموديل.</span>
+          <span>صوّر السلعة على ورقة بيضاء، وسنعزلها عن الخلفية ونحسّن ضوءها.</span>
           <div class="st-pick">
             <button class="btn btn-primary btn-sm" type="button" id="stCam">
               <span data-icon="phone" aria-hidden="true"></span><span>الكاميرا</span>
@@ -133,7 +135,7 @@
               <label for="stScale">حجم المنتج</label>
               <input id="stScale" class="st-range" type="range" min="55" max="100" step="1" value="78">
             </div>
-            <p class="hint" id="stCutHint">العزل يشتغل جيدًا على خلفية بيضاء أو سادة. إن كانت الخلفية مزدحمة، ارفع «قوة العزل» أو صوّر على ورقة بيضاء.</p>
+            <p class="hint" id="stCutHint">العزل يشتغل تلقائيًا بلا إعدادات. صوّر السلعة على ورقة بيضاء لتكون أنظف.</p>
           </div>
         </details>
 
@@ -245,28 +247,44 @@
     return c;
   }
 
+  /* put a photo on the stage: cover, an extra slot, or a fresh pick */
+  function adopt(src) {
+    const w = src.width || src.naturalWidth || 0;
+    const h = src.height || src.naturalHeight || 0;
+    if (!w || !h) throw new Error("empty");
+    const k = Math.min(1, MAX_SRC / Math.max(w, h));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * k));
+    c.height = Math.max(1, Math.round(h * k));
+    const ctx = c.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(src, 0, 0, c.width, c.height);
+    st.img = c;
+    st.W = c.width;
+    st.H = c.height;
+    st.minS = Math.min(st.W, st.H);
+    st.s = st.minS;
+    st.cx = st.W / 2;
+    st.cy = st.H / 2;
+    st.autoOff = false;
+    st.gen++;
+    /* frame the shot on the product before anything is drawn */
+    const bb = detectProduct();
+    if (bb) frameTo(bb);
+    $("#stEmpty").hidden = true;
+    $("#stSave").disabled = false;
+    const cardBtn = $("#stCard");
+    if (cardBtn) cardBtn.disabled = false;
+    $("#stZoom").value = String(clamp(st.minS / st.s, 1, ZOOM_MAX));
+    paint();
+    requestMatte(0);
+  }
+
   async function useFile(file) {
     if (!file) return;
     if (file.type && !/^image\//.test(file.type)) { toast("اختر صورة من الهاتف."); return; }
     try {
-      const c = await loadSource(file);
-      st.img = c;
-      st.W = c.width;
-      st.H = c.height;
-      st.minS = Math.min(st.W, st.H);
-      st.s = st.minS;
-      st.cx = st.W / 2;
-      st.cy = st.H / 2;
-      st.autoOff = false;
-      /* frame the shot on the product before anything is drawn */
-      const bb = detectProduct();
-      if (bb) frameTo(bb);
-      $("#stEmpty").hidden = true;
-      $("#stSave").disabled = false;
-      const cardBtn = $("#stCard");
-      if (cardBtn) cardBtn.disabled = false;
-      $("#stZoom").value = String(clamp(st.minS / st.s, 1, ZOOM_MAX));
-      paint();
+      adopt(await loadSource(file));
     } catch (err) {
       toast("تعذّرت قراءة هذه الصورة. جرّب صورة JPG أو PNG.");
     }
@@ -541,32 +559,121 @@
   }
 
   /* ---------------- the working square ---------------- */
-  function processSquare(size) {
-    const o = st.opts;
+  /* the 1:1 crop at `size`, colour-corrected, before anything is cut */
+  function processedSquare(size) {
     const r = cropRect();
     const c = document.createElement("canvas");
     c.width = c.height = size;
-    const ctx = c.getContext("2d");
+    const ctx = c.getContext("2d", { willReadFrequently: true });
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(st.img, r.x, r.y, r.s, r.s, 0, 0, size, size);
+    const id = ctx.getImageData(0, 0, size, size);
+    adjust(id, st.opts);
+    ctx.putImageData(id, 0, 0);
+    return c;
+  }
 
-    let id = ctx.getImageData(0, 0, size, size);
-    adjust(id, o);
+  /* ---------------- the AI matte ---------------- */
+  /* The model runs on the whole square, so the matte belongs to the crop:
+     the same crop always gets the same matte, whatever size is drawn. */
+  function matteKey() {
+    if (!st.img) return "";
+    const r = cropRect();
+    return st.gen + ":" + Math.round(r.x) + ":" + Math.round(r.y) + ":" + Math.round(r.s);
+  }
+
+  function matteAvailable() {
+    return !!(window.ETMatte && st.img);
+  }
+
+  /* the 640² alpha, scaled to the square being drawn (cached per size) */
+  const matteScale = document.createElement("canvas");
+  function matteAlpha(m, size) {
+    if (m.atSize === size && m.at) return m.at;
+    if (!m.alphaCanvas) {
+      const S = m.alpha.length === 640 * 640 ? 640 : Math.round(Math.sqrt(m.alpha.length));
+      const c = document.createElement("canvas");
+      c.width = c.height = S;
+      const ctx = c.getContext("2d");
+      const img = ctx.createImageData(S, S);
+      const d = img.data;
+      for (let i = 0, j = 0; i < m.alpha.length; i++, j += 4) {
+        d[j] = 255; d[j + 1] = 255; d[j + 2] = 255; d[j + 3] = m.alpha[i];
+      }
+      ctx.putImageData(img, 0, 0);
+      m.alphaCanvas = c;
+    }
+    matteScale.width = matteScale.height = size;
+    const ctx = matteScale.getContext("2d", { willReadFrequently: true });
+    ctx.clearRect(0, 0, size, size);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(m.alphaCanvas, 0, 0, size, size);
+    m.at = ctx.getImageData(0, 0, size, size).data;
+    m.atSize = size;
+    return m.at;
+  }
+
+  function processSquare(size) {
+    const o = st.opts;
+    const c = processedSquare(size);
+    const ctx = c.getContext("2d", { willReadFrequently: true });
     let weak = false, bbox = null;
     if (o.cut) {
-      const info = cutBackground(id, o.tol);
-      weak = info.weak;
-      if (info.bbox) {
-        bbox = {
-          x: info.bbox.x / size, y: info.bbox.y / size,
-          w: info.bbox.w / size, h: info.bbox.h / size
-        };
+      const m = matteAvailable() ? ETMatte.cached(matteKey()) : null;
+      if (m) {
+        const id = ctx.getImageData(0, 0, size, size);
+        const d = id.data, a = matteAlpha(m, size), n = size * size;
+        for (let p = 0, i = 3; p < n; p++, i += 4) d[i] = a[i];
+        ctx.putImageData(id, 0, 0);
+        bbox = m.bbox;
+      } else {
+        const id = ctx.getImageData(0, 0, size, size);
+        const info = cutBackground(id, o.tol);
+        weak = info.weak;
+        if (info.bbox) {
+          bbox = {
+            x: info.bbox.x / size, y: info.bbox.y / size,
+            w: info.bbox.w / size, h: info.bbox.h / size
+          };
+        }
+        ctx.putImageData(id, 0, 0);
       }
     }
-    ctx.putImageData(id, 0, 0);
     st.weak = weak;
     st.bbox = bbox;
     return c;
+  }
+
+  /* ask the worker for the matte of the current crop, without blocking the page */
+  let matteTimer = 0, matteBusy = false;
+  function requestMatte(delay) {
+    if (!matteAvailable() || !st.img || !st.opts.cut) return;
+    clearTimeout(matteTimer);
+    matteTimer = setTimeout(() => {
+      if (!st.img || !st.opts.cut) return;
+      const key = matteKey();
+      if (ETMatte.cached(key)) return;
+      if (matteBusy) { requestMatte(300); return; }
+      matteBusy = true;
+      ETMatte.ensure(key, processedSquare(ETMatte.S))
+        .then(m => {
+          matteBusy = false;
+          if (!st.img) return;
+          if (key === matteKey()) { if (m) schedule(); }
+          else requestMatte(120);
+        })
+        .catch(() => { matteBusy = false; });
+    }, delay == null ? 400 : delay);
+  }
+
+  /* the matte of this crop, waiting for it when the owner asked for a card */
+  async function matteForCard() {
+    if (!matteAvailable() || !st.opts.cut) return null;
+    const key = matteKey();
+    const hit = ETMatte.cached(key);
+    if (hit) return hit;
+    try { return await ETMatte.ensure(key, processedSquare(ETMatte.S)); }
+    catch (e) { return null; }
   }
 
   function rawSquare(size) {
@@ -758,44 +865,52 @@
     return "";
   }
 
-  function drawBadge(ctx, logoUrl, done) {
-    const bw = 340, bh = 132, bx = (CARD - bw) / 2, by = 62;
-    roundRect(ctx, bx, by, bw, bh, 34);
+  /* the shop mark: the only thing on the card besides the product */
+  const BADGE_W = 544, BADGE_H = 211;          /* 1.6 × the old 340×132 */
+  function badgeBox() {
+    return { x: (CARD - BADGE_W) / 2, y: CARD - 18 - 44 - BADGE_H, w: BADGE_W, h: BADGE_H };
+  }
+
+  function loadImg(src) {
+    return new Promise(resolve => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function drawBadge(ctx, img) {
+    const b = badgeBox();
+    roundRect(ctx, b.x, b.y, b.w, b.h, 54);
     ctx.fillStyle = "#15181C";
     ctx.fill();
     ctx.strokeStyle = "rgba(201,243,79,.28)";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     ctx.stroke();
-    if (!logoUrl) {
+    if (!img) {
       ctx.fillStyle = LIME;
-      ctx.font = `700 34px ${FONT}`;
+      ctx.font = `700 54px ${FONT}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("ELECTRO TISSA", CARD / 2, by + bh / 2 + 2);
-      done();
+      ctx.fillText("ELECTRO TISSA", CARD / 2, b.y + b.h / 2 + 3);
       return;
     }
-    const img = new Image();
-    img.onload = () => {
-      const pad = 18;
-      const box = { w: bw - pad * 2, h: bh - pad * 2 };
-      const k = Math.min(box.w / img.width, box.h / img.height);
-      const w = img.width * k, h = img.height * k;
-      ctx.drawImage(img, CARD / 2 - w / 2, by + bh / 2 - h / 2, w, h);
-      done();
-    };
-    img.onerror = () => {
-      ctx.fillStyle = LIME;
-      ctx.font = `700 34px ${FONT}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("ELECTRO TISSA", CARD / 2, by + bh / 2 + 2);
-      done();
-    };
-    img.src = logoUrl;
+    const pad = 29;
+    const k = Math.min((b.w - pad * 2) / img.width, (b.h - pad * 2) / img.height);
+    const w = img.width * k, h = img.height * k;
+    ctx.drawImage(img, CARD / 2 - w / 2, b.y + b.h / 2 - h / 2, w, h);
   }
 
-  function buildCard() {
+  /* ---------------- the product card ----------------
+     One press, nothing to fill: a 1000×1000 card in the shop's own
+     colours — near-black ground, a lime frame inset from the edge, the
+     cut-out large in the middle, and the shop's mark at the bottom.
+     Nothing else: no name, no model, no wording. If the background
+     cannot be isolated the whole photo is fitted inside the frame
+     instead: the card is always produced, never an error. */
+  function buildCard(logo) {
     const o = st.opts;
     const c = document.createElement("canvas");
     c.width = c.height = CARD;
@@ -812,13 +927,14 @@
     ctx.fillRect(0, 0, CARD, CARD);
 
     /* the product: cut out when the studio managed it, the whole photo when not */
+    const badge = badgeBox();
     const prod = processSquare(CARD);
-    const cutOk = o.cut && !st.weak && st.bbox && st.bbox.w > 0.08 && st.bbox.h > 0.08;
-    const area = { x: 110, y: 210, w: CARD - 220, h: CARD - 210 - 250 };
+    const cutOk = o.cut && !st.weak && st.bbox && st.bbox.w > 0.06 && st.bbox.h > 0.06;
+    const area = { x: 92, y: 92, w: CARD - 184, h: badge.y - 92 - 26 };
     if (cutOk) {
       const b = st.bbox;
       const sx = b.x * CARD, sy = b.y * CARD, sw = b.w * CARD, sh = b.h * CARD;
-      const k = Math.min(area.w / sw, area.h / sh);
+      const k = Math.min(area.w / sw, area.h / sh) * 0.94;
       const w = sw * k, h = sh * k;
       const dx = area.x + (area.w - w) / 2;
       const dy = area.y + (area.h - h) / 2;
@@ -852,44 +968,19 @@
     ctx.lineWidth = 7;
     ctx.stroke();
 
-    /* the logo badge */
-    drawBadge(ctx, shopLogo(), function () {
-      /* text over everything else, once the badge is in place */
-      const nameEl = $("#fName");
-      const name = (nameEl ? nameEl.value.trim() : "") || (o.brand ? o.brand : "منتج");
-      const model = (($("#stModel") || {}).value || o.model || "").trim();
-      const left = 74;
-      const maxW = CARD - left * 2;
-      let y = CARD - 168;
-
-      if (model) {
-        ctx.font = `700 30px ${FONT}`;
-        const chipTxt = "MODEL " + model;
-        const tw = ctx.measureText(chipTxt).width;
-        const cw = tw + 44, ch = 56;
-        roundRect(ctx, left, CARD - 130, cw, ch, 16);
-        ctx.fillStyle = LIME;
-        ctx.fill();
-        ctx.fillStyle = INK;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.fillText(chipTxt, left + 22, CARD - 130 + ch / 2 + 1);
-      }
-
-      if (name) {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "alphabetic";
-        const size = 58;
-        ctx.font = `700 ${size}px ${FONT}`;
-        const lines = wrapLines(ctx, name, maxW, 2);
-        const startY = CARD - (model ? 190 : 140) - (lines.length - 1) * (size + 8);
-        lines.forEach((ln, i) => ctx.fillText(ln, left, startY + i * (size + 8)));
-        y = startY;
-      }
-    });
-
+    /* the shop's mark, bottom centre */
+    drawBadge(ctx, logo || null);
     return c;
+  }
+
+  /* the finished photo goes back where the studio was opened from:
+     the cover by default, or the slot the owner pressed */
+  function applyResult(url) {
+    const target = st.target;
+    st.target = null;
+    if (typeof target === "function") { target(url); return; }
+    setPreview(url);
+    if (typeof renderGalEdit === "function") renderGalEdit();
   }
 
   async function makeCard() {
@@ -897,18 +988,22 @@
     const btn = $("#stCard");
     const label = btn.textContent;
     btn.disabled = true;
-    btn.textContent = "جارٍ التجهيز…";
     try {
+      btn.textContent = st.opts.cut ? "جارٍ عزل المنتج…" : "جارٍ تجهيز الكارطة…";
       await fontsReady();
-      const card = buildCard();
+      /* the matte is the only thing worth waiting for; if it does not come
+         the card is still built, from the plain cut or the whole photo */
+      if (st.opts.cut) await matteForCard();
+      btn.textContent = "جارٍ تجهيز الكارطة…";
+      const logo = await loadImg(shopLogo());
+      const card = buildCard(logo);
       let q = 0.9;
       let url = card.toDataURL("image/jpeg", q);
       while (url.length * 0.75 > MAX_BYTES * 1.6 && q > 0.6) {
         q -= 0.06;
         url = card.toDataURL("image/jpeg", q);
       }
-      setPreview(url);
-      if (typeof renderGalEdit === "function") renderGalEdit();
+      applyResult(url);
       toast("كارطة المنتج جاهزة.");
       close();
     } catch (err) {
@@ -945,8 +1040,8 @@
       ctx.drawImage(out, 0, 0);
       if (st.opts.cut) {
         $("#stCutHint").textContent = st.weak
-          ? "العزل لم يضبط هذه الصورة: الخلفية مزدحمة أو غير سادة. صوّر السلعة على ورقة بيضاء، أو حرّك «قوة العزل»، أو أطفئ العزل."
-          : "العزل يشتغل جيدًا على خلفية بيضاء أو سادة. إن كانت الخلفية مزدحمة، ارفع «قوة العزل» أو صوّر على ورقة بيضاء.";
+          ? "لم نتمكّن من عزل السلعة في هذه الصورة. صوّرها على ورقة بيضاء، أو أطفئ العزل."
+          : "العزل يشتغل تلقائيًا. صوّر السلعة على ورقة بيضاء لتكون أنظف.";
       }
     }
   }
@@ -958,6 +1053,8 @@
       st.raf = 0;
       paint();
     });
+    /* a moved or zoomed crop needs its own matte; a still one is already there */
+    if (st.view === "after") requestMatte(600);
   }
 
   /* ---------------- fonts, save ---------------- */
@@ -978,9 +1075,11 @@
     const btn = $("#stSave");
     const label = btn.textContent;
     btn.disabled = true;
-    btn.textContent = "جارٍ التحضير…";
+    btn.textContent = st.opts.cut ? "جارٍ عزل المنتج…" : "جارٍ التحضير…";
     try {
       await fontsReady();
+      if (st.opts.cut) await matteForCard();
+      btn.textContent = "جارٍ التحضير…";
       const prod = processSquare(OUT);
       const out = compose(prod, OUT, st.opts);
       let q = 0.86;
@@ -989,8 +1088,7 @@
         q -= 0.06;
         url = out.toDataURL("image/jpeg", q);
       }
-      setPreview(url);
-      if (typeof renderGalEdit === "function") renderGalEdit();
+      applyResult(url);
       toast("صورة المنتج جاهزة 1:1");
       close();
     } catch (err) {
@@ -1002,8 +1100,10 @@
   }
 
   /* ---------------- open / close ---------------- */
-  function open() {
+  function open(keepTarget) {
     if (!root) build();
+    if (!keepTarget) st.target = null;
+    if (window.ETMatte) ETMatte.prefetch();
     const brandEl = $("#fBrand");
     const nameEl = $("#fName");
     const brand = brandEl ? brandEl.value.trim() : "";
@@ -1025,6 +1125,20 @@
     $$("[data-view]", root).forEach(b => b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === "after")));
     if (st.img) paint();
     else $("#stEmpty").hidden = false;
+  }
+
+  /* open the studio on one photo of the product; the result goes back to
+     the slot the caller names, not to the cover */
+  function openFor(src, apply) {
+    if (!src) return;
+    if (!root) build();
+    st.target = typeof apply === "function" ? apply : null;
+    open(true);
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => { try { adopt(img); } catch (e) { toast("تعذّرت قراءة هذه الصورة."); } };
+    img.onerror = () => { st.target = null; toast("تعذّرت قراءة هذه الصورة."); };
+    img.src = src;
   }
 
   function close() {
@@ -1159,11 +1273,11 @@
   function init() {
     const btn = $("#photoStudio");
     if (!btn) return;
-    btn.addEventListener("click", open);
+    btn.addEventListener("click", () => open());
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 
-  window.ETPhotoStudio = { open, close };
+  window.ETPhotoStudio = { open, close, openFor };
 })();

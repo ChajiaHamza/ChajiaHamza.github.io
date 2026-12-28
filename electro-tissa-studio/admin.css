@@ -852,6 +852,12 @@ body.perm-no-delete [data-delcode]{display:none !important}
 .gal-cover{position:absolute; inset-inline:4px; inset-block-end:4px; height:24px; border-radius:var(--r-pill); border:1px solid var(--line-2); background:rgba(7,8,10,.78); color:var(--ink-2); font-size:9.5px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:3px; cursor:pointer}
 .gal-cover svg{width:11px; height:11px}
 .gal-cover:hover{border-color:var(--accent); color:var(--accent)}
+.gal-item{cursor:pointer}
+.gal-studio{position:absolute; inset-block-end:4px; inset-inline-start:4px; width:26px; height:26px; padding:0; border:0; border-radius:50%; background:rgba(201,243,79,.94); color:#0B0D0F; display:grid; place-items:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.gal-studio svg{width:15px; height:15px}
+.gal-studio:hover{background:var(--accent)}
+.gal-item .gal-cover{inset-inline-start:36px}
+.gal-item .gal-badge{pointer-events:none}
 .gal-acts{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
 .gal-acts .btn{flex:1 1 auto}
 

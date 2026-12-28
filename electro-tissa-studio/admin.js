@@ -808,22 +808,27 @@ function setPreview(img){
 const MAX_PHOTOS = 8;
 function photoCount(){ return (draftImg ? 1 : 0) + draftImgs.length; }
 
+/* the studio's sparkle: one per photo, so any photo can be reworked */
+const STUDIO_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M18.5 15.5 19.4 18l2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9.9-2.5Z"/></svg>';
+
 function renderGalEdit(){
   const box = $("#galEdit");
   if (!box) return;
   const tiles = [];
   if (draftImg){
-    tiles.push(`<span class="gal-item is-cover">
+    tiles.push(`<span class="gal-item is-cover" data-galopen="cover">
       <img src="${esc(imgSrc(draftImg))}" alt="">
       <span class="gal-badge">الغلاف</span>
       <button type="button" class="gal-x" data-galrm="cover" aria-label="إزالة صورة الغلاف">${ico("close")}</button>
+      <button type="button" class="gal-studio" data-galstudio="cover" aria-label="صورة المنتج" title="صورة المنتج">${STUDIO_ICO}</button>
     </span>`);
   }
   draftImgs.forEach((src, i) => {
-    tiles.push(`<span class="gal-item">
+    tiles.push(`<span class="gal-item" data-galopen="${i}">
       <img src="${esc(imgSrc(src))}" alt="">
       <button type="button" class="gal-cover" data-galcover="${i}" aria-label="اجعلها الغلاف">${ico("check")}<span>غلاف</span></button>
       <button type="button" class="gal-x" data-galrm="${i}" aria-label="إزالة الصورة">${ico("close")}</button>
+      <button type="button" class="gal-studio" data-galstudio="${i}" aria-label="صورة المنتج" title="صورة المنتج">${STUDIO_ICO}</button>
     </span>`);
   });
   box.innerHTML = tiles.length
@@ -832,6 +837,21 @@ function renderGalEdit(){
   paintIcons(box);
   const hint = $("#galHint");
   if (hint) hint.textContent = `${photoCount()} من ${MAX_PHOTOS} صور · الغلاف هو ما يظهر في القائمة، والباقي يتصفحه الزبون في صفحة المنتج.`;
+}
+
+/* rework one photo of the product in the studio; the result replaces that
+   photo in its slot, cover included */
+function openStudioFor(which){
+  if (!window.ETPhotoStudio || !window.ETPhotoStudio.openFor) return;
+  if (which === "cover"){
+    if (!draftImg){ toast("لا توجد صورة غلاف بعد."); return; }
+    window.ETPhotoStudio.openFor(imgSrc(draftImg), url => { setPreview(url); renderGalEdit(); });
+    return;
+  }
+  const i = Number(which);
+  const src = draftImgs[i];
+  if (!src) return;
+  window.ETPhotoStudio.openFor(imgSrc(src), url => { draftImgs[i] = url; renderGalEdit(); });
 }
 
 /* the photo the shop shows first */
@@ -1601,17 +1621,23 @@ function wire(){
   $("#galEdit").addEventListener("click", e => {
     const cover = e.target.closest("[data-galcover]");
     if (cover){ setCover(Number(cover.getAttribute("data-galcover"))); return; }
+    const studio = e.target.closest("[data-galstudio]");
+    if (studio){ openStudioFor(studio.getAttribute("data-galstudio")); return; }
     const rm = e.target.closest("[data-galrm]");
-    if (!rm) return;
-    const which = rm.getAttribute("data-galrm");
-    if (which === "cover"){
-      draftImg = "";
-      if (draftImgs.length) setPreview(draftImgs.shift());
-      else setPreview("");
-    } else {
-      draftImgs.splice(Number(which), 1);
+    if (rm){
+      const which = rm.getAttribute("data-galrm");
+      if (which === "cover"){
+        draftImg = "";
+        if (draftImgs.length) setPreview(draftImgs.shift());
+        else setPreview("");
+      } else {
+        draftImgs.splice(Number(which), 1);
+      }
+      renderGalEdit();
+      return;
     }
-    renderGalEdit();
+    const tile = e.target.closest("[data-galopen]");
+    if (tile){ openStudioFor(tile.getAttribute("data-galopen")); return; }
   });
 
   $("#resetBtn").addEventListener("click", async () => {
