@@ -4096,7 +4096,7 @@ function orderText(o){
     o.city ? `المدينة: ${o.city}` : null,
     o.addr ? `العنوان: ${o.addr}` : null,
     null,
-    ...o.items.map(it => `- ${it.name} × ${it.qty} = ${money(it.subtotal ?? (Number(it.unit) || 0) * (Number(it.qty) || 0))}`),
+    ...o.items.map(it => `- ${it.name} × ${it.qty} = ${money(it.subtotal ?? (Number(it.unit ?? it.price) || 0) * (Number(it.qty) || 0))}`),
     null,
     `المجموع: ${money(o.total)}`,
     o.note ? `ملاحظة: ${o.note}` : null
@@ -4131,7 +4131,7 @@ function orderCard(o){
     </div>
     ${o.note ? `<div class="ocard-note">${ico("info")}<div><b>ملاحظة العميل</b><span>${esc(o.note)}</span></div></div>` : ""}
     <ul class="ocard-items">
-      ${o.items.map(it => `<li><span>${esc(it.name)} × ${it.qty}</span>${o.items.length > 1 ? `<b>${money(it.subtotal ?? (Number(it.unit) || 0) * (Number(it.qty) || 0))}</b>` : ""}</li>`).join("") || `<li><span>بلا منتجات</span></li>`}
+      ${o.items.map(it => `<li><span>${esc(it.name)} × ${it.qty}</span>${o.items.length > 1 ? `<b>${money(it.subtotal ?? (Number(it.unit ?? it.price) || 0) * (Number(it.qty) || 0))}</b>` : ""}</li>`).join("") || `<li><span>بلا منتجات</span></li>`}
     </ul>
     <div class="ocard-total"><span>المجموع</span><b>${money(o.total)}</b></div>
     <div class="ocard-acts" data-lens data-lens-active="button.is-on" data-lens-mag="1.08">
@@ -5701,13 +5701,13 @@ function printOrder(code){
     printDoc({
       title: "فاتورة طلبية",
       code: o.code, ts: o.ts, customer: o.name, phone: o.phone,
-      items: (o.items || []).map(it => ({ name: it.name, qty: Number(it.qty) || 0, unit: Number(it.unit) || 0 })),
+      items: (o.items || []).map(it => ({ name: it.name, qty: Number(it.qty) || 0, unit: Number(it.unit ?? it.price) || 0, subtotal: it.subtotal ?? null })),
       total: Number(o.total) || 0,
       note: o.note || ""
     });
     return;
   }
-  const rows = o.items.map(it => `<tr><td>${esc(it.name)}</td><td>${it.qty}</td><td>${money(it.subtotal ?? (Number(it.unit) || 0) * (Number(it.qty) || 0))}</td></tr>`).join("");
+  const rows = o.items.map(it => `<tr><td>${esc(it.name)}</td><td>${it.qty}</td><td>${money(it.subtotal ?? (Number(it.unit ?? it.price) || 0) * (Number(it.qty) || 0))}</td></tr>`).join("");
   $("#printArea").innerHTML = `
   <div class="slip">
     <div class="slip-head"><b>Abdo Technologie</b><span>بني ملال · 0716 138 042</span></div>
@@ -6885,7 +6885,7 @@ function printSale(kind, id){
     printDoc({
       title: "فاتورة طلبية",
       code: o.code, ts: o.ts, customer: o.name, phone: o.phone,
-      items: (o.items || []).map(it => ({ name: it.name, qty: Number(it.qty) || 0, unit: Number(it.unit) || 0 })),
+      items: (o.items || []).map(it => ({ name: it.name, qty: Number(it.qty) || 0, unit: Number(it.unit ?? it.price) || 0, subtotal: it.subtotal ?? null })),
       total: Number(o.total) || 0,
       note: o.note || ""
     });
