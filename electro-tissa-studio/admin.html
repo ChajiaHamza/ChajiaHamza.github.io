@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261227y">
-<link rel="stylesheet" href="admin.css?v=20261227y">
+<link rel="stylesheet" href="styles.css?v=20261228a">
+<link rel="stylesheet" href="admin.css?v=20261228a">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -92,6 +92,10 @@
           <span class="tb-ico" data-icon="wallet" aria-hidden="true"></span>
           <span class="tb-t">الديون</span>
           <span class="tb-badge warn" id="badgeInst" hidden>0</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabCash" role="tab" aria-selected="false" aria-controls="viewCash" data-tab="cash">
+          <span class="tb-ico" data-icon="cash" aria-hidden="true"></span>
+          <span class="tb-t">الصندوق</span>
         </button>
         <button type="button" class="adm-tab" id="tabProducts" role="tab" aria-selected="false" aria-controls="viewProducts" data-tab="products">
           <span class="tb-ico" data-icon="box" aria-hidden="true"></span>
@@ -435,6 +439,27 @@
       <p class="adm-note">
         <span data-icon="info" aria-hidden="true"></span>
         <span>الأقدم أولًا: من عليه دين منذ مدة يظهر في الأعلى. «فاتورة» تُخرج وصلًا فيه المجموع والمدفوع والباقي.</span>
+      </p>
+    </div>
+
+    <!-- ============ the day's cash ============ -->
+    <div class="adm-view" id="viewCash" role="tabpanel" aria-labelledby="tabCash" hidden>
+      <div class="cash-day">
+        <button type="button" class="mini cash-nav" data-cashmove="-1" aria-label="اليوم السابق">
+          <span data-icon="chevron" aria-hidden="true"></span>
+        </button>
+        <input id="cashDate" type="date" aria-label="تاريخ الصندوق">
+        <button type="button" class="mini cash-nav is-next" data-cashmove="1" aria-label="اليوم التالي">
+          <span data-icon="chevron" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="mini" id="cashToday">اليوم</button>
+      </div>
+
+      <div id="cashBody"></div>
+
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>الصندوق = بيع المحل + دفعات الديون المستلمة − المشتريات المدفوعة. كل رقم هنا من السجلات المحفوظة على هذا الجهاز: المبيعات والديون والمخزون.</span>
       </p>
     </div>
 
@@ -1033,13 +1058,31 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=20261227y"></script>
-<script src="admin.js?v=20261227y"></script>
-<script src="admin-plus.js?v=20261227y"></script>
-<script src="admin-picker.js?v=20261227y"></script>
-<script src="admin-inventory.js?v=20261227y"></script>
-<script src="admin-sales.js?v=20261227y"></script>
-<script src="admin-users.js?v=20261227y"></script>
+<!-- ============ customer page (trial) ============ -->
+<div class="adm-modal" id="custPage" hidden>
+  <div class="adm-modal-scrim" data-close-cust></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="cpName">
+    <header class="adm-modal-head cp-head">
+      <button type="button" class="cp-back" data-close-cust>
+        <span data-icon="arrow" aria-hidden="true"></span>
+        <span>العملاء</span>
+      </button>
+      <h2 id="cpName">ملف العميل</h2>
+      <button type="button" class="icon-btn" data-close-cust aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <div class="cp-body" id="custBody"></div>
+  </div>
+</div>
+
+
+<script src="products.js?v=20261228a"></script>
+<script src="admin.js?v=20261228a"></script>
+<script src="admin-plus.js?v=20261228a"></script>
+<script src="admin-picker.js?v=20261228a"></script>
+<script src="admin-inventory.js?v=20261228a"></script>
+<script src="admin-sales.js?v=20261228a"></script>
+<script src="admin-cash.js?v=20261228a"></script>
+<script src="admin-users.js?v=20261228a"></script>
 <script>
 /* offline shell: the same service worker as the store, now covering the
    admin too, so the panel opens with no connection once it has loaded. */

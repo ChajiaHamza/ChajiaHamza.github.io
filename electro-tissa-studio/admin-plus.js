@@ -50,23 +50,45 @@ function renderCodes(){
 
 /* ---------------- customers ---------------- */
 let custQ = "";
+/* one key per person: the last nine digits of the phone, or the name when
+   there is no usable number. Shared by the list and the customer page so a
+   card always opens the records it was built from. */
+function custKeyOf(name, phone){
+  const d = String(phone || "").replace(/\D/g, "");
+  if (d) return d.slice(-9);
+  const n = String(name || "").trim().toLowerCase();
+  return n ? "x" + n : "";
+}
 function customerRows(){
   const map = new Map();
-  loadOrders().forEach(o => {
-    const key = String(o.phone || "").replace(/\D/g, "").slice(-9) || ("x" + (o.name || ""));
+  const add = (name, phone, city, ts, total, extra) => {
+    const key = custKeyOf(name, phone);
+    if (!key) return;
     let c = map.get(key);
-    if (!c){ c = { key, phone: String(o.phone || ""), name: o.name || "", city: o.city || "", count: 0, spent: 0, last: 0 }; map.set(key, c); }
+    if (!c){ c = { key, phone: String(phone || ""), name: name || "", city: city || "", count: 0, spent: 0, due: 0, last: 0 }; map.set(key, c); }
     c.count += 1;
-    if (stKey(o) !== "cancel") c.spent += Number(o.total) || 0;
-    if (o.ts >= c.last){
-      c.last = o.ts;
-      c.name = o.name || c.name;
-      c.phone = String(o.phone || c.phone);
-      c.city = o.city || c.city;
+    c.spent += Number(total) || 0;
+    if (extra && extra.due) c.due += extra.due;
+    if (ts >= c.last){
+      c.last = ts;
+      c.name = name || c.name;
+      c.phone = String(phone || c.phone);
+      c.city = city || c.city;
     }
+  };
+  loadOrders().forEach(o => {
+    if (stKey(o) === "cancel"){ add(o.name, o.phone, o.city, o.ts, 0); return; }
+    add(o.name, o.phone, o.city, o.ts, Number(o.total) || 0);
   });
+  if (typeof readSales === "function"){
+    readSales().forEach(s => add(s.customer, s.phone, "", s.ts, Number(s.total) || 0));
+  }
+  if (typeof readInstallments === "function"){
+    readInstallments().forEach(s => add(s.name, s.phone, "", s.date, Number(s.total) || 0, { due: dueOf(s) }));
+  }
   return [...map.values()].sort((a, b) => b.last - a.last);
 }
+
 function renderCustomers(){
   const box = $("#custList");
   if (!box) return;
@@ -76,27 +98,180 @@ function renderCustomers(){
   const cnt = $("#custCount");
   if (cnt) cnt.textContent = all.length === 0 ? "لا يوجد عملاء بعد" : countOf(all.length, "عميل واحد", "عميلان", "عملاء", "عميلًا");
   if (!list.length){
-    box.innerHTML = `<div class="adm-empty">${ico("user")}<b>${all.length ? "لا يوجد عميل بهذا الوصف" : "لا يوجد عملاء بعد"}</b><p>${all.length ? "جرّب اسمًا أو رقمًا آخر." : "كل طلبية تُنشأ من المتجر على هذا الجهاز تضيف عميلًا هنا."}</p></div>`;
+    box.innerHTML = `<div class="adm-empty">${ico("user")}<b>${all.length ? "لا يوجد عميل بهذا الوصف" : "لا يوجد عملاء بعد"}</b><p>${all.length ? "جرّب اسمًا أو رقمًا آخر." : "كل طلبية تُنشأ من المتجر، وكل بيع في المحل، وكل دين على هذا الجهاز يضيف عميلًا هنا."}</p></div>`;
     paintIcons(box);
     return;
   }
   box.innerHTML = list.map(c => {
     const wa = toWaPhone(c.phone);
     return `
-    <article class="prow cust-row">
+    <article class="prow cust-row" data-cust="${esc(c.key)}" data-cust-name="${esc(c.name || "")}" data-cust-phone="${esc(c.phone || "")}" role="button" tabindex="0" aria-label="فتح ملف ${esc(c.name || "العميل")}">
       <div class="prow-main">
         <b class="prow-name">${esc(c.name || "بلا اسم")}</b>
-        <div class="prow-meta"><span dir="ltr">${esc(c.phone || "—")}</span><span class="dot"></span><span>${esc(c.city || "")}</span></div>
+        <div class="prow-meta"><span dir="ltr">${esc(c.phone || "—")}</span><span class="dot"></span><span>${esc(c.city || "")}</span>${c.due > 0 ? `<span class="dot"></span><span class="cust-debt">عليه ${money(c.due)}</span>` : ""}</div>
         <div class="prow-price"><span class="now">${money(c.spent)}</span><span class="was">${countOf(c.count, "طلبية واحدة", "طلبتان", "طلبات", "طلبًا")}</span></div>
       </div>
-      <div class="prow-stock"><span class="lbl">آخر طلبية ${esc(fmtDate(c.last))}</span></div>
+      <div class="prow-stock"><span class="lbl">آخر حركة ${esc(fmtDate(c.last))}</span></div>
       <div class="prow-acts">
+        <span class="mini cust-open">${ico("chevron")}<span>الملف</span></span>
         ${wa ? `<a class="mini wa" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer">${ico("wa")}<span>واتساب</span></a>` : ""}
         <a class="mini" href="tel:${esc(c.phone)}">${ico("call")}<span>اتصال</span></a>
       </div>
     </article>`;
   }).join("");
   paintIcons(box);
+}
+
+/* ---------------- customer page (trial) ----------------
+   One page per person, built only from what this device already holds:
+   website orders, counter sales and installment debts with their payments. */
+const REC_LABEL = { order: "طلب من الموقع", counter: "بيع في المحل", inst: "بيع بالتقسيط" };
+let custOpenKey = "";
+
+function customerRecords(key){
+  const out = [];
+  loadOrders().forEach(o => {
+    if (custKeyOf(o.name, o.phone) !== key) return;
+    out.push({
+      kind: "order", code: String(o.code || ""), ts: Number(o.ts) || 0, status: stKey(o),
+      items: (o.items || []).map(it => ({ name: String(it && it.name || ""), qty: Number(it && it.qty) || 0 })),
+      total: Number(o.total) || 0
+    });
+  });
+  if (typeof readSales === "function"){
+    readSales().forEach(s => {
+      if (custKeyOf(s.customer, s.phone) !== key) return;
+      out.push({
+        kind: "counter", code: String(s.code || "—"), ts: Number(s.ts) || 0, status: null,
+        items: (s.items || []).map(it => ({ name: String(it && it.name || ""), qty: Number(it && it.qty) || 0 })),
+        total: Number(s.total) || 0
+      });
+    });
+  }
+  if (typeof readInstallments === "function"){
+    readInstallments().forEach(s => {
+      if (custKeyOf(s.name, s.phone) !== key) return;
+      out.push({
+        kind: "inst", code: "T-" + String(s.id).slice(-4).toUpperCase(), ts: Number(s.date) || 0, status: null,
+        items: (s.items || []).map(it => ({ name: String(it && it.name || ""), qty: Number(it && it.qty) || 0 })),
+        total: Number(s.total) || 0,
+        paid: paidOf(s), due: dueOf(s), payments: s.payments || []
+      });
+    });
+  }
+  return out.sort((a, b) => b.ts - a.ts);
+}
+
+function openCustomerPage(key, fallback){
+  const page = $("#custPage");
+  const box = $("#custBody");
+  if (!page || !box) return;
+  custOpenKey = key;
+  /* the card that was tapped still knows the name if the records are gone */
+  const fb = fallback || {};
+  const row = customerRows().find(c => c.key === key) || { name: fb.name || "", phone: fb.phone || "", city: "" };
+  const recs = customerRecords(key);
+  const showMoney = (typeof can !== "function") || can("money");
+
+  const spent = recs.reduce((a, r) => a + (r.kind === "order" && r.status === "cancel" ? 0 : r.total), 0);
+  const paid = recs.reduce((a, r) => {
+    if (r.kind === "order") return a + (r.status === "done" ? r.total : 0);
+    if (r.kind === "counter") return a + r.total;
+    return a + (r.paid || 0);
+  }, 0);
+  const due = recs.reduce((a, r) => a + (r.kind === "inst" ? (r.due || 0) : 0), 0);
+  const pays = recs.filter(r => r.kind === "inst")
+    .flatMap(r => (r.payments || []).map(p => ({ ts: p.ts, amount: p.amount, note: p.note, code: r.code })))
+    .sort((a, b) => b.ts - a.ts);
+  const hasInst = recs.some(r => r.kind === "inst");
+
+  const wa = toWaPhone(row.phone);
+  const hero = `
+  <div class="cp-hero">
+    <b class="cp-name">${esc(row.name || "بلا اسم")}</b>
+    <div class="cp-meta">
+      <span dir="ltr">${esc(row.phone || "—")}</span>
+      ${row.city ? `<span class="dot"></span><span>${esc(row.city)}</span>` : ""}
+    </div>
+    ${row.phone ? `<div class="cp-acts">
+      <a class="mini" href="tel:${esc(row.phone)}">${ico("call")}<span>اتصال</span></a>
+      ${wa ? `<a class="mini wa" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer">${ico("wa")}<span>واتساب</span></a>` : ""}
+    </div>` : ""}
+  </div>`;
+
+  const stats = showMoney ? `
+  <div class="cp-stats">
+    <div><span>إجمالي الشراء</span><b>${money(spent)}</b></div>
+    <div><span>عدد الطلبات</span><b>${recs.length}</b></div>
+    <div><span>المدفوع</span><b>${money(paid)}</b></div>
+    <div${due > 0 ? ' class="is-due"' : ""}><span>الباقي عليه</span><b>${money(due)}</b></div>
+  </div>
+  <p class="cp-hint">المدفوع = الطلبات المستلمة + البيع في المحل + الدفعات المسجّلة على الديون.</p>` : "";
+
+  if (!recs.length){
+    box.innerHTML = hero + `<div class="adm-empty">${ico("user")}<b>لا يوجد سجل لهذا العميل</b><p>لم تُسجَّل له طلبية، ولا بيع في المحل، ولا دين على هذا الجهاز بعد.</p></div>`;
+    paintIcons(box);
+    page.hidden = false;
+    document.body.style.overflow = "hidden";
+    return;
+  }
+
+  const recHtml = recs.map(r => {
+    const badge = r.kind === "order"
+      ? `<span class="sb ${STATUS[r.status].cls}">${STATUS[r.status].label}</span>`
+      : `<span class="cp-kind">${REC_LABEL[r.kind]}</span>`;
+    const credit = r.kind === "inst" ? `
+      <div class="cp-credit">
+        <span>دُفع <b>${showMoney ? money(r.paid) : "—"}</b></span>
+        <span>الباقي <b>${showMoney ? money(r.due) : "—"}</b></span>
+        <span class="${r.due > 0 ? "cp-open" : "cp-done"}">${r.due > 0 ? "غير مسدّد" : "مسدّد بالكامل"}</span>
+      </div>` : "";
+    return `<article class="cp-rec">
+      <div class="cp-rec-top">
+        <div class="cp-rec-id"><b dir="ltr">${esc(r.code)}</b><span>${esc(fmtDate(r.ts))}</span></div>
+        ${badge}
+      </div>
+      <ul class="cp-items">${r.items.length
+        ? r.items.map(it => `<li><span>${esc(it.name)}</span><b dir="ltr">× ${it.qty}</b></li>`).join("")
+        : `<li><span>بلا منتجات مسجّلة</span></li>`}</ul>
+      <div class="cp-rec-foot"><span>${r.kind === "inst" ? "مبلغ التقسيط" : "المجموع"}</span><b>${showMoney ? money(r.total) : "—"}</b></div>
+      ${credit}
+    </article>`;
+  }).join("");
+
+  const paySec = hasInst ? (pays.length ? `
+  <div class="cp-sec">
+    <div class="cp-sec-h"><b>الدفعات</b><span>${countOf(pays.length, "دفعة واحدة", "دفعتان", "دفعات", "دفعة")}${showMoney ? " · " + money(pays.reduce((a, p) => a + p.amount, 0)) : ""}</span></div>
+    <div class="cp-pays">
+      ${pays.map(p => `<div class="pay-row">
+        <span>${esc(fmtDate(p.ts))}</span>
+        <b>${showMoney ? money(p.amount) : "—"}</b>
+        <span class="pay-note">على ${esc(p.code)}${p.note ? " · " + esc(p.note) : ""}</span>
+      </div>`).join("")}
+    </div>
+  </div>` : `
+  <div class="cp-sec">
+    <div class="cp-sec-h"><b>الدفعات</b></div>
+    <p class="cp-hint">لا توجد دفعات مسجّلة على ديون هذا العميل بعد.</p>
+  </div>`) : "";
+
+  box.innerHTML = hero + stats + `
+  <div class="cp-sec">
+    <div class="cp-sec-h"><b>طلباته</b><span>${countOf(recs.length, "سجل واحد", "سجلان", "سجلات", "سجلًا")}</span></div>
+    <div class="cp-recs">${recHtml}</div>
+  </div>` + paySec;
+
+  paintIcons(box);
+  page.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeCustomerPage(){
+  const page = $("#custPage");
+  if (!page || page.hidden) return;
+  page.hidden = true;
+  document.body.style.overflow = "";
+  custOpenKey = "";
 }
 
 /* ---------------- printable slip ---------------- */
@@ -477,6 +652,26 @@ function plusWire(){
   });
 
   on("#custQ", "input", e => { custQ = e.target.value; renderCustomers(); });
+
+  /* customer page */
+  on("#custList", "click", e => {
+    if (e.target.closest("a,button")) return;     /* let call and WhatsApp through */
+    const card = e.target.closest("[data-cust]");
+    if (!card) return;
+    openCustomerPage(card.getAttribute("data-cust"), { name: card.getAttribute("data-cust-name"), phone: card.getAttribute("data-cust-phone") });
+  });
+  on("#custList", "keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    if (e.target.closest("a,button")) return;
+    const card = e.target.closest("[data-cust]");
+    if (!card) return;
+    e.preventDefault();
+    openCustomerPage(card.getAttribute("data-cust"), { name: card.getAttribute("data-cust-name"), phone: card.getAttribute("data-cust-phone") });
+  });
+  $$("[data-close-cust]").forEach(el => el.addEventListener("click", closeCustomerPage));
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeCustomerPage();
+  });
 
   on("#importBtn", "click", openImport);
   on("#bulkBtn", "click", openBulk);

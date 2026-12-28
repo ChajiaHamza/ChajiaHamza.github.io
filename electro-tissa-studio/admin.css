@@ -974,3 +974,136 @@ body.perm-no-delete [data-delcode]{display:none !important}
 @media (max-width:360px){
   .adm-hdr .brand{flex:0 1 auto; min-width:0}
 }
+
+/* ---------- customers: tappable cards ---------- */
+.cust-row{cursor:pointer; transition:border-color .18s var(--ease), background .18s var(--ease)}
+.cust-row:hover{border-color:var(--line-2)}
+.cust-row:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.cust-debt{color:var(--accent); font-variant-numeric:tabular-nums}
+.cust-open{background:var(--accent-soft); border-color:rgba(201,243,79,.28); color:var(--accent); cursor:pointer}
+.cust-open svg{width:12px; height:12px; transform:rotate(-90deg)}
+.cust-row .prow-acts{grid-template-columns:repeat(3,1fr)}
+@media (min-width:700px){ .cust-row .prow-acts{grid-template-columns:repeat(3,auto)} }
+
+/* ---------- customer page (trial) ---------- */
+.cp-head{gap:8px}
+.cp-head h2{font-size:14.5px}
+.cp-back{
+  display:flex; align-items:center; gap:5px; height:34px; padding:0 11px;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-pill);
+  color:var(--ink-2); font-family:var(--font-d); font-size:11.5px; cursor:pointer; flex-shrink:0;
+}
+.cp-back svg{width:13px; height:13px; transform:scaleX(-1); color:var(--accent)}
+.cp-back:hover{border-color:var(--line-2); color:var(--ink)}
+.cp-body{display:grid; gap:14px; padding:14px 14px 28px}
+.cp-hero{display:grid; gap:6px}
+.cp-name{font-family:var(--font-d); font-size:18px; font-weight:700; line-height:1.35; overflow-wrap:anywhere}
+.cp-meta{display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-size:12px; color:var(--ink-3)}
+.cp-meta .dot{width:3px; height:3px; border-radius:50%; background:var(--ink-3)}
+.cp-acts{display:flex; gap:7px; flex-wrap:wrap; margin-top:4px}
+.cp-acts .mini{height:34px; padding:0 13px; font-size:11.5px}
+
+.cp-stats{
+  display:grid; grid-template-columns:repeat(2,1fr); gap:1px; overflow:hidden;
+  background:var(--line); border:1px solid var(--line); border-radius:var(--r-md);
+}
+.cp-stats > div{display:grid; gap:2px; padding:11px 11px 12px; background:var(--surface); min-width:0}
+.cp-stats span{font-size:10px; color:var(--ink-3)}
+.cp-stats b{font-family:var(--font-d); font-size:16.5px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.25}
+.cp-stats .is-due b{color:var(--accent)}
+@media (min-width:520px){ .cp-stats{grid-template-columns:repeat(4,1fr)} }
+.cp-hint{font-size:10.5px; line-height:1.75; color:var(--ink-3)}
+
+.cp-sec{display:grid; gap:8px}
+.cp-sec-h{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+.cp-sec-h b{font-family:var(--font-d); font-size:12.5px; font-weight:600}
+.cp-sec-h span{font-size:10.5px; color:var(--ink-3); font-variant-numeric:tabular-nums}
+.cp-recs{display:grid; gap:8px}
+.cp-rec{
+  display:grid; gap:8px; padding:11px 11px 10px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm);
+}
+.cp-rec-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
+.cp-rec-id{display:grid; gap:1px; min-width:0}
+.cp-rec-id b{font-family:var(--font-d); font-size:12px; letter-spacing:.3px; color:var(--ink)}
+.cp-rec-id span{font-size:10px; color:var(--ink-3)}
+.cp-kind{font-size:9.5px; font-weight:700; padding:3px 8px; border-radius:var(--r-pill); background:var(--surface-2); color:var(--ink-3); border:1px solid var(--line); white-space:nowrap; flex-shrink:0}
+.cp-items{display:grid; gap:3px; font-size:11.5px; color:var(--ink-2)}
+.cp-items li{display:flex; align-items:baseline; justify-content:space-between; gap:10px; line-height:1.6}
+.cp-items li span{min-width:0; overflow-wrap:anywhere}
+.cp-items li b{font-family:var(--font-d); font-size:11px; color:var(--ink-3); white-space:nowrap}
+.cp-rec-foot{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding-top:7px; border-top:1px dashed var(--line); font-size:11px; color:var(--ink-3)}
+.cp-rec-foot b{font-family:var(--font-d); font-size:14px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums}
+.cp-credit{display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:10.5px; color:var(--ink-3)}
+.cp-credit b{font-family:var(--font-d); font-size:11.5px; color:var(--ink-2); font-variant-numeric:tabular-nums}
+.cp-open{color:var(--accent); font-weight:700}
+.cp-done{color:var(--ok); font-weight:700}
+.cp-pays{display:grid; gap:6px; padding:10px; border:1px dashed var(--line-2); border-radius:var(--r-sm)}
+.cp-pays .pay-row{font-size:11.5px}
+@media (max-width:380px){
+  .cp-body{padding:12px 11px 26px}
+  .cp-name{font-size:16.5px}
+  .cp-stats b{font-size:15.5px}
+}
+
+/* ---------- the day's cash ---------- */
+.cash-day{display:flex; align-items:center; gap:6px}
+.cash-day input[type=date]{
+  flex:1 1 auto; min-width:0; height:38px; padding:0 10px;
+  background:var(--surface); border:1px solid var(--line-2); border-radius:var(--r-sm);
+  color:var(--ink); font-family:var(--font-d); font-size:12.5px;
+}
+.cash-day input[type=date]:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 4px rgba(201,243,79,.16)}
+.cash-nav{width:38px; height:38px; padding:0; justify-content:center; flex:0 0 auto}
+.cash-nav svg{width:14px; height:14px; transform:rotate(-90deg)}
+.cash-nav.is-next svg{transform:rotate(90deg)}
+#cashToday{height:38px; font-size:11.5px; flex:0 0 auto}
+
+.cash-card{
+  display:grid; gap:0; padding:4px 12px 12px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md);
+}
+.cash-line{display:flex; align-items:center; gap:9px; padding:11px 0; border-bottom:1px solid var(--line)}
+.cash-line:last-of-type{border-bottom:0}
+.cash-ic{width:26px; height:26px; border-radius:8px; background:var(--surface-2); color:var(--ink-2); display:grid; place-items:center; flex-shrink:0}
+.cash-ic svg{width:14px; height:14px}
+.cash-line-t{flex:1; min-width:0; font-size:12px; color:var(--ink-2)}
+.cash-line-v{font-family:var(--font-d); font-size:13.5px; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums}
+.cash-line-v.is-in{color:var(--ok)}
+.cash-line-v.is-out{color:var(--ink-2)}
+.cash-split{height:1px; background:var(--line-2); margin:2px -12px 0}
+.cash-hero{display:grid; gap:2px; padding:12px 0 2px}
+.cash-hero-lbl{font-size:11px; color:var(--ink-3)}
+.cash-hero-val{font-family:var(--font-d); font-size:29px; font-weight:700; line-height:1.15; color:var(--accent); font-variant-numeric:tabular-nums}
+.cash-hero-val.is-bad{color:var(--bad)}
+.cash-hero-val.is-zero{color:var(--ink-3)}
+.cash-hero-day{font-size:10.5px; color:var(--ink-3)}
+.cash-calc{
+  margin-top:6px; padding-top:7px; border-top:1px dashed var(--line);
+  font-size:11px; color:var(--ink-3); font-variant-numeric:tabular-nums; letter-spacing:.3px; text-align:start;
+}
+.cash-warn{
+  display:flex; align-items:flex-start; gap:7px; margin-top:9px; padding:8px 10px;
+  background:rgba(255,107,90,.08); border:1px solid rgba(255,107,90,.25); border-radius:var(--r-sm);
+  font-size:11px; line-height:1.65; color:var(--bad);
+}
+.cash-warn svg{width:14px; height:14px; flex-shrink:0; margin-top:2px}
+.cash-other{padding-top:2px}
+.cash-note{font-size:10.5px; line-height:1.7; color:var(--ink-3); padding-top:8px}
+
+.cash-sec{display:grid; gap:8px}
+.cash-sec-h{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+.cash-sec-h b{font-family:var(--font-d); font-size:12.5px; font-weight:600}
+.cash-sec-h span{font-size:10.5px; color:var(--ink-3)}
+.cash-rows{display:grid; gap:6px}
+.cash-row{display:flex; align-items:center; gap:9px; padding:9px 11px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm)}
+.cash-when{flex-shrink:0; font-size:10.5px; color:var(--ink-3); font-variant-numeric:tabular-nums}
+.cash-what{display:grid; gap:1px; flex:1; min-width:0}
+.cash-what b{font-size:11.5px; font-weight:600; overflow-wrap:anywhere}
+.cash-what span{font-size:10px; color:var(--ink-3); overflow-wrap:anywhere}
+.cash-amt{font-family:var(--font-d); font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums}
+.cash-amt.is-in{color:var(--ok)}
+.cash-amt.is-out{color:var(--ink-2)}
+@media (max-width:380px){ .cash-hero-val{font-size:26px} .cash-line-t{font-size:11.5px} }
+.cash-what .cash-tag{font-size:9.5px; color:var(--accent); opacity:.85}
+
