@@ -378,6 +378,7 @@ function applyBulk(){
   renderAll();
   $("#bulkModal").hidden = true;
   toast(`حُدّثت أسعار ${countOf(rows.length, "منتج واحد", "منتجان", "منتجات", "منتجًا")}.`);
+  if (typeof actLog === "function") actLog({ act: "غيّر أسعارًا بالجملة", label: countOf(rows.length, "منتج واحد", "منتجان", "منتجات", "منتجًا"), detail: `المعامل: ${$("#bMode").value === "pct" ? $("#bVal").value + "%" : $("#bVal").value + " د.م"}` });
   const undo = $("#bulkUndo");
   if (undo) undo.hidden = false;
 }
@@ -391,6 +392,7 @@ function undoBulk(){
   const undo = $("#bulkUndo");
   if (undo) undo.hidden = true;
   toast("أُعيدت الأسعار السابقة.");
+  if (typeof actLog === "function") actLog({ act: "تراجع عن تغيير الأسعار", label: "تغيير جماعي" });
 }
 
 /* ---------------- import: CSV + XLSX ---------------- */
@@ -606,6 +608,7 @@ function impApply(){
   renderAll();
   $("#impModal").hidden = true;
   toast(`أُضيف ${countOf(added.length, "منتج واحد", "منتجان", "منتجات", "منتجًا")} من الملف.`);
+  if (typeof actLog === "function") actLog({ act: "استورد منتجات من ملف", label: countOf(added.length, "منتج واحد", "منتجان", "منتجات", "منتجًا") });
 }
 
 /* ---------------- wiring ---------------- */
@@ -629,6 +632,7 @@ function plusWire(){
     $("#cCode").value = ""; $("#cVal").value = ""; $("#cMin").value = "";
     renderCodes(); renderBadges();
     toast(`أُضيف الرمز ${code}.`);
+    if (typeof actLog === "function") actLog({ act: "أضاف رمز تخفيض", label: code, detail: codeText({ type, value, min }) });
   });
 
   on("#codeList", "click", async e => {
@@ -648,6 +652,7 @@ function plusWire(){
       if (!saveCodes(readCodes().filter(c => c.code !== code))) return;
       renderCodes(); renderBadges();
       toast("حُذف الرمز.");
+      if (typeof actLog === "function") actLog({ act: "حذف رمز تخفيض", label: code });
     }
   });
 
@@ -810,6 +815,10 @@ function addBundle(){
   renderBundles();
   $("#bundleModal").hidden = true;
   toast("أُضيفت الحزمة.");
+  if (typeof actLog === "function"){
+    const pick = sel => { const el = $(sel); return el && el.selectedOptions[0] ? el.selectedOptions[0].textContent.trim() : ""; };
+    actLog({ act: "أضاف حزمة عرض", label: `${pick("#bnA")} + ${pick("#bnB")}`, detail: money(Number($("#bnPrice").value) || 0) });
+  }
 }
 document.addEventListener("click", e => {
   if (e.target.closest("#bundleBtn")) openBundle();

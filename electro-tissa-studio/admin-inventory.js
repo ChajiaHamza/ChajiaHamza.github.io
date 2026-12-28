@@ -350,6 +350,7 @@ function submitPurchase(e){
   renderAll();
   closePurchase();
   toast(`سُجّل الشراء: ${money(total)} أُضيفت إلى المخزون.`);
+  if (typeof actLog === "function") actLog({ act: "سجّل شراءً", label: ($("#purSupplier").value.trim() || "بدون موزّع"), detail: `${money(total)} · ${purDraft.map(l => `${l.name} × ${l.qty}`).join(" · ")}` });
 }
 
 function renderPurchases(){
@@ -389,6 +390,7 @@ function dropPurchase(id){
   savePurchases(readPurchases().filter(x => x.id !== id));
   renderPurchases();
   toast("حُذف سجل الشراء. الكميات التي دخلت المخزون لا تُخصم تلقائيًا.");
+  if (typeof actLog === "function") actLog({ act: "حذف سجل شراء", label: (readPurchases().find(x => x.id === id) || {}).supplier || "بدون موزّع" });
 }
 
 /* ---------------- wiring ---------------- */

@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261228a">
-<link rel="stylesheet" href="admin.css?v=20261228a">
+<link rel="stylesheet" href="styles.css?v=20261228b">
+<link rel="stylesheet" href="admin.css?v=20261228b">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -539,8 +539,14 @@
         <span>بصراحة: هذه اللوحة ملفات ثابتة على الجهاز، فالحساب هنا قفل على الباب لا حساب على سيرفر. كلمة المرور لا تُحفظ كما تُكتب، بل بصمة مشفّرة (PBKDF2-SHA256) بملح عشوائي، ولكن من يفتح هذا المتصفح يستطيع قراءة بيانات المحل بأدواته. الصلاحيات هنا تحدد ما يظهر ويعمل في الشاشة، وتصبح حقيقية يوم تنتقل البيانات إلى قاعدة بيانات.</span>
       </p>
       <div class="log-card">
-        <div class="log-head"><b>سجل الدخول والخروج</b><span>آخر 80 حركة على هذا الجهاز</span></div>
-        <div id="teamLog"></div>
+        <div class="log-head"><b>سجل النشاط</b><span id="logRange">لا حركة بعد</span></div>
+        <div class="log-filters">
+          <select id="logWho" aria-label="تصفية بالعضو"><option value="">كل الأعضاء</option></select>
+          <select id="logDay" aria-label="تصفية باليوم"><option value="">كل الأيام</option></select>
+          <button type="button" class="mini" id="logClear">الكل</button>
+        </div>
+        <div id="teamLog" aria-live="polite"></div>
+        <p class="hint">كل تعديل في اللوحة يُكتب هنا بالاسم والوقت، مع القيمة قبل وبعد حيث ينفع. يُحفظ آخر 300 حدث على هذا الجهاز فقط.</p>
       </div>
 
     </div>
@@ -1075,14 +1081,15 @@
 </div>
 
 
-<script src="products.js?v=20261228a"></script>
-<script src="admin.js?v=20261228a"></script>
-<script src="admin-plus.js?v=20261228a"></script>
-<script src="admin-picker.js?v=20261228a"></script>
-<script src="admin-inventory.js?v=20261228a"></script>
-<script src="admin-sales.js?v=20261228a"></script>
-<script src="admin-cash.js?v=20261228a"></script>
-<script src="admin-users.js?v=20261228a"></script>
+<script src="products.js?v=20261228b"></script>
+<script src="admin.js?v=20261228b"></script>
+<script src="admin-plus.js?v=20261228b"></script>
+<script src="admin-picker.js?v=20261228b"></script>
+<script src="admin-inventory.js?v=20261228b"></script>
+<script src="admin-sales.js?v=20261228b"></script>
+<script src="admin-cash.js?v=20261228b"></script>
+<script src="admin-users.js?v=20261228b"></script>
+<script src="admin-log.js?v=20261228b"></script>
 <script>
 /* offline shell: the same service worker as the store, now covering the
    admin too, so the panel opens with no connection once it has loaded. */

@@ -1216,12 +1216,25 @@ function submitForm(e){
   }
 
   const wasEdit = !!editingId;
+  const before = wasEdit ? products.find(p => p.id === editingId) : null;
   products = list;
   if (!persist()) return;
   pruneCart();
   renderAll();
   closeModal();
   toast(wasEdit ? "حُفظ التعديل" : "أُضيف المنتج");
+  if (typeof actLog === "function"){
+    const bits = [];
+    if (before){
+      if (Number(before.price) !== Math.round(price)) bits.push(`الثمن ${money(before.price)} ← ${money(Math.round(price))}`);
+      if (Number(before.stock) !== Math.round(stockVal)) bits.push(`المخزون ${before.stock} ← ${Math.round(stockVal)}`);
+      if (String(before.name) !== name) bits.push(`الاسم «${before.name}» ← «${name}»`);
+      if (before.published === false && list.find(p => p.id === editingId && p.published !== false)) bits.push("صار منشورًا");
+    } else {
+      bits.push(`الثمن ${money(Math.round(price))} · المخزون ${Math.round(stockVal)}`);
+    }
+    actLog({ act: wasEdit ? "عدّل المنتج" : "أضاف منتجًا", label: name, detail: bits.join(" · ") });
+  }
 }
 
 async function deleteProduct(id){
@@ -1235,6 +1248,7 @@ async function deleteProduct(id){
   pruneCart();
   renderAll();
   toast("حُذف المنتج");
+  if (typeof actLog === "function") actLog({ act: "حذف المنتج", label: p.name, detail: `كان في المخزون ${Number(p.stock) || 0}` });
 }
 
 function duplicateProduct(id){
@@ -1256,10 +1270,14 @@ function setStock(id, value, msg){
   const p = products.find(x => x.id === id);
   if (!p) return;
   if (typeof can === "function" && !can("editStock")){ toast("لا تملك صلاحية تعديل المخزون."); return; }
+  const was = Number(p.stock) || 0;
   p.stock = Math.max(0, Math.round(value));
   if (!persist()) return;
   renderAll();
   if (msg) toast(msg);
+  if (typeof actLog === "function" && was !== p.stock){
+    actLog({ act: "غيّر المخزون", label: p.name, detail: `${was} ← ${p.stock}` });
+  }
 }
 
 /* Tap the stock number to type a value instead of stepping. */
@@ -1346,6 +1364,9 @@ function setOrderStatus(code, key){
   orders = list;
   renderAll();
   toast(`${code}: ${STATUS[key].label}`);
+  if (typeof actLog === "function"){
+    actLog({ act: "غيّر حالة طلبية", label: code, detail: `${before ? STATUS[stKey(before)].label : "—"} ← ${STATUS[key].label}` });
+  }
 }
 
 async function deleteOrder(code){
@@ -1358,6 +1379,7 @@ async function deleteOrder(code){
   if (!saveOrders(list)) return;
   orders = list;
   seenCodes.delete(code);
+  if (typeof actLog === "function") actLog({ act: "حذف طلبية", label: code, detail: `${o.name || "بلا اسم"} · ${money(o.total)}` });
   renderAll();
   toast("حُذفت الطلبية");
 }
@@ -1391,6 +1413,7 @@ function wire(){
     if (!saveStoreSettings({ closed: !st.closed })) return;
     paintStoreOpen();
     toast(st.closed ? "المتجر عاد مفتوحًا: الطلبات تُستقبل من جديد." : "أُغلق المتجر مؤقتًا: الطلبات متوقفة الآن.");
+    if (typeof actLog === "function") actLog({ act: st.closed ? "فتح المتجر" : "أغلق المتجر مؤقتًا", label: "إعدادات المتجر" });
   });
 
   $("#soundToggle")?.addEventListener("click", () => {
@@ -1467,6 +1490,7 @@ function wire(){
       if (!persist()) return;
       renderAll();
       toast(p.published ? "نُشر المنتج في المتجر" : "أُخفي المنتج من المتجر (مسودة)");
+      if (typeof actLog === "function") actLog({ act: p.published ? "نشر المنتج" : "أخفى المنتج (مسودة)", label: p.name });
       return;
     }
     const typeBtn = e.target.closest("[data-type-stock]");

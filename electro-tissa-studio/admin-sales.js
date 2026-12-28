@@ -410,6 +410,7 @@ function submitQuickSale(e){
   renderAll();
   closeQuickSale();
   toast(`سُجّل بيع ${money(total)}.`);
+  if (typeof actLog === "function") actLog({ act: "سجّل بيعًا في المحل", label: (rec.items || []).map(l => `${l.name} × ${l.qty}`).join(" · ") || "بيع", detail: money(total) });
   if (wantPrint) printSale("counter", rec.id);
 }
 
@@ -619,6 +620,7 @@ function submitInst(e){
   renderAll();
   closeInstModal();
   toast(paid > 0 ? `سُجّل البيع. الباقي ${money(total - paid)}.` : `سُجّل البيع. الباقي ${money(total)}.`);
+  if (typeof actLog === "function") actLog({ act: "سجّل بيعًا بالتقسيط", label: (typeof instDraftName === "function" ? instDraftName() : "بيع بالتقسيط"), detail: `المجموع ${money(total)} · دُفع ${money(paid)}` });
 }
 
 function addPayment(id, amount, note){
@@ -634,6 +636,7 @@ function addPayment(id, amount, note){
   renderAll();
   const left = due - amt;
   toast(left > 0 ? `سُجّلت دفعة ${money(amt)}. الباقي ${money(left)}.` : "تم تسديد المبلغ كاملًا.");
+  if (typeof actLog === "function") actLog({ act: "سجّل دفعة على دين", label: s.name || "بلا اسم", detail: `${money(amt)} · الباقي ${money(left)}` });
 }
 
 function deletePayment(id, index){
@@ -645,6 +648,7 @@ function deletePayment(id, index){
   if (!saveInstallments(list)) return;
   renderAll();
   toast(`حُذفت دفعة ${money(amt)}.`);
+  if (typeof actLog === "function") actLog({ act: "حذف دفعة من دين", label: s.name || "بلا اسم", detail: money(amt) });
 }
 
 async function deleteInstallment(id){
@@ -656,6 +660,7 @@ async function deleteInstallment(id){
   if (!saveInstallments(readInstallments().filter(x => x.id !== id))) return;
   renderAll();
   toast("حُذف البيع.");
+  if (typeof actLog === "function") actLog({ act: "حذف بيعًا بالتقسيط", label: s.name || "بلا اسم", detail: money(s.total) });
 }
 
 /* ---------------- wiring ---------------- */

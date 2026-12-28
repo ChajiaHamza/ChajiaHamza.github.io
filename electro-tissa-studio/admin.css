@@ -1107,3 +1107,29 @@ body.perm-no-delete [data-delcode]{display:none !important}
 @media (max-width:380px){ .cash-hero-val{font-size:26px} .cash-line-t{font-size:11.5px} }
 .cash-what .cash-tag{font-size:9.5px; color:var(--accent); opacity:.85}
 
+
+/* ---------- activity log (inside الفريق) ---------- */
+.log-filters{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:6px; margin-bottom:8px}
+.log-filters select{
+  height:34px; min-width:0; padding:0 8px; font-size:11.5px;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-sm);
+  color:var(--ink); outline:none;
+}
+.log-filters select:focus{border-color:var(--accent)}
+.log-filters .mini{height:34px; font-size:11px; padding:0 11px}
+.log-row{display:grid; gap:3px; padding:9px 0; border-top:1px solid var(--line); font-size:12px}
+.log-row:first-child{border-top:0}
+.log-line{display:flex; align-items:center; gap:8px; min-width:0}
+.log-line .log-who{flex:1}
+.log-target{font-size:11.5px; font-weight:600; color:var(--ink); min-width:0; overflow-wrap:anywhere; flex:1}
+.log-act.chg{background:rgba(130,175,255,.14); color:#9FC2FF}
+.log-detail{
+  font-size:10.5px; line-height:1.6; color:var(--ink-3);
+  padding-inline-start:8px; border-inline-start:2px solid var(--line-2);
+  overflow-wrap:anywhere;
+}
+.log-row.is-access .log-act{font-weight:700}
+@media (max-width:380px){
+  .log-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .log-filters .mini{grid-column:1 / -1; width:100%}
+}

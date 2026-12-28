@@ -111,6 +111,7 @@ function logAccess(acc, action){
     action: action === "out" ? "out" : "in", ts: Date.now()
   });
   try { writeLS(LOG_KEY, list.slice(-LOG_MAX)); } catch {}
+  if (typeof actLog === "function") actLog({ kind: action === "out" ? "out" : "in", act: action === "out" ? "خرج من اللوحة" : "دخل اللوحة" });
 }
 function lastIn(email){
   const list = readLog();
@@ -322,6 +323,7 @@ function renderTeam(){
 }
 
 function renderLog(){
+  if (typeof renderActivity === "function"){ renderActivity(); return; }
   const box = $("#teamLog");
   if (!box) return;
   const list = readLog().slice().reverse();
@@ -405,12 +407,20 @@ async function submitUser(e){
   renderTeam();
   closeUserModal();
   toast(editingUser ? "حُفظ المستخدم." : "أُضيف المستخدم. يدخل ببريده وكلمة مروره.");
+  if (typeof actLog === "function"){
+    const shown = TABS.filter(t => tabs.includes(t.k)).map(t => t.t).join(" · ");
+    actLog({ act: editingUser ? "عدّل حساب عضو" : "أضاف عضوًا للفريق", label: `${name} (${email})`, detail: shown });
+  }
 }
 
 function toggleUser(id){
+  const before = readAccounts().find(a => a.id === id);
   const list = readAccounts().map(a => a.id === id ? Object.assign({}, a, { on: !a.on }) : a);
   if (!saveAccounts(list)) return;
   renderTeam();
+  if (typeof actLog === "function" && before){
+    actLog({ act: before.on ? "أوقف حساب عضو" : "فعّل حساب عضو", label: `${before.name || before.email}` });
+  }
 }
 
 async function deleteUser(id){
@@ -422,6 +432,7 @@ async function deleteUser(id){
   if (!saveAccounts(readAccounts().filter(a => a.id !== id))) return;
   renderTeam();
   toast("حُذف المستخدم.");
+  if (typeof actLog === "function") actLog({ act: "حذف عضوًا من الفريق", label: `${u.name || u.email} (${u.email})` });
 }
 
 async function saveOwnPassword(){
