@@ -445,6 +445,13 @@ body.toast-on{padding-bottom:56px}
   font-family:var(--font-d); font-weight:700; font-size:clamp(30px,11vw,64px); line-height:1;
   border-radius:inherit;
 }
+/* the photo wins whenever it is really there; the letter is only the fallback
+   for a product with no photo, or a photo that failed to load */
+.card-media.is-loaded .ph-glyph,
+.pv-stage.is-loaded .ph-glyph,
+.cart-thumb.is-loaded .ph-glyph,
+.wish-thumb.is-loaded .ph-glyph{display:none}
+.card-media.is-failed::after{display:none}
 
 /* ---------- footer ---------- */
 .ftr{border-top:1px solid var(--line); background:var(--panel); margin-top:40px}
