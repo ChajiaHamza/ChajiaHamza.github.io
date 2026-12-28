@@ -134,7 +134,9 @@
   .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;min-width:0}
   .chart .v{font-size:9.5px;font-weight:800;color:#9fd3ff;white-space:nowrap}
   .chart .bar{width:100%;max-width:40px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#00d2ff,#0051ff);min-height:3px;transition:height .3s}
-  .chart .lb{font-size:10px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .chart .lb{font-size:9.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;width:100%;text-align:center;line-height:1.5}
+  .chart .col.is-today .lb{color:#9fd3ff}
+  .chart .col.is-today .bar{background:linear-gradient(180deg,#22e2ff,#0066ff);box-shadow:0 0 0 1px rgba(0,210,255,.45)}
   .list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
   .list-row:last-child{border-bottom:none}
   .list-row .nm{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -955,6 +957,8 @@ function periodStart(p) {
   return d;
 }
 const PERIOD_LABEL = { day: "اليوم", week: "آخر 7 أيام", month: "هذا الشهر", year: "هذا العام" };
+const AR_DAYS = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليوز", "غشت", "شتنبر", "أكتوبر", "نونبر", "دجنبر"];
 function renderStats() {
   $$("#periodRow button").forEach(b => b.classList.toggle("is-on", b.dataset.period === PERIOD));
   const start = periodStart(PERIOD);
@@ -1002,7 +1006,7 @@ function renderChart(done) {
     for (let i = 6; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
       const v = done.filter(o => { const x = new Date(o.created_at); return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth() && x.getDate() === d.getDate(); }).reduce((s, o) => s + (Number(o.total) || 0), 0);
-      buckets.push({ lb: d.toLocaleDateString("ar-MA", { weekday: "short" }), v });
+      buckets.push({ lb: AR_DAYS[d.getDay()], v, today: i === 0 });
     }
   } else if (PERIOD === "month") {
     $("#chartSub").textContent = "أسابيع الشهر";
@@ -1014,13 +1018,13 @@ function renderChart(done) {
     $("#chartSub").textContent = "أشهر السنة";
     for (let m = 0; m < 12; m++) {
       const v = done.filter(o => new Date(o.created_at).getMonth() === m).reduce((s, o) => s + (Number(o.total) || 0), 0);
-      buckets.push({ lb: new Date(now.getFullYear(), m, 1).toLocaleDateString("ar-MA", { month: "short" }), v });
+      buckets.push({ lb: AR_MONTHS[m], v });
     }
   }
   const max = Math.max(...buckets.map(b => b.v), 0);
   $("#chart").innerHTML = buckets.map(b => {
     const h = max > 0 ? Math.max(3, Math.round((b.v / max) * 100)) : 3;
-    return `<div class="col"><span class="v">${b.v || ""}</span><div class="bar" style="height:${h}%"></div><span class="lb">${esc(b.lb)}</span></div>`;
+    return `<div class="col${b.today ? " is-today" : ""}"><span class="v">${b.v || ""}</span><div class="bar" style="height:${h}%"></div><span class="lb">${esc(b.lb)}</span></div>`;
   }).join("");
 }
 $("#periodRow").addEventListener("click", e => {
