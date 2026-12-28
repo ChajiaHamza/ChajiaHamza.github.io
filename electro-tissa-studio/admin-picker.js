@@ -10,7 +10,7 @@
    screen that reads it or listens to its "change" works unchanged.
    ============================================================ */
 
-const PICK_SELECTS = ["saleProduct", "iProduct", "purProduct"];
+const PICK_SELECTS = ["saleProduct", "iProduct"];
 let pickTarget = null;
 
 function pickRows(sel){
@@ -70,7 +70,7 @@ function openPick(id){
   }
   pickTarget = id;
   const title = $("#pickTitle");
-  if (title) title.textContent = id === "purProduct" ? "اختر منتجًا للشراء" : id === "iProduct" ? "اختر منتجًا للتقسيط" : "اختر منتجًا للبيع";
+  if (title) title.textContent = id === "iProduct" ? "اختر منتجًا للتقسيط" : "اختر منتجًا للبيع";
   const search = $("#pickSearch");
   if (search) search.value = "";
   pickRender("");

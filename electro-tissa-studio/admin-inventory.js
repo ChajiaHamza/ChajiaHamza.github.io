@@ -1,16 +1,13 @@
 /* ============================================================
    ELECTRO TISSA — store #2 · admin, stock
-   Quantity, purchase price, the warranty written on the product,
-   and the purchases that put pieces on the shelf.
+   Quantity, purchase price, and the warranty written on the product.
 
    A product keeps one plain quantity (p.stock, the number the store
-   reads). Adding a piece, selling one, delivering an order or booking
-   a purchase moves that number.
+   reads). Adding a piece, selling one or delivering an order moves it.
 
    Loaded after admin.js and admin-plus.js; shares their state.
    ============================================================ */
 
-const PUR_KEY = "et3-purchases";
 const LOW_STOCK = 5;
 
 /* icons this phase adds, in the panel's own line style */
@@ -19,7 +16,6 @@ Object.assign(ICONS, {
   wallet: '<rect x="3.5" y="6.5" width="17" height="12" rx="2.5"/><path d="M3.5 10.5h17"/><circle cx="16.8" cy="14.2" r="1.2"/>',
   hash: '<path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h15M4 15h15"/>',
   calendar: '<rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/>',
-  truck: '<path d="M3 7h9v9H3z"/><path d="M12 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/>',
   users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.6a3 3 0 0 1 0 5.8"/><path d="M17.5 19a5 5 0 0 0-2-4"/>'
 });
 
@@ -235,164 +231,6 @@ function renderInventory(){
   paintIcons(box);
 }
 
-/* ---------------- purchases: stock coming in, with its cost ---------------- */
-function readPurchases(){
-  const raw = readLS(PUR_KEY, []);
-  return (Array.isArray(raw) ? raw : [])
-    .filter(x => x && x.id)
-    .map(x => ({
-      id: String(x.id),
-      ts: Number(x.ts) || 0,
-      supplier: String(x.supplier || ""),
-      note: String(x.note || ""),
-      lines: (Array.isArray(x.lines) ? x.lines : []).map(l => ({
-        productId: String(l.productId || ""),
-        name: String(l.name || ""),
-        qty: Math.max(0, Math.round(Number(l.qty) || 0)),
-        unitCost: Math.max(0, Math.round(Number(l.unitCost) || 0))
-      })),
-      total: Math.max(0, Math.round(Number(x.total) || 0))
-    }))
-    .sort((a, b) => b.ts - a.ts);
-}
-function savePurchases(list){
-  try { writeLS(PUR_KEY, list); return true; }
-  catch { toast("تعذّر حفظ المشتريات في هذا المتصفح."); return false; }
-}
-
-let purDraft = [];
-
-function openPurchase(){
-  purDraft = [];
-  $("#purSupplier").value = "";
-  $("#purDate").value = isoToday();
-  $("#purNote").value = "";
-  $("#purErr").hidden = true;
-  const opts = products.map(p => `<option value="${esc(p.id)}">${esc(p.name)} — ${stockOf(p)} في المخزون</option>`).join("");
-  $("#purProduct").innerHTML = opts || `<option value="">لا توجد منتجات</option>`;
-  $("#purQty").value = "1";
-  $("#purCost").value = products.length ? String(costOf(products[0]) || "") : "";
-  renderPurDraft();
-  $("#purModal").hidden = false;
-  document.body.style.overflow = "hidden";
-  setTimeout(() => { if (products.length) $("#purCost").focus(); }, 60);
-}
-function closePurchase(){
-  $("#purModal").hidden = true;
-  document.body.style.overflow = "";
-}
-function renderPurDraft(){
-  const box = $("#purDraft");
-  const total = purDraft.reduce((a, l) => a + l.qty * l.unitCost, 0);
-  if (!purDraft.length){
-    box.innerHTML = `<p class="hint">لم تُضف أي سطر بعد. اختر منتجًا والكمية وثمن الشراء، ثم «إضافة السطر».</p>`;
-    $("#purTotal").textContent = money(0);
-    $("#purSave").disabled = true;
-    return;
-  }
-  box.innerHTML = purDraft.map((l, i) => `<div class="line-row">
-    <span class="line-name">${esc(l.name)}</span>
-    <span class="line-qty">${l.qty} × ${money(l.unitCost)}</span>
-    <b>${money(l.qty * l.unitCost)}</b>
-    <button type="button" class="mini tiny danger" data-purdel="${i}">حذف</button>
-  </div>`).join("");
-  $("#purTotal").textContent = money(total);
-  $("#purSave").disabled = false;
-}
-function addPurLine(){
-  const pid = $("#purProduct").value;
-  const p = products.find(x => x.id === pid);
-  if (!p){ toast("اختر منتجًا."); return; }
-  const qty = Math.round(Number($("#purQty").value));
-  const unitCost = Math.round(Number($("#purCost").value));
-  if (!Number.isFinite(qty) || qty <= 0){ toast("اكتب كمية صحيحة."); return; }
-  if (!Number.isFinite(unitCost) || unitCost <= 0){ toast("اكتب ثمن الشراء للقطعة."); return; }
-  const found = purDraft.find(l => l.productId === pid);
-  if (found){ found.qty += qty; found.unitCost = unitCost; }
-  else purDraft.push({ productId: pid, name: p.name, qty, unitCost });
-  renderPurDraft();
-  $("#purQty").value = "1";
-}
-function submitPurchase(e){
-  e.preventDefault();
-  const err = $("#purErr");
-  err.hidden = true;
-  if (!purDraft.length){
-    err.textContent = "أضف سطرًا واحدًا على الأقل.";
-    err.hidden = false;
-    return;
-  }
-  const ts = dateFromISOInput($("#purDate").value);
-  purDraft.forEach(l => {
-    const p = products.find(x => x.id === l.productId);
-    if (!p) return;
-    const before = stockOf(p);
-    const oldCost = costOf(p);
-    p.stock = before + l.qty;
-    p.cost = before > 0 && oldCost > 0
-      ? Math.round((before * oldCost + l.qty * l.unitCost) / (before + l.qty))
-      : l.unitCost;
-  });
-  const list = readPurchases();
-  list.unshift({
-    id: "pur" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-    ts,
-    supplier: $("#purSupplier").value.trim(),
-    note: $("#purNote").value.trim(),
-    lines: purDraft.map(l => Object.assign({}, l)),
-    total: purDraft.reduce((a, l) => a + l.qty * l.unitCost, 0)
-  });
-  if (!savePurchases(list)) return;
-  const total = purDraft.reduce((a, l) => a + l.qty * l.unitCost, 0);
-  purDraft = [];
-  if (!persist()) return;
-  pruneCart();
-  renderAll();
-  closePurchase();
-  toast(`سُجّل الشراء: ${money(total)} أُضيفت إلى المخزون.`);
-  if (typeof actLog === "function") actLog({ act: "سجّل شراءً", label: ($("#purSupplier").value.trim() || "بدون موزّع"), detail: `${money(total)} · ${purDraft.map(l => `${l.name} × ${l.qty}`).join(" · ")}` });
-}
-
-function renderPurchases(){
-  const box = $("#purList");
-  if (!box) return;
-  const list = readPurchases();
-  const month = Date.now() - 30 * 86400000;
-  const recent = list.filter(x => x.ts >= month);
-  const sub = $("#purSub");
-  if (sub){
-    const money2 = (typeof can !== "function") || can("money");
-    sub.textContent = money2
-      ? `${countOf(recent.length, "عملية شراء واحدة", "عمليتان", "عمليات شراء", "عملية شراء")} في 30 يومًا · ${money(recent.reduce((a, x) => a + x.total, 0))}`
-      : `${countOf(recent.length, "عملية شراء واحدة", "عمليتان", "عمليات شراء", "عملية شراء")} في 30 يومًا`;
-  }
-  if (!list.length){
-    box.innerHTML = `<div class="adm-empty">${ico("truck")}<b>لا توجد مشتريات مسجّلة</b><p>سجّل ما اشتريته من الموزّع: الكمية وثمن الشراء. يدخل المخزون، ويُحسب الربح من ثمن الشراء هذا.</p></div>`;
-    paintIcons(box);
-    return;
-  }
-  const money2 = (typeof can !== "function") || can("money");
-  box.innerHTML = list.slice(0, 20).map(x => `
-    <div class="pur-row" data-pur="${esc(x.id)}">
-      <div class="pur-head">
-        <b>${esc(x.supplier || "بدون موزّع")}</b>
-        <span>${esc(fmtISO(isoDate(new Date(x.ts))))}</span>
-        ${money2 ? `<b class="pur-total">${money(x.total)}</b>` : ""}
-      </div>
-      <div class="pur-lines">${x.lines.map(l => `<span>${esc(l.name)} × ${l.qty}${money2 ? ` · ${money(l.unitCost)}` : ""}</span>`).join("")}</div>
-      ${x.note ? `<p class="hint">${esc(x.note)}</p>` : ""}
-      <button type="button" class="mini tiny danger" data-purdrop="${esc(x.id)}">حذف السجل</button>
-    </div>`).join("");
-  paintIcons(box);
-}
-
-function dropPurchase(id){
-  savePurchases(readPurchases().filter(x => x.id !== id));
-  renderPurchases();
-  toast("حُذف سجل الشراء. الكميات التي دخلت المخزون لا تُخصم تلقائيًا.");
-  if (typeof actLog === "function") actLog({ act: "حذف سجل شراء", label: (readPurchases().find(x => x.id === id) || {}).supplier || "بدون موزّع" });
-}
-
 /* ---------------- wiring ---------------- */
 function inventoryWire(){
   const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
@@ -421,33 +259,7 @@ function inventoryWire(){
     if (e.target.closest("[data-edit]")){ openModal(p); return; }
   });
 
-  /* purchases */
-  on("#purBtn", "click", openPurchase);
-  on("#purAdd", "click", addPurLine);
-  on("#purForm", "submit", submitPurchase);
-  $$("[data-close-pur]").forEach(el => el.addEventListener("click", closePurchase));
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && $("#purModal") && !$("#purModal").hidden) closePurchase();
-  });
-  on("#purDraft", "click", e => {
-    const d = e.target.closest("[data-purdel]");
-    if (!d) return;
-    purDraft.splice(Number(d.getAttribute("data-purdel")), 1);
-    renderPurDraft();
-  });
-  on("#purProduct", "change", () => {
-    const p = products.find(x => x.id === $("#purProduct").value);
-    if (p && costOf(p)) $("#purCost").value = String(costOf(p));
-  });
-  on("#purList", "click", e => {
-    const d = e.target.closest("[data-purdrop]");
-    if (!d) return;
-    if (typeof can === "function" && !can("delete")){ toast("لا تملك صلاحية حذف السجلات."); return; }
-    dropPurchase(d.getAttribute("data-purdrop"));
-  });
-
   renderInventory();
-  renderPurchases();
   paintIcons();
 }
 inventoryWire();

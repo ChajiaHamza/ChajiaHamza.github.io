@@ -169,7 +169,7 @@ function renderSales(){
   const note = $("#salesNote");
   if (note){
     note.hidden = !(money2 && missing > 0);
-    note.innerHTML = `<span data-icon="alert" aria-hidden="true"></span><span>تكلفة ${countOf(missing, "سطر واحد", "سطرين", "أسطر", "سطرًا")} غير معروفة (بلا ثمن شراء)، فالربح أعلى من الحقيقة بهذا المقدار. سجّل ثمن الشراء من قسم المخزون.</span>`;
+    note.innerHTML = `<span data-icon="alert" aria-hidden="true"></span><span>تكلفة ${countOf(missing, "سطر واحد", "سطرين", "أسطر", "سطرًا")} غير معروفة (بلا ثمن شراء)، فالربح أعلى من الحقيقة بهذا المقدار. سجّل ثمن الشراء في بطاقة المنتج.</span>`;
     paintIcons(note);
   }
 

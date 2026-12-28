@@ -570,7 +570,7 @@
 .sw input:focus-visible + .sw-ui{outline:2px solid var(--accent); outline-offset:2px}
 
 /* ============================================================
-   phase three — stock, purchases, sales, installments, team
+   phase three — stock, sales, installments, team
    ============================================================ */
 
 /* who is signed in */
@@ -727,16 +727,6 @@
 .inv-fix svg{width:13px; height:13px; color:var(--bad); flex-shrink:0}
 .inv-fix .mini{margin-inline-start:auto; height:30px}
 
-/* ---------- purchases ---------- */
-.pur-list{display:grid; gap:8px; margin-top:10px}
-.pur-row{border:1px solid var(--line); border-radius:var(--r-sm); padding:10px 11px; display:grid; gap:6px; background:var(--surface-2)}
-.pur-head{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; font-size:11.5px; color:var(--ink-3)}
-.pur-head b{font-size:12.5px; color:var(--ink)}
-.pur-head .pur-total{margin-inline-start:auto; font-family:var(--font-d); color:var(--accent); font-size:13px}
-.pur-lines{display:flex; flex-wrap:wrap; gap:4px 10px; font-size:11px; color:var(--ink-2)}
-.pur-row .mini{align-self:start}
-
-/* ---------- line builders (quick sale, purchase) ---------- */
 .line-draft{display:grid; gap:6px}
 .line-row{
   display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center;
@@ -792,7 +782,6 @@ body.perm-no-products #resetBtn{display:none !important}
 body.perm-no-stock [data-stock],
 body.perm-no-stock [data-type-stock],
 body.perm-no-stock [data-restock],
-body.perm-no-stock #purBtn,
 body.perm-no-stock [data-invadd],
 body.perm-no-stock [data-unitsell],
 body.perm-no-stock [data-invsync],
@@ -809,7 +798,6 @@ body.perm-no-delete [data-del],
 body.perm-no-delete [data-unitdel],
 body.perm-no-delete [data-instdel],
 body.perm-no-delete [data-paydel],
-body.perm-no-delete [data-purdrop],
 body.perm-no-delete [data-udel],
 body.perm-no-delete [data-delcode]{display:none !important}
 

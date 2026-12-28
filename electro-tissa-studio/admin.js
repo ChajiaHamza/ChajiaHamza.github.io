@@ -645,7 +645,6 @@ function renderAll(){
   if (typeof renderCodes === "function") renderCodes();
   if (typeof renderSettings === "function") renderSettings();
   if (typeof renderInventory === "function") renderInventory();
-  if (typeof renderPurchases === "function") renderPurchases();
   if (typeof renderSales === "function") renderSales();
   if (typeof renderInstallments === "function") renderInstallments();
   if (typeof renderTeam === "function") renderTeam();
@@ -672,7 +671,6 @@ function switchTab(name){
   if (name === "inventory"){
     products = currentProducts();
     if (typeof renderInventory === "function") renderInventory();
-    if (typeof renderPurchases === "function") renderPurchases();
     renderBadges();
   }
   if (name === "sales"){

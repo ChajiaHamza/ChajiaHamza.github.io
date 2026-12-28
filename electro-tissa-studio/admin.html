@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261228g">
-<link rel="stylesheet" href="admin.css?v=20261228g">
+<link rel="stylesheet" href="styles.css?v=20261228i">
+<link rel="stylesheet" href="admin.css?v=20261228i">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -438,7 +438,7 @@
       </p>
     </div>
 
-    <!-- ============ stock, warranty, purchases ============ -->
+    <!-- ============ stock and warranty ============ -->
     <div class="adm-view" id="viewInventory" role="tabpanel" aria-labelledby="tabInventory" hidden>
       <div class="inv-hero">
         <div><b id="invUnitsTotal">0</b><span>قطعة في المخزون</span></div>
@@ -453,22 +453,9 @@
       <div class="list-head"><p class="sub" id="invCount"></p></div>
       <div class="plist" id="invList" aria-live="polite"></div>
 
-      <section class="card-blk" aria-labelledby="purTitle">
-        <div class="blk-head">
-          <h2 id="purTitle">المشتريات</h2>
-          <span class="blk-sub" id="purSub"></span>
-        </div>
-        <div class="tools-row">
-          <button type="button" class="mini" id="purBtn">
-            <span data-icon="truck" aria-hidden="true"></span><span>تسجيل شراء</span>
-          </button>
-        </div>
-        <div class="pur-list" id="purList"></div>
-      </section>
-
       <p class="adm-note">
         <span data-icon="info" aria-hidden="true"></span>
-        <span>الكمية أمام كل منتج هي ما بقي فعلًا، و«قطعة جديدة» تزيدها بواحدة. بيع المنتج أو تسليم طلب ينقصها. تسجيل الشراء يزيد المخزون ويضبط ثمن الشراء الذي يُحسب منه الربح.</span>
+        <span>الكمية أمام كل منتج هي ما بقي فعلًا، و«قطعة جديدة» تزيدها بواحدة. بيع المنتج أو تسليم طلب ينقصها. ثمن الشراء يُضبط من بطاقة المنتج نفسها، ومنه يُحسب الربح.</span>
       </p>
     </div>
 
@@ -939,40 +926,6 @@
   </div>
 </div>
 
-<!-- ============ purchase ============ -->
-<div class="adm-modal" id="purModal" hidden>
-  <div class="adm-modal-scrim" data-close-pur></div>
-  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="purTitleM">
-    <header class="adm-modal-head">
-      <h2 id="purTitleM">تسجيل شراء</h2>
-      <button type="button" class="icon-btn" data-close-pur aria-label="إغلاق" data-icon="close"></button>
-    </header>
-    <form id="purForm" class="adm-form" novalidate>
-      <div class="row2">
-        <div class="fld"><label for="purSupplier">الموزّع (اختياري)</label><input id="purSupplier" autocomplete="off"></div>
-        <div class="fld"><label for="purDate">تاريخ الشراء</label><input id="purDate" type="date" dir="ltr"></div>
-      </div>
-      <div class="row2">
-        <div class="fld"><label for="purProduct">المنتج</label><select id="purProduct"></select></div>
-        <div class="fld"><label for="purQty">الكمية</label><input id="purQty" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
-      </div>
-      <div class="row2">
-        <div class="fld"><label for="purCost">ثمن الشراء للقطعة (د.م)</label><input id="purCost" type="number" inputmode="numeric" min="1" step="1"></div>
-        <div class="fld"><label>&nbsp;</label><button class="btn btn-ghost" type="button" id="purAdd">إضافة السطر</button></div>
-      </div>
-      <div class="line-draft" id="purDraft"></div>
-      <div class="line-total"><span>المجموع</span><b id="purTotal">0 د.م</b></div>
-      <div class="fld"><label for="purNote">ملاحظة</label><input id="purNote" autocomplete="off"></div>
-      <p class="hint">الكمية تدخل المخزون فورًا، وثمن الشراء يُحسب به الربح. إذا كان للمنتج ثمن شراء قديم يُحسب المتوسط.</p>
-      <p class="modal-err" id="purErr" hidden></p>
-      <div class="adm-form-act">
-        <button class="btn btn-primary btn-block" type="submit" id="purSave" disabled>حفظ الشراء</button>
-        <button class="btn btn-ghost btn-block" type="button" data-close-pur>إلغاء</button>
-      </div>
-    </form>
-  </div>
-</div>
-
 <!-- ============ user ============ -->
 <div class="adm-modal" id="userModal" hidden>
   <div class="adm-modal-scrim" data-close-user></div>
@@ -1056,14 +1009,14 @@
 </div>
 
 
-<script src="products.js?v=20261228g"></script>
-<script src="admin.js?v=20261228g"></script>
-<script src="admin-plus.js?v=20261228g"></script>
-<script src="admin-picker.js?v=20261228g"></script>
-<script src="admin-inventory.js?v=20261228g"></script>
-<script src="admin-sales.js?v=20261228g"></script>
-<script src="admin-users.js?v=20261228g"></script>
-<script src="admin-log.js?v=20261228g"></script>
+<script src="products.js?v=20261228i"></script>
+<script src="admin.js?v=20261228i"></script>
+<script src="admin-plus.js?v=20261228i"></script>
+<script src="admin-picker.js?v=20261228i"></script>
+<script src="admin-inventory.js?v=20261228i"></script>
+<script src="admin-sales.js?v=20261228i"></script>
+<script src="admin-users.js?v=20261228i"></script>
+<script src="admin-log.js?v=20261228i"></script>
 <script>
 /* offline shell: the same service worker as the store, now covering the
    admin too, so the panel opens with no connection once it has loaded. */
