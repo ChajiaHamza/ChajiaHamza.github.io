@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   ELECTRO TISSA — store #2 · editorial dark
+   Abdo Technologie — store #2 · editorial dark
    Near-black ground, one lime accent, hairline rules.
    Colour system shared with store #1; layout and type are ours.
    ============================================================ */
@@ -905,7 +905,7 @@ html[dir="ltr"] svg.ico-dir{transform:scaleX(-1)}
 }
 
 /* ============================================================
-   ELECTRO TISSA — store #2 · admin panel
+   Abdo Technologie — store #2 · admin panel
    Same ground, type and accent as the store; mobile first at 390.
    ============================================================ */
 
@@ -3259,7 +3259,7 @@ window.ET_DEFAULT_PRODUCTS = [];
 
 </script>
 <script>
-/* ELECTRO TISSA — the travelling lens.
+/* Abdo Technologie — the travelling lens.
    One glass pill marks the chosen item wherever a list chooses one: the
    category row, the side menu, the sort sheet and the admin tab bar. It
    springs from the old item to the new one, swells under the press and
@@ -3665,7 +3665,7 @@ window.ET_DEFAULT_PRODUCTS = [];
 </script>
 <script>
 /* ============================================================
-   ELECTRO TISSA — store #2 · admin
+   Abdo Technologie — store #2 · admin
    Statistics, orders, products and out-of-stock for the demo
    store. Everything lives in this browser: products under
    ADMIN_KEY, orders under ORDERS_KEY (written by the store).
@@ -4114,7 +4114,7 @@ function orderCard(o){
   const key = stKey(o);
   const phone = String(o.phone || "");
   const wa = toWaPhone(phone);
-  const waMsg = encodeURIComponent(`السلام عليكم${o.name ? " " + o.name : ""}، بخصوص طلبيتك ${o.code} من ELECTRO TISSA`);
+  const waMsg = encodeURIComponent(`السلام عليكم${o.name ? " " + o.name : ""}، بخصوص طلبيتك ${o.code} من Abdo Technologie`);
   return `
   <article class="ocard${key === "new" ? " is-new" : ""}" data-code="${esc(o.code)}">
     <div class="ocard-top">
@@ -5029,7 +5029,7 @@ function exportBackup(){
   const pad = n => String(n).padStart(2, "0");
   const d = new Date();
   const data = {
-    store: "ELECTRO TISSA",
+    store: "Abdo Technologie",
     kind: "backup",
     exportedAt: new Date().toISOString(),
     products: products,
@@ -5041,7 +5041,7 @@ function exportBackup(){
     url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `electro-tissa-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+    a.download = `abdo-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -5418,7 +5418,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:"){
 </script>
 <script>
 /* ============================================================
-   ELECTRO TISSA — store #2 · admin, phase two
+   Abdo Technologie — store #2 · admin, phase two
    Customers, discount codes, printable slip, CSV/XLSX import,
    bulk price change. Loaded after admin.js and shares its state.
    ============================================================ */
@@ -5710,7 +5710,7 @@ function printOrder(code){
   const rows = o.items.map(it => `<tr><td>${esc(it.name)}</td><td>${it.qty}</td><td>${money(it.subtotal ?? (Number(it.unit) || 0) * (Number(it.qty) || 0))}</td></tr>`).join("");
   $("#printArea").innerHTML = `
   <div class="slip">
-    <div class="slip-head"><b>ELECTRO TISSA</b><span>بني ملال · 0662 841 113</span></div>
+    <div class="slip-head"><b>Abdo Technologie</b><span>بني ملال · 0716 138 042</span></div>
     <div class="slip-meta"><span>${esc(o.code)}</span><span>${esc(fmtDate(o.ts))}</span></div>
     <div class="slip-cust">
       <b>${esc(o.name || "")}</b>
@@ -5723,7 +5723,7 @@ function printOrder(code){
     </table>
     <div class="slip-total"><span>المجموع</span><b>${money(o.total)}</b></div>
     ${o.note ? `<div class="slip-note">ملاحظة: ${esc(o.note)}</div>` : ""}
-    <div class="slip-foot">نموذج تجريبي — الأسعار تجريبية. شكرًا لتعاملكم مع ELECTRO TISSA.</div>
+    <div class="slip-foot">شكرًا لتعاملكم مع Abdo Technologie.</div>
   </div>`;
   document.body.classList.add("is-printing");
   setTimeout(() => { window.print(); document.body.classList.remove("is-printing"); }, 60);
@@ -6140,7 +6140,7 @@ function reportRows(){
   }));
   const best = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
   const rows = [];
-  rows.push(["تقرير ELECTRO TISSA"]);
+  rows.push(["تقرير Abdo Technologie"]);
   rows.push(["المدة", periodLabel()]);
   rows.push(["من", fmtDate(from)]);
   rows.push(["إلى", fmtDate(Date.now())]);
@@ -6168,7 +6168,7 @@ function exportReport(){
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `electro-tissa-report-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.csv`;
+    a.download = `abdo-report-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.csv`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     toast("صُدّر التقرير كملف CSV.");
@@ -6256,7 +6256,7 @@ setTimeout(renderBundles, 0);
 </script>
 <script>
 /* ============================================================
-   ELECTRO TISSA — store #2 · admin, the product picker
+   Abdo Technologie — store #2 · admin, the product picker
    The native <select> a phone shows for a long product list is a bright
    system sheet with one huge line per row. This replaces it, for the three
    product lists in the panel, with a dark sheet that matches the admin:
@@ -6403,7 +6403,7 @@ if (document.readyState === "loading"){
 </script>
 <script>
 /* ============================================================
-   ELECTRO TISSA — store #2 · admin, stock
+   Abdo Technologie — store #2 · admin, stock
    Quantity, purchase price, and the warranty written on the product.
 
    A product keeps one plain quantity (p.stock, the number the store
@@ -6605,7 +6605,7 @@ inventoryWire();
 </script>
 <script>
 /* ============================================================
-   ELECTRO TISSA — store #2 · admin, sales
+   Abdo Technologie — store #2 · admin, sales
    One place that answers "what did the shop sell, and what did it
    earn": every delivered order, every installment sale and every
    over-the-counter sale, with the cost of the pieces that left.
@@ -6854,10 +6854,10 @@ function printDoc(doc){
   <div class="slip">
     <div class="slip-head">
       <div class="slip-brand">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#000"/><path d="M37 8 21 36h10l-3 20 19-30H33z" fill="#fff"/></svg>
-        <b>ELECTRO TISSA</b>
+        <img src="https://i.ibb.co/5XRBk5RG/IMG-20261210-WA0049.jpg" alt="" style="width:12mm;height:12mm;object-fit:contain;border-radius:2mm">
+        <b>Abdo Technologie</b>
       </div>
-      <span>بني ملال · <bdi dir="ltr">0662 841 113</bdi></span>
+      <span>بني ملال · <bdi dir="ltr">0716 138 042</bdi></span>
     </div>
     <div class="slip-kind">${esc(doc.title || "فاتورة بيع")}</div>
     <div class="slip-meta">
@@ -6872,7 +6872,7 @@ function printDoc(doc){
     ${rows}
     ${balance}
     ${doc.note ? `<div class="slip-note">${esc(doc.note)}</div>` : ""}
-    <div class="slip-foot">نموذج تجريبي — الأسعار تجريبية. شكرًا لتعاملكم مع <bdi>ELECTRO TISSA</bdi>.</div>
+    <div class="slip-foot">شكرًا لتعاملكم مع <bdi>Abdo Technologie</bdi>.</div>
   </div>`;
   document.body.classList.add("is-printing");
   setTimeout(() => { window.print(); document.body.classList.remove("is-printing"); }, 60);
@@ -7048,7 +7048,7 @@ function instRow(s){
   const open = due > 0;
   const wa = toWaPhone(s.phone);
   const panel = instOpenPanels.has(s.id);
-  const payMsg = encodeURIComponent(`السلام عليكم${s.name ? " " + s.name : ""}، تذكير بخصوص الباقي ${money(due)} عند ELECTRO TISSA.`);
+  const payMsg = encodeURIComponent(`السلام عليكم${s.name ? " " + s.name : ""}، تذكير بخصوص الباقي ${money(due)} عند Abdo Technologie.`);
   const itemTxt = s.items.map(i => `${i.name} × ${i.qty}`).join(" · ");
   return `<article class="debt-row${open ? " is-open" : " is-done"}" data-inst="${esc(s.id)}">
     <div class="debt-head">
@@ -7417,7 +7417,7 @@ document.addEventListener("click", e => {
 </script>
 <script>
 /* ============================================================
-   ELECTRO TISSA — store #2 · admin, the team
+   Abdo Technologie — store #2 · admin, the team
    The panel is opened with an email and a password. The first time it runs
    on a device it asks for the owner's account; after that the owner can add
    a person with an email, a password, the screens they open and what they
@@ -7938,7 +7938,7 @@ if ($("#panel") && !$("#panel").hidden){
 </script>
 <script>
 /* ============================================================
-   ELECTRO TISSA — store #2 · admin, the activity log
+   Abdo Technologie — store #2 · admin, the activity log
    «من فعل ماذا» — every change made from the panel, with the member's
    name, the time, the action, and the before → after where it matters.
 
@@ -8059,7 +8059,7 @@ actWire();
 </script>
 <script>
 /* ============================================================
-   ELECTRO TISSA — store #2 · admin · استوديو صورة المنتج
+   Abdo Technologie — store #2 · admin · استوديو صورة المنتج
    Takes a phone photo and turns it into a 1:1 product image in
    the store's own design: square crop with pan and zoom, white
    balance + levels, an optional plain-background cutout, a clean
@@ -8892,7 +8892,7 @@ actWire();
       ctx.font = `600 ${ms}px ${FONT}`;
       ctx.fillStyle = mute;
       try { ctx.letterSpacing = `${Math.round(S * 0.0032)}px`; } catch (e) {}
-      ctx.fillText("ELECTRO TISSA", S * 0.08, S * 0.905);
+      ctx.fillText("Abdo Technologie", S * 0.08, S * 0.905);
       try { ctx.letterSpacing = "0px"; } catch (e) {}
     }
   }
@@ -9043,15 +9043,16 @@ actWire();
   /* the shop name: the only thing on the card besides the product.
      Bottom left, large enough to read on a phone, and outlined so it stays
      legible whatever the photo puts behind it. */
-  const MARK_TEXT = "ELECTRO TISSA";
+  const MARK_TEXT = "Abdo Technologie";
 
   function drawMark(ctx) {
-    const size = 56;
+    let size = 56;
     ctx.save();
     ctx.direction = "ltr";
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.font = `800 ${size}px ${FONT}`;
+    while (size > 24 && ctx.measureText(MARK_TEXT).width > CARD - 74 - 90) { size -= 2; ctx.font = `800 ${size}px ${FONT}`; }
     try { ctx.letterSpacing = "3px"; } catch (e) {}
     ctx.lineJoin = "round";
     ctx.miterLimit = 2;
@@ -9482,7 +9483,7 @@ actWire();
 <script>
 /* ============================================================
    ABDO TECHNOLOGIE · data bridge
-   Everything above this point is the ELECTRO TISSA panel, unchanged.
+   Everything above this point is the Abdo Technologie panel, unchanged.
    This block only changes where the data comes from: Abdo's Supabase
    instead of the browser, and it removes the one thing Abdo never
    allows - deleting an order.
@@ -9711,14 +9712,9 @@ if (ABDO_DEMO){
     if (typeof logAccess === "function") logAccess(me(), "in");
     return true;
   };
-  const badge = document.createElement("span");
-  badge.className = "abdo-demo-badge";
-  badge.textContent = "نسخة تجريبية";
-  const hdr = document.querySelector(".adm-hdr-act");
-  if (hdr) hdr.insertBefore(badge, hdr.firstChild);
-  document.title = "لوحة التحكم — Abdo Technologie (تجريبية)";
+  document.title = "لوحة التحكم — Abdo Technologie";
   const hint = document.querySelector("#gateHint");
-  if (hint) hint.textContent = "نسخة تجريبية: الدخول بدون كلمة مرور، والبيانات وهمية داخل هذا المتصفح فقط.";
+  if (hint) hint.textContent = "الدخول بدون كلمة مرور، والبيانات وهمية داخل هذا المتصفح فقط.";
 }
 
 /* ---- a stale or unresolved session must never leave a half-open panel ----
@@ -9748,14 +9744,7 @@ try { if (typeof renderGate === "function") renderGate(); } catch (e) {}
   const _unlock = unlock;
   unlock = function(){
     _unlock();
-    if (ABDO_DEMO){
-      const hdr = document.querySelector(".adm-hdr-act");
-      if (hdr && !hdr.querySelector(".abdo-demo-badge")){
-        const b = document.createElement("span");
-        b.className = "abdo-demo-badge"; b.textContent = "نسخة تجريبية";
-        hdr.insertBefore(b, hdr.firstChild);
-      }
-    } else {
+    if (!ABDO_DEMO){
       abdoLoadProducts().then(abdoLoadOrders);
     }
     abdoSafeTabs();
