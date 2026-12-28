@@ -136,130 +136,64 @@ function moveOrderStock(before, after){
   }
 }
 
-/* ---------------- inventory screen ---------------- */
-let invQ = "";
-let invFilter = "all";
-const invOpen = new Set();
-
-const INV_FILTERS = [
-  { k: "all", t: "كل المنتجات" },
+/* ---------------- stock, inside the products screen ----------------
+   One section, not two. The quantity sits on the product row, the filters
+   that used to have a screen of their own sit above the same list, and the
+   product's own card carries the warranty and the purchase price. */
+let prodStock = "all";                 /* all | out | low */
+const STOCK_FILTERS = [
+  { k: "all", t: "الكل" },
   { k: "out", t: "ناقص" },
   { k: "low", t: "منخفض" }
 ];
+/* low means a few pieces left but still on sale: a product already under
+   its own minimum is counted as ناقص, so the two filters never double-count */
+const isLow = p => { const s = stockOf(p); return s > 0 && s <= LOW_STOCK && !soldOut(p); };
 
-function invList(){
-  const q = invQ.trim().toLowerCase();
-  return products.filter(p => {
-    if (invFilter === "out" && !soldOut(p)) return false;
-    if (invFilter === "low" && !(stockOf(p) > 0 && stockOf(p) <= LOW_STOCK)) return false;
-    if (!q) return true;
-    return p.name.toLowerCase().includes(q)
-      || p.cat.toLowerCase().includes(q)
-      || String(p.brand || "").toLowerCase().includes(q);
-  });
+function stockFilterHolds(p){
+  if (prodStock === "out") return soldOut(p);
+  if (prodStock === "low") return isLow(p);
+  return true;
+}
+function setStockFilter(k){
+  prodStock = k || "all";
+  if (typeof renderProducts === "function") renderProducts();
 }
 
-function invTags(p){
+/* the small print on a product row: the warranty written on the product,
+   a warning when its quantity is low or gone, and the purchase price when
+   the person looking may see money */
+function stockTags(p){
   const tags = [];
-  const money2 = (typeof can !== "function") || can("money");
+  const moneyOk = (typeof can !== "function") || can("money");
   if (p.warranty) tags.push(`<span class="inv-tag war">${ico("shield")}ضمان ${esc(p.warranty)}</span>`);
   if (soldOut(p)) tags.push(`<span class="inv-tag bad">${ico("alert")}ناقص في المتجر</span>`);
-  else if (stockOf(p) > 0 && stockOf(p) <= LOW_STOCK) tags.push(`<span class="inv-tag warn">${ico("alert")}${countOf(stockOf(p), "قطعة واحدة", "قطعتان", "قطع", "قطعة")} فقط`);
-  if (money2 && costOf(p) > 0) tags.push(`<span class="inv-tag cost">${ico("wallet")}الشراء ${money(costOf(p))} · الربح ${money(p.price - costOf(p))}</span>`);
-  else if (money2) tags.push(`<span class="inv-tag none">${ico("wallet")}بلا ثمن شراء</span>`);
+  else if (isLow(p)) tags.push(`<span class="inv-tag warn">${ico("alert")}${countOf(stockOf(p), "قطعة واحدة", "قطعتان", "قطع", "قطعة")} فقط`);
+  if (moneyOk && costOf(p) > 0) tags.push(`<span class="inv-tag cost">${ico("wallet")}الشراء ${money(costOf(p))} · الربح ${money(p.price - costOf(p))}</span>`);
   return tags.join("");
 }
 
-function invRow(p){
-  return `<article class="inv-row${soldOut(p) ? " is-out" : ""}" data-id="${esc(p.id)}">
-    <div class="inv-head">
-      <img class="prow-thumb" src="${esc(imgSrc(p.img))}" alt="" width="56" height="56" loading="lazy">
-      <div class="inv-main">
-        <b class="prow-name">${esc(p.name)}</b>
-        <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>${money(p.price)}</span><span class="dot"></span><span>الحد الأدنى ${p.min}</span></div>
-        <div class="inv-tags">${invTags(p)}</div>
-      </div>
-      <div class="inv-qty${stockOf(p) === 0 ? " zero" : ""}">
-        <b>${stockOf(p)}</b>
-        <span>قطعة</span>
-      </div>
-    </div>
-    <div class="inv-acts">
-      <button type="button" class="mini" data-invadd>${ico("plus")}<span>قطعة جديدة</span></button>
-      <button type="button" class="mini" data-edit>${ico("edit")}<span>تعديل</span></button>
-    </div>
-  </article>`;
-}
-
 function renderInventory(){
-  const box = $("#invList");
-  if (!box) return;
+  const chips = $("#prodStockChips");
+  if (!chips) return;
   const all = products;
-  const totalUnits = all.reduce((a, p) => a + stockOf(p), 0);
-  const tU = $("#invUnitsTotal");
-  if (tU) tU.textContent = String(totalUnits);
-
-  const chips = $("#invFilters");
-  if (chips){
-    chips.innerHTML = INV_FILTERS.map(f => {
-      const n = f.k === "all" ? all.length
-        : f.k === "out" ? all.filter(soldOut).length
-        : all.filter(p => stockOf(p) > 0 && stockOf(p) <= LOW_STOCK).length;
-      return `<button type="button" class="chip-f${invFilter === f.k ? " is-on" : ""}" data-invf="${f.k}">${f.t} <i>${n}</i></button>`;
-    }).join("");
-  }
-
-  const list = invList();
-  const cnt = $("#invCount");
-  if (cnt) cnt.textContent = all.length === 0
-    ? "لا توجد منتجات في المتجر"
-    : (invQ || invFilter !== "all")
-      ? `${list.length} من ${countOf(all.length, "منتج واحد", "منتجين", "منتجات", "منتجًا")}`
-      : `${countOf(all.length, "منتج واحد", "منتجين", "منتجات", "منتجًا")} في المخزون`;
-
-  if (!all.length){
-    box.innerHTML = `<div class="adm-empty">${ico("box")}<b>لا توجد منتجات في المتجر</b><p>أضف منتجًا من قسم «المنتجات»، ثم اضبط كميته هنا.</p></div>`;
-    paintIcons(box);
-    return;
-  }
-  if (!list.length){
-    box.innerHTML = `<div class="adm-empty">${ico("search")}<b>لا يوجد منتج بهذا الوصف</b><p>جرّب اسمًا آخر، أو غيّر التصفية.</p></div>`;
-    paintIcons(box);
-    return;
-  }
-  box.innerHTML = list.map(invRow).join("");
-  paintIcons(box);
+  const u = $("#prodUnits");
+  if (u) u.textContent = String(all.reduce((a, p) => a + stockOf(p), 0));
+  chips.innerHTML = STOCK_FILTERS.map(f => {
+    const n = f.k === "all" ? all.length
+      : f.k === "out" ? all.filter(soldOut).length
+      : all.filter(isLow).length;
+    return `<button type="button" class="chip-f${prodStock === f.k ? " is-on" : ""}" data-prodstock="${f.k}">${f.t} <i>${n}</i></button>`;
+  }).join("");
 }
 
-/* ---------------- wiring ---------------- */
 function inventoryWire(){
-  const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
-
-  on("#invQ", "input", e => { invQ = e.target.value; renderInventory(); });
-  on("#invFilters", "click", e => {
-    const b = e.target.closest("[data-invf]");
+  const chips = $("#prodStockChips");
+  if (chips) chips.addEventListener("click", e => {
+    const b = e.target.closest("[data-prodstock]");
     if (!b) return;
-    invFilter = b.getAttribute("data-invf");
-    renderInventory();
+    setStockFilter(b.getAttribute("data-prodstock"));
   });
-
-  on("#invList", "click", async e => {
-    const row = e.target.closest(".inv-row");
-    if (!row) return;
-    const id = row.getAttribute("data-id");
-    const p = products.find(x => x.id === id);
-    if (!p) return;
-
-    if (e.target.closest("[data-invadd]")){
-      if (typeof can === "function" && !can("editStock")){ toast("لا تملك صلاحية تعديل المخزون."); return; }
-      p.stock = stockOf(p) + 1;
-      afterStockChange(`${p.name}: المخزون ${p.stock}`);
-      return;
-    }
-    if (e.target.closest("[data-edit]")){ openModal(p); return; }
-  });
-
   renderInventory();
-  paintIcons();
 }
 inventoryWire();

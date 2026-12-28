@@ -277,7 +277,6 @@
     if (cardBtn) cardBtn.disabled = false;
     $("#stZoom").value = String(clamp(st.minS / st.s, 1, ZOOM_MAX));
     paint();
-    requestMatte(0);
   }
 
   async function useFile(file) {
@@ -432,8 +431,82 @@
     };
     for (let y = 0; y < h; y++) for (let x = 0; x < band; x++) { add(x, y); add(w - 1 - x, y); }
     for (let x = 0; x < w; x++) for (let y = 0; y < band; y++) { add(x, y); add(x, h - 1 - y); }
-    const models = [...hist.values()].sort((a, b) => b.n - a.n).slice(0, 3)
-      .map(b => [b.r / b.n, b.g / b.n, b.b / b.n]);
+    /* The sheet is whatever the border mostly looks like. Only colours close
+       to that dominant one are kept as sheet models: if the product itself
+       runs off the edge of the crop, its own dark tone sits in the border
+       band too, and taking it as "background" is what eats a black phone. */
+    const bins = [...hist.values()].sort((a, b) => b.n - a.n);
+    const meanOf = b => [b.r / b.n, b.g / b.n, b.b / b.n];
+    const d2 = (a, b) => Math.sqrt(0.3 * (a[0] - b[0]) ** 2 + 0.59 * (a[1] - b[1]) ** 2 + 0.11 * (a[2] - b[2]) ** 2);
+    /* The sheet is read from the four corners, not from the whole border: a
+       product that runs off one or two edges fills most of the border band,
+       and taking the band's most common colour would call the product the
+       background. The two corners that agree are the sheet. */
+    const patch = Math.max(4, Math.round(Math.min(w, h) * 0.035));
+    const cornerMean = (x0, y0) => {
+      let r = 0, g = 0, b = 0, c = 0;
+      for (let y = y0; y < y0 + patch; y++) {
+        for (let x = x0; x < x0 + patch; x++) {
+          const i = ((y * w) + x) << 2;
+          r += d[i]; g += d[i + 1]; b += d[i + 2]; c++;
+        }
+      }
+      return [r / c, g / c, b / c];
+    };
+    const corners = [cornerMean(0, 0), cornerMean(w - patch, 0), cornerMean(0, h - patch), cornerMean(w - patch, h - patch)];
+    let bestD = 1e9, bi = 0, bj = 1;
+    for (let i = 0; i < 4; i++) {
+      for (let j = i + 1; j < 4; j++) {
+        const dd = d2(corners[i], corners[j]);
+        if (dd < bestD) { bestD = dd; bi = i; bj = j; }
+      }
+    }
+    const m0 = [(corners[bi][0] + corners[bj][0]) / 2, (corners[bi][1] + corners[bj][1]) / 2, (corners[bi][2] + corners[bj][2]) / 2];
+    const models = [m0];
+    for (const b of bins) {
+      if (models.length >= 3) break;
+      const m = meanOf(b);
+      if (d2(m, m0) < 45) models.push(m);
+    }
+    /* A frame is one flat colour that runs along all four edges of the
+       picture. A product that runs off the crop only fills the edges it
+       reaches — a phone shot tall fills the top and bottom, not the sides —
+       so a colour must lead on every edge before it is read as the frame and
+       joins the background. */
+    {
+      const ring = Math.max(1, Math.round(Math.min(w, h) * 0.003));
+      const sides = [new Map(), new Map(), new Map(), new Map()];
+      const put = (map, x, y) => {
+        const i = ((y * w) + x) << 2;
+        const k = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3);
+        const b = map.get(k);
+        if (b) { b.n++; b.r += d[i]; b.g += d[i + 1]; b.b += d[i + 2]; }
+        else map.set(k, { n: 1, r: d[i], g: d[i + 1], b: d[i + 2] });
+      };
+      for (let y = 0; y < h; y++) for (let x = 0; x < ring; x++) { put(sides[0], x, y); put(sides[1], w - 1 - x, y); }
+      for (let x = 0; x < w; x++) for (let y = 0; y < ring; y++) { put(sides[2], x, y); put(sides[3], x, h - 1 - y); }
+      const lead = map => {
+        let tot = 0, top = null;
+        for (const b of map.values()) { tot += b.n; if (!top || b.n > top.n) top = b; }
+        return top && tot ? { m: [top.r / top.n, top.g / top.n, top.b / top.n], share: top.n / tot } : null;
+      };
+      const leads = sides.map(lead);
+      if (leads.every(l => l && l.share >= 0.4)) {
+        let agree = true;
+        for (let i = 0; i < 4 && agree; i++) {
+          for (let j = i + 1; j < 4; j++) {
+            if (d2(leads[i].m, leads[j].m) > 40) { agree = false; break; }
+          }
+        }
+        if (agree) {
+          const m = [0, 0, 0];
+          for (let k = 0; k < 4; k++) { m[0] += leads[k].m[0] / 4; m[1] += leads[k].m[1] / 4; m[2] += leads[k].m[2] / 4; }
+          const mx = Math.max(m[0], m[1], m[2]), mn = Math.min(m[0], m[1], m[2]);
+          const satv = mx ? (mx - mn) / mx : 0;
+          if (satv >= 0.32 && d2(m, m0) > 45) models.push(m);
+        }
+      }
+    }
 
     const dist = (i, m) => {
       const dr = d[i] - m[0], dg = d[i + 1] - m[1], db = d[i + 2] - m[2];
@@ -450,7 +523,8 @@
 
     const T = 6 + tol * 0.5;          /* 11 … 51 */
     const T2 = T * 1.35;
-    const Tp = T * 0.22;
+    const Tp = T;                     /* how big a step the sheet may take per pixel */
+    const sheetLum = 0.299 * models[0][0] + 0.587 * models[0][1] + 0.114 * models[0][2];
     const bg = new Uint8Array(n);
     const queue = new Int32Array(n);
     let qh = 0, qt = 0;
@@ -462,6 +536,22 @@
     };
     for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
     for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
+    /* The photo's own outermost ring is almost always sheet, so it is taken
+       as background even when its shade is a little off the model — but only
+       while it still reads as the sheet. A product that runs off the edge of
+       the crop must not seed the fill from inside itself. */
+    const ring = p => {
+      if (bg[p]) return;
+      const i = p << 2;
+      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const mx = Math.max(d[i], d[i + 1], d[i + 2]);
+      const mn = Math.min(d[i], d[i + 1], d[i + 2]);
+      const satv = mx ? (mx - mn) / mx : 0;
+      const sheetLum0 = 0.299 * models[0][0] + 0.587 * models[0][1] + 0.114 * models[0][2];
+      if (nearModel(i) < T * 2 && lum > sheetLum0 * 0.78 && satv < 0.2) { bg[p] = 1; queue[qt++] = p; }
+    };
+    for (let x = 0; x < w; x++) { ring(x); ring((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { ring(y * w); ring(y * w + w - 1); }
 
     while (qh < qt) {
       const p = queue[qh++];
@@ -476,9 +566,21 @@
         const qi = q << 2;
         const dm = nearModel(qi);
         let take = dm < T;
-        if (!take && dm < T2) {
-          const dr = d[qi] - d[pi], dg = d[qi + 1] - d[pi + 1], db = d[qi + 2] - d[pi + 2];
-          take = Math.sqrt(0.3 * dr * dr + 0.59 * dg * dg + 0.11 * db * db) < Tp;
+        if (!take) {
+          /* The sheet is what the border looks like: the fill may follow a
+             soft shadow across it, but only while the pixel is still as
+             light as the sheet and still neutral, and only a shade at a
+             time. A dark or coloured product stops the fill at its own
+             edge instead of letting it crawl inside. */
+          const lum = 0.299 * d[qi] + 0.587 * d[qi + 1] + 0.114 * d[qi + 2];
+          if (lum > sheetLum * 0.6) {
+            const mx = Math.max(d[qi], d[qi + 1], d[qi + 2]);
+            const mn = Math.min(d[qi], d[qi + 1], d[qi + 2]);
+            if (mx === 0 || (mx - mn) / mx < 0.14) {
+              const dr = d[qi] - d[pi], dg = d[qi + 1] - d[pi + 1], db = d[qi + 2] - d[pi + 2];
+              take = Math.sqrt(0.3 * dr * dr + 0.59 * dg * dg + 0.11 * db * db) < Tp;
+            }
+          }
         }
         if (take) { bg[q] = 1; queue[qt++] = q; }
       }
@@ -502,16 +604,49 @@
     let a = new Float32Array(n);
     for (let p = 0; p < n; p++) a[p] = bg[p] ? 0 : 255;
 
-    /* erode one pixel so the background's own edge colour goes */
-    const er = new Float32Array(a);
-    for (let y = 1; y < h - 1; y++) {
-      for (let x = 1; x < w - 1; x++) {
+    /* The last pixel of the product meets the sheet. Give it a true alpha
+       instead of a hard edge: read the background colour beside it and the
+       solid product colour a little inside it, and set the alpha by how far
+       the pixel sits from that background towards the product. A light lip
+       the sheet leaves along a dark edge then turns see-through instead of
+       ringing the product on a dark card. */
+    const edgePx = new Uint8Array(n);
+    const edgeB = new Float32Array(n * 3);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
         const p = y * w + x;
-        if (a[p] === 0) continue;
-        if (a[p - 1] === 0 || a[p + 1] === 0 || a[p - w] === 0 || a[p + w] === 0) er[p] = 0;
+        if (bg[p]) continue;
+        const l = x > 0 && bg[p - 1], r = x < w - 1 && bg[p + 1];
+        const u = y > 0 && bg[p - w], dn = y < h - 1 && bg[p + w];
+        if (!l && !r && !u && !dn) continue;
+        let dx = 0, dy = 0, br = 0, bgc = 0, bb = 0, bc = 0;
+        const side = q => { const qi = q << 2; br += d[qi]; bgc += d[qi + 1]; bb += d[qi + 2]; bc++; };
+        if (l) { side(p - 1); dx += 1; }
+        if (r) { side(p + 1); dx -= 1; }
+        if (u) { side(p - w); dy += 1; }
+        if (dn) { side(p + w); dy -= 1; }
+        if (!dx && !dy) continue;
+        const sx = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0;
+        const sy = sx ? 0 : Math.sign(dy);
+        let q = p;
+        for (let k = 1; k <= 3; k++) {
+          const nx = x + sx * k, ny = y + sy * k;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) break;
+          if (!bg[ny * w + nx]) q = ny * w + nx;
+        }
+        const pi = p << 2, qi = q << 2;
+        const B0 = br / bc, B1 = bgc / bc, B2 = bb / bc;
+        const dPB = Math.sqrt(0.3 * (d[pi] - B0) ** 2 + 0.59 * (d[pi + 1] - B1) ** 2 + 0.11 * (d[pi + 2] - B2) ** 2);
+        const dFB = Math.sqrt(0.3 * (d[qi] - B0) ** 2 + 0.59 * (d[qi + 1] - B1) ** 2 + 0.11 * (d[qi + 2] - B2) ** 2);
+        if (dFB < 8) continue;
+        let al = dPB / dFB;
+        if (al >= 1) continue;
+        al = Math.max(0, Math.min(1, (al - 0.10) / 0.90));
+        a[p] = 255 * al;
+        edgePx[p] = 1;
+        edgeB[p * 3] = B0; edgeB[p * 3 + 1] = B1; edgeB[p * 3 + 2] = B2;
       }
     }
-    a = er;
 
     /* feather: two passes of 1-2-1 on the alpha only */
     for (let pass = 0; pass < 2; pass++) {
@@ -537,6 +672,42 @@
       a = tmp2;
     }
 
+    /* A photo that is itself a framed card (a supplier's picture with its own
+       border) leaves a thin sliver of that border standing at the edge of the
+       crop. Anything thin that reaches the frame is the frame, not the piece. */
+    {
+      const seen = new Uint8Array(n);
+      const stack = new Int32Array(n);
+      const thin = Math.max(3, Math.round(Math.min(w, h) * 0.018));
+      for (let p0 = 0; p0 < n; p0++) {
+        if (seen[p0] || a[p0] < 128) continue;
+        let sp = 0, minX = w, maxX = -1, minY = h, maxY = -1;
+        const cells = [];
+        stack[sp++] = p0; seen[p0] = 1;
+        while (sp) {
+          const q = stack[--sp];
+          cells.push(q);
+          const qx = q % w, qy = (q - qx) / w;
+          if (qx < minX) minX = qx;
+          if (qx > maxX) maxX = qx;
+          if (qy < minY) minY = qy;
+          if (qy > maxY) maxY = qy;
+          if (qx > 0 && !seen[q - 1] && a[q - 1] >= 128) { seen[q - 1] = 1; stack[sp++] = q - 1; }
+          if (qx < w - 1 && !seen[q + 1] && a[q + 1] >= 128) { seen[q + 1] = 1; stack[sp++] = q + 1; }
+          if (qy > 0 && !seen[q - w] && a[q - w] >= 128) { seen[q - w] = 1; stack[sp++] = q - w; }
+          if (qy < h - 1 && !seen[q + w] && a[q + w] >= 128) { seen[q + w] = 1; stack[sp++] = q + w; }
+        }
+        const bw = maxX - minX + 1, bh = maxY - minY + 1;
+        const touches = minX <= 1 || minY <= 1 || maxX >= w - 2 || maxY >= h - 2;
+        const long = Math.max(bw, bh) > Math.min(w, h) * 0.4;
+        const sliver = Math.min(bw, bh) <= thin;
+        /* a hollow rectangle that reaches the frame is the picture's own
+           border, not the piece: it fills almost none of its own box */
+        const hollow = touches && cells.length / (bw * bh) < 0.08 && long;
+        if ((sliver && (touches || long)) || hollow) for (let k = 0; k < cells.length; k++) a[cells[k]] = 0;
+      }
+    }
+
     /* write alpha, and take the background colour out of soft edges */
     for (let p = 0; p < n; p++) {
       const i = p << 2;
@@ -544,7 +715,7 @@
       if (av <= 0.5) { d[i + 3] = 0; continue; }
       if (av >= 254.5) { d[i + 3] = 255; continue; }
       const al = av / 255;
-      const m = models[0];
+      const m = edgePx[p] ? [edgeB[p * 3], edgeB[p * 3 + 1], edgeB[p * 3 + 2]] : models[0];
       d[i] = clamp((d[i] - (1 - al) * m[0]) / al, 0, 255);
       d[i + 1] = clamp((d[i + 1] - (1 - al) * m[1]) / al, 0, 255);
       d[i + 2] = clamp((d[i + 2] - (1 - al) * m[2]) / al, 0, 255);
@@ -573,107 +744,26 @@
     return c;
   }
 
-  /* ---------------- the AI matte ---------------- */
-  /* The model runs on the whole square, so the matte belongs to the crop:
-     the same crop always gets the same matte, whatever size is drawn. */
-  function matteKey() {
-    if (!st.img) return "";
-    const r = cropRect();
-    return st.gen + ":" + Math.round(r.x) + ":" + Math.round(r.y) + ":" + Math.round(r.s);
-  }
-
-  function matteAvailable() {
-    return !!(window.ETMatte && st.img);
-  }
-
-  /* the 640² alpha, scaled to the square being drawn (cached per size) */
-  const matteScale = document.createElement("canvas");
-  function matteAlpha(m, size) {
-    if (m.atSize === size && m.at) return m.at;
-    if (!m.alphaCanvas) {
-      const S = m.alpha.length === 640 * 640 ? 640 : Math.round(Math.sqrt(m.alpha.length));
-      const c = document.createElement("canvas");
-      c.width = c.height = S;
-      const ctx = c.getContext("2d");
-      const img = ctx.createImageData(S, S);
-      const d = img.data;
-      for (let i = 0, j = 0; i < m.alpha.length; i++, j += 4) {
-        d[j] = 255; d[j + 1] = 255; d[j + 2] = 255; d[j + 3] = m.alpha[i];
-      }
-      ctx.putImageData(img, 0, 0);
-      m.alphaCanvas = c;
-    }
-    matteScale.width = matteScale.height = size;
-    const ctx = matteScale.getContext("2d", { willReadFrequently: true });
-    ctx.clearRect(0, 0, size, size);
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(m.alphaCanvas, 0, 0, size, size);
-    m.at = ctx.getImageData(0, 0, size, size).data;
-    m.atSize = size;
-    return m.at;
-  }
-
   function processSquare(size) {
     const o = st.opts;
     const c = processedSquare(size);
     const ctx = c.getContext("2d", { willReadFrequently: true });
     let weak = false, bbox = null;
     if (o.cut) {
-      const m = matteAvailable() ? ETMatte.cached(matteKey()) : null;
-      if (m) {
-        const id = ctx.getImageData(0, 0, size, size);
-        const d = id.data, a = matteAlpha(m, size), n = size * size;
-        for (let p = 0, i = 3; p < n; p++, i += 4) d[i] = a[i];
-        ctx.putImageData(id, 0, 0);
-        bbox = m.bbox;
-      } else {
-        const id = ctx.getImageData(0, 0, size, size);
-        const info = cutBackground(id, o.tol);
-        weak = info.weak;
-        if (info.bbox) {
-          bbox = {
-            x: info.bbox.x / size, y: info.bbox.y / size,
-            w: info.bbox.w / size, h: info.bbox.h / size
-          };
-        }
-        ctx.putImageData(id, 0, 0);
+      const id = ctx.getImageData(0, 0, size, size);
+      const info = cutBackground(id, o.tol);
+      weak = info.weak;
+      if (info.bbox) {
+        bbox = {
+          x: info.bbox.x / size, y: info.bbox.y / size,
+          w: info.bbox.w / size, h: info.bbox.h / size
+        };
       }
+      ctx.putImageData(id, 0, 0);
     }
     st.weak = weak;
     st.bbox = bbox;
     return c;
-  }
-
-  /* ask the worker for the matte of the current crop, without blocking the page */
-  let matteTimer = 0, matteBusy = false;
-  function requestMatte(delay) {
-    if (!matteAvailable() || !st.img || !st.opts.cut) return;
-    clearTimeout(matteTimer);
-    matteTimer = setTimeout(() => {
-      if (!st.img || !st.opts.cut) return;
-      const key = matteKey();
-      if (ETMatte.cached(key)) return;
-      if (matteBusy) { requestMatte(300); return; }
-      matteBusy = true;
-      ETMatte.ensure(key, processedSquare(ETMatte.S))
-        .then(m => {
-          matteBusy = false;
-          if (!st.img) return;
-          if (key === matteKey()) { if (m) schedule(); }
-          else requestMatte(120);
-        })
-        .catch(() => { matteBusy = false; });
-    }, delay == null ? 400 : delay);
-  }
-
-  /* the matte of this crop, waiting for it when the owner asked for a card */
-  async function matteForCard() {
-    if (!matteAvailable() || !st.opts.cut) return null;
-    const key = matteKey();
-    const hit = ETMatte.cached(key);
-    if (hit) return hit;
-    try { return await ETMatte.ensure(key, processedSquare(ETMatte.S)); }
-    catch (e) { return null; }
   }
 
   function rawSquare(size) {
@@ -852,11 +942,9 @@
   /* ---------------- the product card ----------------
      One press, nothing to fill: a 1000×1000 card in the shop's own
      colours — near-black ground, a lime frame, the cut-out large in the
-     middle, the product name bottom left and the model in a lime chip.
-     The logo comes from the panel settings when one is stored; otherwise
-     the shop name is drawn in lime. If the background cannot be isolated
-     the whole photo is fitted inside the frame instead: the card is
-     always produced, never an error. */
+     middle, and the shop name in the bottom corner. If the background
+     cannot be isolated the whole photo is fitted inside the frame
+     instead: the card is always produced, never an error. */
   const CARD = 1000;
   const LIME = "#C9F34F";
   const INK = "#07080A";
@@ -892,52 +980,68 @@
     return lines.slice(0, maxLines);
   }
 
-  function shopLogo() {
-    try {
-      if (typeof readStoreSettings === "function") {
-        const s = readStoreSettings();
-        if (s && typeof s.logo === "string" && /^data:image\//.test(s.logo)) return s.logo;
-      }
-    } catch (e) {}
-    return "";
+  /* the shop name: the only thing on the card besides the product.
+     Bottom left, large enough to read on a phone, and outlined so it stays
+     legible whatever the photo puts behind it. */
+  const MARK_TEXT = "ELECTRO TISSA";
+
+  function drawMark(ctx) {
+    const size = 56;
+    ctx.save();
+    ctx.direction = "ltr";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = `800 ${size}px ${FONT}`;
+    try { ctx.letterSpacing = "3px"; } catch (e) {}
+    ctx.lineJoin = "round";
+    ctx.miterLimit = 2;
+    /* white letters, each glyph carrying its own black outline, so the word
+       stays readable whatever the photo puts behind it */
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = 11;
+    ctx.strokeText(MARK_TEXT, 74, CARD - 58);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillText(MARK_TEXT, 74, CARD - 58);
+    try { ctx.letterSpacing = "0px"; } catch (e) {}
+    ctx.restore();
   }
 
-  /* the shop mark: the only thing on the card besides the product */
-  const BADGE_W = 544, BADGE_H = 211;          /* 1.6 × the old 340×132 */
-  function badgeBox() {
-    return { x: (CARD - BADGE_W) / 2, y: CARD - 18 - 44 - BADGE_H, w: BADGE_W, h: BADGE_H };
+  /* ---------------- the product card ----------------
+     One press, nothing to fill: a 1000×1000 card in the shop's own
+     colours — near-black ground, a lime frame, the cut-out large in the
+     middle, and the shop name in the bottom corner. If the background
+     cannot be isolated the whole photo is fitted inside the frame
+     instead: the card is always produced, never an error. */
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
   }
 
-  function loadImg(src) {
-    return new Promise(resolve => {
-      if (!src) return resolve(null);
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-      img.src = src;
-    });
-  }
-
-  function drawBadge(ctx, img) {
-    const b = badgeBox();
-    roundRect(ctx, b.x, b.y, b.w, b.h, 54);
-    ctx.fillStyle = "#15181C";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(201,243,79,.28)";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    if (!img) {
-      ctx.fillStyle = LIME;
-      ctx.font = `700 54px ${FONT}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("ELECTRO TISSA", CARD / 2, b.y + b.h / 2 + 3);
-      return;
+  function wrapLines(ctx, text, maxW, maxLines) {
+    const words = String(text || "").split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = "";
+    for (const w of words) {
+      const next = line ? line + " " + w : w;
+      if (ctx.measureText(next).width <= maxW || !line) line = next;
+      else { lines.push(line); line = w; }
+      if (lines.length === maxLines) break;
     }
-    const pad = 29;
-    const k = Math.min((b.w - pad * 2) / img.width, (b.h - pad * 2) / img.height);
-    const w = img.width * k, h = img.height * k;
-    ctx.drawImage(img, CARD / 2 - w / 2, b.y + b.h / 2 - h / 2, w, h);
+    if (lines.length < maxLines && line) lines.push(line);
+    if (lines.length === maxLines && line && lines[lines.length - 1] !== line) {
+      /* the last line keeps its ellipsis instead of a third row */
+      let last = lines[maxLines - 1];
+      while (last.length > 1 && ctx.measureText(last + "…").width > maxW) last = last.slice(0, -1);
+      lines[maxLines - 1] = last + "…";
+    }
+    return lines.slice(0, maxLines);
   }
 
   /* ---------------- the product card ----------------
@@ -947,7 +1051,7 @@
      Nothing else: no name, no model, no wording. If the background
      cannot be isolated the whole photo is fitted inside the frame
      instead: the card is always produced, never an error. */
-  function buildCard(logo) {
+  function buildCard() {
     const o = st.opts;
     const c = document.createElement("canvas");
     c.width = c.height = CARD;
@@ -964,10 +1068,9 @@
     ctx.fillRect(0, 0, CARD, CARD);
 
     /* the product: cut out when the studio managed it, the whole photo when not */
-    const badge = badgeBox();
     const prod = processSquare(CARD);
     const cutOk = o.cut && !st.weak && st.bbox && st.bbox.w > 0.06 && st.bbox.h > 0.06;
-    const area = { x: 92, y: 92, w: CARD - 184, h: badge.y - 92 - 26 };
+    const area = { x: 92, y: 92, w: CARD - 184, h: CARD - 184 - 86 };
     if (cutOk) {
       const b = st.bbox;
       const sx = b.x * CARD, sy = b.y * CARD, sw = b.w * CARD, sh = b.h * CARD;
@@ -1005,8 +1108,8 @@
     ctx.lineWidth = 7;
     ctx.stroke();
 
-    /* the shop's mark, bottom centre */
-    drawBadge(ctx, logo || null);
+    /* the shop name, bottom left */
+    drawMark(ctx);
     return c;
   }
 
@@ -1026,14 +1129,9 @@
     const label = btn.textContent;
     btn.disabled = true;
     try {
-      btn.textContent = st.opts.cut ? "جارٍ عزل المنتج…" : "جارٍ تجهيز الكارطة…";
-      await fontsReady();
-      /* the matte is the only thing worth waiting for; if it does not come
-         the card is still built, from the plain cut or the whole photo */
-      if (st.opts.cut) await matteForCard();
       btn.textContent = "جارٍ تجهيز الكارطة…";
-      const logo = await loadImg(shopLogo());
-      const card = buildCard(logo);
+      await fontsReady();
+      const card = buildCard();
       let q = 0.9;
       let url = card.toDataURL("image/jpeg", q);
       while (url.length * 0.75 > MAX_BYTES * 1.6 && q > 0.6) {
@@ -1091,7 +1189,7 @@
       paint();
     });
     /* a moved or zoomed crop needs its own matte; a still one is already there */
-    if (st.view === "after") requestMatte(600);
+
   }
 
   /* ---------------- fonts, save ---------------- */
@@ -1112,11 +1210,9 @@
     const btn = $("#stSave");
     const label = btn.textContent;
     btn.disabled = true;
-    btn.textContent = st.opts.cut ? "جارٍ عزل المنتج…" : "جارٍ التحضير…";
+    btn.textContent = "جارٍ التحضير…";
     try {
       await fontsReady();
-      if (st.opts.cut) await matteForCard();
-      btn.textContent = "جارٍ التحضير…";
       const prod = processSquare(OUT);
       const out = compose(prod, OUT, st.opts);
       let q = 0.86;
@@ -1140,7 +1236,6 @@
   function open(keepTarget) {
     if (!root) build();
     if (!keepTarget) st.target = null;
-    if (window.ETMatte) ETMatte.prefetch();
     const brandEl = $("#fBrand");
     const nameEl = $("#fName");
     const brand = brandEl ? brandEl.value.trim() : "";

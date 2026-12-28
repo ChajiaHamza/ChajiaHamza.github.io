@@ -511,6 +511,7 @@ function sortedProducts(){
   const q = prodQ.trim().toLowerCase();
   let list = products.filter(p => {
     if (prodCat && p.cat !== prodCat) return false;
+    if (typeof stockFilterHolds === "function" && !stockFilterHolds(p)) return false;
     if (!q) return true;
     return p.name.toLowerCase().includes(q)
       || p.cat.toLowerCase().includes(q)
@@ -552,6 +553,7 @@ function productRow(p){
       <div class="prow-meta"><span>${esc(p.cat)}</span><span class="dot"></span><span>الحد الأدنى ${p.min}</span>${p.tiersOff === true ? "" : `<span class="dot"></span><span class="chip-tier">جملة ${Array.isArray(p.tiers) && p.tiers.length ? p.tiers.length : 3}</span>`}${soldOut(p) ? `<span class="dot"></span><span style="color:var(--bad)">نفد المخزون</span>` : ""}${p.specs && p.specs.length ? `<span class="dot"></span><span>${p.specs.length} مواصفات</span>` : ""}
         <button type="button" class="mini tiny${p.published === false ? " is-off" : " is-on"}" data-pub="${esc(p.id)}">${p.published === false ? "مسودة · انشر" : "منشور"}</button></div>
       <div class="prow-price"><span class="now">${money(p.price)}</span>${off ? `<span class="was">${money(p.old)}</span><span class="chip">عرض</span>` : ""}</div>
+      ${typeof stockTags === "function" ? `<div class="inv-tags">${stockTags(p)}</div>` : ""}
     </div>
     <div class="prow-stock"><span class="lbl">المخزون</span>${stockCtl(p)}</div>
     <div class="prow-acts">
@@ -573,7 +575,7 @@ function renderProducts(){
   const totalTxt = countOf(total, "منتج واحد", "منتجان", "منتجات", "منتجًا");
   $("#prodCount").textContent = total === 0
     ? "لا توجد منتجات في المتجر"
-    : (prodQ || prodCat)
+    : (prodQ || prodCat || (typeof prodStock === "string" && prodStock !== "all"))
       ? (total <= 2 ? `${list.length} من ${total}` : `${list.length} من ${totalTxt}`)
       : `${totalTxt} في المتجر`;
 
@@ -590,6 +592,7 @@ function renderProducts(){
   }
   box.innerHTML = list.map(productRow).join("");
   paintIcons(box);
+  if (typeof renderInventory === "function") renderInventory();
 }
 
 /* ---------------- out of stock ---------------- */
@@ -654,7 +657,7 @@ function renderAll(){
 /* ---------------- tabs ---------------- */
 function switchTab(name){
   if (typeof canOpen === "function" && !canOpen(name)) name = (typeof firstAllowed === "function") ? firstAllowed() : "stats";
-  if (!["stats", "orders", "sales", "installments", "products", "inventory", "customers", "codes", "team", "settings"].includes(name)) name = "stats";
+  if (!["stats", "orders", "sales", "installments", "products", "customers", "codes", "team", "settings"].includes(name)) name = "stats";
   tab = name;
   const id = "view" + name.charAt(0).toUpperCase() + name.slice(1);
   $$("#panel .adm-view").forEach(v => { v.hidden = v.id !== id; });
@@ -668,11 +671,6 @@ function switchTab(name){
   if (name === "orders"){ orders = loadOrders(); renderOrders(); markOrdersSeen(); renderBadges(); }
   if (name === "stats"){ renderStats(); if (typeof renderDashProfit === "function") renderDashProfit(); }
   if (name === "products"){ products = currentProducts(); renderProducts(); renderBadges(); }
-  if (name === "inventory"){
-    products = currentProducts();
-    if (typeof renderInventory === "function") renderInventory();
-    renderBadges();
-  }
   if (name === "sales"){
     orders = loadOrders();
     products = currentProducts();
@@ -1454,7 +1452,10 @@ function wire(){
     renderStats();
   });
 
-  $$("[data-goto]").forEach(el => el.addEventListener("click", () => switchTab(el.dataset.goto)));
+  $$("[data-goto]").forEach(el => el.addEventListener("click", () => {
+    if (el.dataset.stock && typeof setStockFilter === "function") setStockFilter(el.dataset.stock);
+    switchTab(el.dataset.goto);
+  }));
 
   $("#orderFilters").addEventListener("click", e => {
     const b = e.target.closest(".chip-f");

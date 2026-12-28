@@ -224,8 +224,7 @@ function tierTableHtml(p, q){
     </div>`).join("");
   return `<div class="tier-table">
     <h4>${ico("box")}<span>${t("tier.whole", "ثمن الجملة")}</span><i>${t("tier.hint", "ينخفض السعر مع الكمية")}</i></h4>
-    <div class="tier-rows" data-lens data-lens-key="tiers" data-lens-active=".tier-row.is-on" data-lens-mag="1.06">${rows}</div>
-    <div class="tier-sum"><span>${t("tier.total", "المجموع")} · ${n} ${t("unit", "قطعة")}</span><b>${money(t2.price * n)}</b></div>
+    <div class="tier-rows" data-lens-key="tiers">${rows}</div>
   </div>`;
 }
 
@@ -808,6 +807,7 @@ function renderProduct(id){
             </div>
             <span class="hint">${t("min", "حد أدنى")} ${p.min} ${t("unit", "قطعة")} · ${p.stock} ${t("inStock", "في المخزون")}</span>
           </div>
+          ${tiersOf(p) ? `<div class="pv-total"><span>${t("tier.total", "المجموع")} · ${qty} ${t("unit", "قطعة")}</span><b>${money(unit * qty)}</b></div>` : ""}
           <button class="btn btn-primary btn-block" type="button" data-add="${p.id}">${ico("cart")}<span>${t("add", "أضف إلى السلة")}</span></button>
           <button class="btn btn-wa btn-block" type="button" data-wa-one="${p.id}">${ico("whatsapp")}<span>${t("quick", "طلب سريع عبر واتساب")}</span></button>`}
         </div>

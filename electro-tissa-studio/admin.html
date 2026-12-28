@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261228o">
-<link rel="stylesheet" href="admin.css?v=20261228o">
+<link rel="stylesheet" href="styles.css?v=20261228q">
+<link rel="stylesheet" href="admin.css?v=20261228q">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -99,10 +99,6 @@
           <span class="tb-t">المنتجات</span>
           <span class="tb-count" id="countProducts">0</span>
         </button>
-        <button type="button" class="adm-tab" id="tabInventory" role="tab" aria-selected="false" aria-controls="viewInventory" data-tab="inventory">
-          <span class="tb-ico" data-icon="hash" aria-hidden="true"></span>
-          <span class="tb-t">المخزون</span>
-        </button>
         <button type="button" class="adm-tab" id="tabCustomers" role="tab" aria-selected="false" aria-controls="viewCustomers" data-tab="customers">
           <span class="tb-ico" data-icon="user" aria-hidden="true"></span>
           <span class="tb-t">العملاء</span>
@@ -171,7 +167,7 @@
           <b id="statProducts">0</b>
           <span>منتجات في المتجر</span>
         </button>
-        <button type="button" class="stat tap" id="statOosCard" data-goto="inventory">
+        <button type="button" class="stat tap" id="statOosCard" data-goto="products" data-stock="out">
           <b id="statOos" class="is-bad">0</b>
           <span>منتجات نفدت من المخزون</span>
         </button>
@@ -240,6 +236,11 @@
         <input id="prodQ" type="search" placeholder="ابحث باسم المنتج" aria-label="البحث في المنتجات" autocomplete="off">
       </div>
 
+      <div class="stock-strip">
+        <div class="stock-total"><b id="prodUnits">0</b><span>قطعة في المخزون</span></div>
+        <div class="chips" id="prodStockChips" role="group" aria-label="تصفية المخزون" data-lens data-lens-active=".chip-f.is-on" data-lens-mag="1.06"></div>
+      </div>
+
       <div class="row-filters">
         <label class="field-inline">
           <span>القسم</span>
@@ -283,6 +284,11 @@
       <div class="plist" id="prodList" aria-live="polite"></div>
       <h2 class="sec-t" id="bundleTitle">حزم العروض</h2>
       <div class="plist" id="bundleList"></div>
+
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>الكمية أمام كل منتج هي ما بقي فعلًا، وتُزاد وتُنقص من سطر المنتج نفسه. بيع المنتج أو تسليم طلب ينقصها. الضمان وثمن الشراء من بطاقة المنتج.</span>
+      </p>
 
       <div class="adm-foot">
         <button class="link-btn" id="exportBtn" type="button">
@@ -436,27 +442,6 @@
       <p class="adm-note">
         <span data-icon="info" aria-hidden="true"></span>
         <span>الأقدم أولًا: من عليه دين منذ مدة يظهر في الأعلى. «فاتورة» تُخرج وصلًا فيه المجموع والمدفوع والباقي.</span>
-      </p>
-    </div>
-
-    <!-- ============ stock and warranty ============ -->
-    <div class="adm-view" id="viewInventory" role="tabpanel" aria-labelledby="tabInventory" hidden>
-      <div class="inv-hero">
-        <div><b id="invUnitsTotal">0</b><span>قطعة في المخزون</span></div>
-      </div>
-
-      <div class="search-box">
-        <span data-icon="search" aria-hidden="true"></span>
-        <input id="invQ" type="search" placeholder="ابحث باسم المنتج أو القسم" aria-label="البحث في المخزون" autocomplete="off">
-      </div>
-
-      <div class="chips" id="invFilters" role="group" aria-label="تصفية المخزون" data-lens data-lens-active=".chip-f.is-on" data-lens-mag="1.08"></div>
-      <div class="list-head"><p class="sub" id="invCount"></p></div>
-      <div class="plist" id="invList" aria-live="polite"></div>
-
-      <p class="adm-note">
-        <span data-icon="info" aria-hidden="true"></span>
-        <span>الكمية أمام كل منتج هي ما بقي فعلًا، و«قطعة جديدة» تزيدها بواحدة. بيع المنتج أو تسليم طلب ينقصها. ثمن الشراء يُضبط من بطاقة المنتج نفسها، ومنه يُحسب الربح.</span>
       </p>
     </div>
 
@@ -1016,17 +1001,16 @@
 </div>
 
 
-<script src="products.js?v=20261228o"></script>
-<script src="lens-tabs.js?v=20261228o"></script>
-<script src="admin.js?v=20261228o"></script>
-<script src="admin-plus.js?v=20261228o"></script>
-<script src="admin-picker.js?v=20261228o"></script>
-<script src="admin-inventory.js?v=20261228o"></script>
-<script src="admin-sales.js?v=20261228o"></script>
-<script src="admin-users.js?v=20261228o"></script>
-<script src="admin-log.js?v=20261228o"></script>
-<script src="admin-matte.js?v=20261228o"></script>
-<script src="admin-photo.js?v=20261228o"></script>
+<script src="products.js?v=20261228q"></script>
+<script src="lens-tabs.js?v=20261228q"></script>
+<script src="admin.js?v=20261228q"></script>
+<script src="admin-plus.js?v=20261228q"></script>
+<script src="admin-picker.js?v=20261228q"></script>
+<script src="admin-inventory.js?v=20261228q"></script>
+<script src="admin-sales.js?v=20261228q"></script>
+<script src="admin-users.js?v=20261228q"></script>
+<script src="admin-log.js?v=20261228q"></script>
+<script src="admin-photo.js?v=20261228q"></script>
 <script>
 /* offline shell: the same service worker as the store, now covering the
    admin too, so the panel opens with no connection once it has loaded. */

@@ -26,7 +26,6 @@ const TABS = [
   { k: "sales", t: "المبيعات" },
   { k: "installments", t: "الديون" },
   { k: "products", t: "المنتجات" },
-  { k: "inventory", t: "المخزون" },
   { k: "customers", t: "العملاء" },
   { k: "codes", t: "الخصومات" },
   { k: "settings", t: "الإعدادات" }
@@ -80,7 +79,11 @@ function readAccounts(){
       name: String(a.name || "").trim(),
       pass: { salt: String(a.pass.salt || ""), hash: String(a.pass.hash || ""), iters: Number(a.pass.iters) || PBKDF2_ITERS },
       owner: a.owner === true,
-      tabs: (Array.isArray(a.tabs) ? a.tabs : []).filter(k => ALL_TABS.includes(k)),
+      /* المخزون folded into المنتجات: an account that could only see the
+         stock screen keeps its access, on the screen that now holds it */
+      tabs: [...new Set((Array.isArray(a.tabs) ? a.tabs : [])
+        .map(k => k === "inventory" ? "products" : k))]
+        .filter(k => ALL_TABS.includes(k)),
       caps: CAPS.reduce((m, c) => { m[c.k] = !!(a.caps && a.caps[c.k]); return m; }, {}),
       on: a.on !== false,
       createdAt: Number(a.createdAt) || Date.now()
