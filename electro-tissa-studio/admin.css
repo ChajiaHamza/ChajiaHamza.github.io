@@ -124,7 +124,7 @@
 .adm-tab .tb-t{font-size:10.5px; font-weight:600; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
 @media (min-width:520px){ .adm-tab .tb-t{font-size:12px} }
 .adm-tab:hover{color:var(--ink)}
-.adm-tab.is-on{background:var(--accent-soft); border-color:rgba(201,243,79,.34); color:var(--accent)}
+.adm-tab.is-on{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
 .tb-badge{
   position:absolute; top:3px; inset-inline-end:6px; min-width:16px; height:16px; padding:0 4px;
   border-radius:999px; background:var(--bad); color:#120706; font-size:9.5px; font-weight:800;
@@ -135,7 +135,7 @@
   position:absolute; top:4px; inset-inline-end:6px; font-size:9.5px; font-weight:700; color:var(--ink-3);
   font-variant-numeric:tabular-nums;
 }
-.adm-tab.is-on .tb-count{color:var(--accent)}
+.adm-tab.is-on .tb-count{color:rgba(7,8,10,.66)}
 
 /* ---------- shared blocks ---------- */
 .adm-view{display:grid; gap:14px; padding-block:14px 8px}
@@ -227,8 +227,8 @@
   transition:background .16s, color .16s, border-color .16s;
 }
 .chip-f i{font-style:normal; font-size:10px; color:var(--ink-3); font-variant-numeric:tabular-nums}
-.chip-f.is-on{background:var(--accent-soft); border-color:rgba(201,243,79,.36); color:var(--accent)}
-.chip-f.is-on i{color:var(--accent)}
+.chip-f.is-on{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.chip-f.is-on i{color:rgba(7,8,10,.66)}
 
 .row-filters{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
 .row-filters .field-inline{flex:1 1 46%; min-width:0}
@@ -361,11 +361,11 @@
 
 .restock{display:flex; gap:6px; flex-wrap:wrap}
 .restock button{
-  height:32px; padding-inline:12px; border-radius:var(--r-pill); border:1px solid rgba(201,243,79,.35);
-  background:var(--accent-soft); color:var(--accent); font-size:11.5px; font-weight:700; cursor:pointer;
+  height:32px; padding-inline:12px; border-radius:var(--r-pill); border:1px solid var(--accent);
+  background:var(--accent); color:var(--on-accent); font-size:11.5px; font-weight:700; cursor:pointer;
   font-variant-numeric:tabular-nums;
 }
-.restock button:hover{background:var(--accent); color:var(--on-accent)}
+.restock button:hover{background:var(--accent-d); border-color:var(--accent-d)}
 
 .adm-empty{
   display:grid; justify-items:center; gap:8px; text-align:center; padding:38px 18px;
@@ -477,7 +477,7 @@
 .code-form{display:grid; gap:10px}
 .code-row .prow-acts, .cust-row .prow-acts{grid-template-columns:repeat(2,1fr)}
 .cust-row .prow-price .was{text-decoration:none; font-size:11px}
-.mini.is-on{background:var(--accent-soft); border-color:rgba(201,243,79,.4); color:var(--accent)}
+.mini.is-on{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
 .mini.is-off{color:var(--ink-3)}
 .mini.wa:hover{border-color:var(--wa); color:var(--wa)}
 
@@ -544,7 +544,7 @@
 .set-row input{width:100%; min-width:0}
 .set-row .btn{height:46px; white-space:nowrap}
 .set-list{margin:12px 0 0; padding-inline-start:18px; font-size:12.5px; color:var(--ink-2); line-height:1.9}
-.chip-tier{display:inline-flex; align-items:center; padding:1px 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-size:10.5px; font-weight:600}
+.chip-tier{display:inline-flex; align-items:center; padding:1px 8px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:10.5px; font-weight:600}
 
 .tier-box{margin-top:14px; padding:13px; border:1px solid var(--line); border-radius:var(--r-md); background:var(--surface)}
 .tier-box-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
@@ -696,7 +696,7 @@
 .inv-tag.warn{color:var(--accent); border-color:rgba(201,243,79,.32)}
 .inv-tag.bad{color:var(--bad); border-color:rgba(255,107,90,.34); background:rgba(255,107,90,.1)}
 .inv-tag.none{color:var(--ink-3); border-style:dashed}
-.inv-tag.war{color:var(--accent); border-color:rgba(201,243,79,.32)}
+.inv-tag.war{background:var(--accent); color:var(--on-accent); border-color:var(--accent)}
 .inv-tag.cost{color:var(--ink-2)}
 .inv-acts{display:flex; flex-wrap:wrap; gap:6px}
 .inv-acts .mini{height:32px; font-size:11px}
@@ -955,7 +955,6 @@ body.perm-no-delete [data-delcode]{display:none !important}
 /* ---------- product warranty ---------- */
 .war-chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px}
 .war-chips .chip-f{height:30px; padding:0 11px; font-size:11.5px}
-.inv-tag.war{background:rgba(201,243,79,.1); color:var(--accent); border-color:rgba(201,243,79,.28)}
 
 /* ---------- phones: one column, nothing wider than the screen ---------- */
 .fld{min-width:0}

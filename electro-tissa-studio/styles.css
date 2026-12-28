@@ -445,13 +445,6 @@ body.toast-on{padding-bottom:56px}
   font-family:var(--font-d); font-weight:700; font-size:clamp(30px,11vw,64px); line-height:1;
   border-radius:inherit;
 }
-/* the photo wins whenever it is really there; the letter is only the fallback
-   for a product with no photo, or a photo that failed to load */
-.card-media.is-loaded .ph-glyph,
-.pv-stage.is-loaded .ph-glyph,
-.cart-thumb.is-loaded .ph-glyph,
-.wish-thumb.is-loaded .ph-glyph{display:none}
-.card-media.is-failed::after{display:none}
 
 /* ---------- footer ---------- */
 .ftr{border-top:1px solid var(--line); background:var(--panel); margin-top:40px}
@@ -796,15 +789,14 @@ html[dir="ltr"] svg.ico-dir{transform:scaleX(-1)}
 .lens{position:absolute; left:0; top:0; width:0; height:0; z-index:2;
   border-radius:999px; overflow:hidden; pointer-events:none;
   contain:paint; will-change:transform, width, height;
-  /* the accent, pressed into the dark ground: a lime that sits at the
-     same weight as the rest of the panel, with no white-hot top edge */
-  background:
-    linear-gradient(180deg, #5B7117 0%, #556A15 54%, #4E6212 100%);
+  /* the light lime, the same one the primary buttons use: the accent is
+     one colour everywhere it marks something chosen */
+  background:var(--accent);
   -webkit-backdrop-filter:blur(8px) saturate(1.12);
   backdrop-filter:blur(8px) saturate(1.12);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.16),
-    inset 0 -1px 0 rgba(0,0,0,.22),
+    inset 0 1px 0 rgba(255,255,255,.34),
+    inset 0 -1px 0 rgba(0,0,0,.12),
     0 6px 16px -12px rgba(0,0,0,.7),
     0 1px 3px -1px rgba(0,0,0,.35);
 }
@@ -826,17 +818,29 @@ html[dir="ltr"] svg.ico-dir{transform:scaleX(-1)}
 .lens-ghost svg{color:rgba(7,8,10,.7) !important}
 .lens-ghost i, .lens-ghost .tb-count, .lens-ghost .tb-badge{color:rgba(7,8,10,.66) !important}
 .lens-ghost .tier-dot{background:#07080A !important}
-/* The chosen label sits on the lime pill, and white type on the accent goes
-   muddy. It carries the store mark's own outline instead: a black stroke on
-   the glyphs, under the fill. Only the chosen item gets it, and only while
-   the pill is on it — the copy inside the glass carries the chosen item's
-   class, so the stroke leaves with the pill the moment it moves away. */
-.lens-ghost.is-on, .lens-ghost.is-on *,
-.lens-ghost[aria-pressed="true"], .lens-ghost[aria-pressed="true"] *,
-.lens-ghost[aria-selected="true"], .lens-ghost[aria-selected="true"] *,
-.lens-ghost[aria-current="true"], .lens-ghost[aria-current="true"] *,
-.lens-row:not(.is-live) > .period-btn.is-on,
-.lens-row:not(.is-live) > .period-btn.is-on *{
+/* The chosen label sits on the light lime, so it is ink, like the lettering
+   on the primary buttons: no white core, no stroke. */
+.lens-row.is-live > .lens-ghost.is-on,
+.lens-row.is-live > .lens-ghost[aria-pressed="true"],
+.lens-row.is-live > .lens-ghost[aria-selected="true"],
+.lens-row.is-live > .lens-ghost[aria-current="true"]{color:#07080A !important; -webkit-text-stroke:0}
+.lens-row.is-live > .lens-ghost.is-on svg,
+.lens-row.is-live > .lens-ghost[aria-pressed="true"] svg,
+.lens-row.is-live > .lens-ghost[aria-selected="true"] svg{color:rgba(7,8,10,.72) !important}
+.lens-row.is-live > .lens-ghost.is-on .tb-count,
+.lens-row.is-live > .lens-ghost.is-on .tb-badge,
+.lens-row.is-live > .lens-ghost.is-on i{color:rgba(7,8,10,.66) !important}
+
+/* The outline the store mark uses is kept for a label that still sits on a
+   dark surface: add .on-dark to such a row and the chosen label carries it
+   again, stroke under the fill. */
+.on-dark .lens-row.is-live > .lens-ghost.is-on,
+.on-dark .lens-row.is-live > .lens-ghost.is-on *,
+.on-dark .lens-row.is-live > .lens-ghost[aria-pressed="true"],
+.on-dark .lens-row.is-live > .lens-ghost[aria-pressed="true"] *,
+.on-dark .lens-row.is-live > .lens-ghost[aria-selected="true"],
+.on-dark .lens-row.is-live > .lens-ghost[aria-selected="true"] *{
+  color:#EEF1F4 !important;
   -webkit-text-stroke:.62px #000;
   paint-order:stroke fill;
 }
