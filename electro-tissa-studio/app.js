@@ -1085,6 +1085,8 @@ function buildMessage(v, code){
     (fr ? "Ville : " : "المدينة: ") + v.city,
     (fr ? "Adresse : " : "العنوان: ") + v.addr
   ];
+  const note = String(v.note || "").trim();
+  if (note) who.push((fr ? "Note : " : "ملاحظة: ") + note);
   return [
     fr ? "Nouvelle commande depuis le site" : "طلب جديد من الموقع",
     "",
