@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0C0C0C" />
+    <title>تجربة حية — لوحة التحكم | حمزة</title>
+    <meta name="description" content="جرب بنفسك كيفاش كتبدل المنتجات والأثمنة في لوحة تحكم بسيطة، وكيفاش الطلب كيوصل على واتساب." />
+    <link rel="canonical" href="https://chajiahamza.github.io/demo/" />
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <style>
+      :root{--ink:#0c0c0c;--panel:#141414;--line:rgba(255,255,255,.14);--grey:#d7e2ea;--dim:#9fabb4;--green:#25d366}
+      *{box-sizing:border-box}
+      body{margin:0;background:var(--ink);color:var(--grey);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+      .wrap{max-width:1060px;margin-inline:auto;padding:22px}
+      header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:10px}
+      header a{color:var(--grey);text-decoration:none;font-weight:700}
+      h1{font-size:clamp(1.9rem,6vw,3.4rem);line-height:1.15;margin:18px 0 8px;color:#fff}
+      .sub{color:var(--dim);max-width:62ch;margin:0 0 22px}
+      .tabs{display:flex;gap:8px;margin-bottom:18px}
+      .tabs button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--grey);border-radius:999px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+      .tabs button[aria-pressed="true"]{background:#fff;color:#0c0c0c}
+      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+      .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+      .tile{height:110px;border-radius:12px;display:grid;place-items:center;font-size:2rem;font-weight:900;color:#0c0c0c;margin-bottom:12px}
+      .card h3{margin:0 0 4px;color:#fff}
+      .price{font-weight:900;color:#fff}
+      .muted{color:var(--dim);font-size:.92rem}
+      .btn{width:100%;margin-top:12px}
+      .btn-wa{background:var(--green);border-color:var(--green);color:#062b16}
+      .admin-row{display:grid;grid-template-columns:1fr 110px auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+      input,select{width:100%;background:#0c0c0c;border:1px solid var(--line);border-radius:10px;color:#fff;padding:11px;font:inherit;min-height:44px}
+      label{font-size:.9rem;color:var(--dim);display:block;margin-bottom:6px}
+      .add{display:grid;grid-template-columns:1fr 120px auto;gap:10px;align-items:end;margin-top:18px}
+      .note{border:1px dashed var(--line);border-radius:14px;padding:14px;color:var(--dim);margin-top:18px}
+      .toast{position:fixed;inset-inline:16px;bottom:16px;background:#fff;color:#0c0c0c;border-radius:14px;padding:14px 16px;font-weight:700;display:none;max-width:560px;margin-inline:auto;white-space:pre-line}
+      .hidden{display:none}
+      :focus-visible{outline:2px solid #fff;outline-offset:3px}
+      @media(max-width:640px){.admin-row,.add{grid-template-columns:1fr}}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a href="../">حمزة</a>
+        <a href="../#contact">تواصل معايا</a>
+      </header>
+      <h1>جرب لوحة التحكم بنفسك</h1>
+      <p class="sub">هادا متجر تجريبي بمنتجات وهمية. بدل ثمن منتج أو زيد منتج جديد في لوحة التحكم، ورجع للمتجر باش تشوف التغيير مباشرة. بلا حساب وبلا كلمة سر.</p>
+
+      <div class="tabs" role="group" aria-label="اختيار العرض">
+        <button type="button" id="tabStore" aria-pressed="true">المتجر</button>
+        <button type="button" id="tabAdmin" aria-pressed="false">لوحة التحكم</button>
+      </div>
+
+      <main>
+        <section id="storeView" aria-label="المتجر التجريبي">
+          <div class="grid" id="storeGrid"></div>
+          <p class="note">اضغط «اطلب على واتساب» باش تشوف كيفاش كتوصل الطلبية جاهزة. في هاد التجربة ما كيتصيفط حتى طلب حقيقي.</p>
+        </section>
+
+        <section id="adminView" class="hidden" aria-label="لوحة التحكم التجريبية">
+          <div id="adminList"></div>
+          <form class="add" id="addForm">
+            <div><label for="newName">اسم المنتج الجديد</label><input id="newName" required minlength="2" placeholder="مثلاً: سماعات بلوتوث" /></div>
+            <div><label for="newPrice">الثمن بالدرهم</label><input id="newPrice" type="number" min="1" required placeholder="199" /></div>
+            <button class="btn" type="submit" style="width:auto">زيد المنتج</button>
+          </form>
+          <p class="note">التغييرات كتبقى غير في متصفحك. في موقعك الحقيقي، نفس اللوحة كتكون محمية وكتتحكم في متجرك بوحدك.</p>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      (function () {
+        "use strict";
+        var KEY = "hamza-demo-products";
+        var defaults = [
+          { name: "سماعات بلوتوث", price: 249, color: "#d7e2ea", desc: "صوت واضح وبطارية طويلة" },
+          { name: "ساعة ذكية", price: 399, color: "#f2d492", desc: "قياس النشاط والمكالمات" },
+          { name: "شاحن سريع", price: 129, color: "#b7e3c8", desc: "شحن سريع وآمن" },
+          { name: "حقيبة ظهر", price: 299, color: "#f0b8c6", desc: "خفيفة وعملية كل نهار" }
+        ];
+        var products;
+        try { products = JSON.parse(localStorage.getItem(KEY)) || defaults; } catch (e) { products = defaults; }
+        var storeGrid = document.getElementById("storeGrid");
+        var adminList = document.getElementById("adminList");
+        var toast = document.getElementById("toast");
+        var toastTimer = null;
+
+        function save() { try { localStorage.setItem(KEY, JSON.stringify(products)); } catch (e) {} }
+        function showToast(text) {
+          toast.textContent = text;
+          toast.style.display = "block";
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toast.style.display = "none"; }, 6000);
+        }
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function renderStore() {
+          storeGrid.innerHTML = products.map(function (p, i) {
+            return '<article class="card"><div class="tile" style="background:' + p.color + '">' + esc(p.name.trim().charAt(0)) + "</div>" +
+              "<h3>" + esc(p.name) + '</h3><p class="muted">' + esc(p.desc || "منتج تجريبي") + '</p>' +
+              '<p class="price">' + Number(p.price).toLocaleString("fr-MA") + " درهم</p>" +
+              '<button class="btn btn-wa" type="button" data-order="' + i + '">اطلب على واتساب</button></article>';
+          }).join("");
+          Array.prototype.forEach.call(storeGrid.querySelectorAll("[data-order]"), function (btn) {
+            btn.addEventListener("click", function () {
+              var p = products[Number(btn.getAttribute("data-order"))];
+              showToast("هكا غادي توصل الطلبية على واتساب:\nسلام، بغيت نطلب: " + p.name + " — " + Number(p.price).toLocaleString("fr-MA") + " درهم");
+            });
+          });
+        }
+        function renderAdmin() {
+          adminList.innerHTML = products.map(function (p, i) {
+            return '<div class="admin-row"><div><label for="name-' + i + '">اسم المنتج</label>' +
+              '<input id="name-' + i + '" data-name="' + i + '" value="' + esc(p.name) + '" /></div>' +
+              '<div><label for="price-' + i + '">الثمن (درهم)</label>' +
+              '<input id="price-' + i + '" data-price="' + i + '" type="number" min="1" value="' + Number(p.price) + '" /></div>' +
+              '<button class="btn" type="button" data-remove="' + i + '" style="width:auto">حذف</button></div>';
+          }).join("");
+          Array.prototype.forEach.call(adminList.querySelectorAll("[data-name]"), function (input) {
+            input.addEventListener("input", function () {
+              products[Number(input.getAttribute("data-name"))].name = input.value;
+              save(); renderStore();
+            });
+          });
+          Array.prototype.forEach.call(adminList.querySelectorAll("[data-price]"), function (input) {
+            input.addEventListener("input", function () {
+              products[Number(input.getAttribute("data-price"))].price = Math.max(1, Number(input.value) || 1);
+              save(); renderStore();
+            });
+          });
+          Array.prototype.forEach.call(adminList.querySelectorAll("[data-remove]"), function (btn) {
+            btn.addEventListener("click", function () {
+              products.splice(Number(btn.getAttribute("data-remove")), 1);
+              save(); renderStore(); renderAdmin();
+              showToast("تحذف المنتج من المتجر التجريبي.");
+            });
+          });
+        }
+        function setView(admin) {
+          document.getElementById("storeView").classList.toggle("hidden", admin);
+          document.getElementById("adminView").classList.toggle("hidden", !admin);
+          document.getElementById("tabStore").setAttribute("aria-pressed", String(!admin));
+          document.getElementById("tabAdmin").setAttribute("aria-pressed", String(admin));
+        }
+        document.getElementById("tabStore").addEventListener("click", function () { setView(false); });
+        document.getElementById("tabAdmin").addEventListener("click", function () { setView(true); });
+        document.getElementById("addForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var name = document.getElementById("newName").value.trim();
+          var price = Math.max(1, Number(document.getElementById("newPrice").value) || 1);
+          if (name.length < 2) return;
+          products.push({ name: name, price: price, color: "#c9d7f5", desc: "منتج زدتيه في التجربة" });
+          save(); renderStore(); renderAdmin(); e.target.reset();
+          showToast("تزاد «" + name + "» في المتجر. رجع لتبويب المتجر باش تشوفو.");
+        });
+        renderStore(); renderAdmin();
+      })();
+    </script>
+  </body>
+</html>
