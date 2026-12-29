@@ -673,7 +673,7 @@ function renderAll(){
 /* ---------------- tabs ---------------- */
 function switchTab(name){
   if (typeof canOpen === "function" && !canOpen(name)) name = (typeof firstAllowed === "function") ? firstAllowed() : "stats";
-  if (!["stats", "orders", "sales", "installments", "products", "customers", "codes", "team", "design", "settings"].includes(name)) name = "stats";
+  if (!["stats", "orders", "sales", "installments", "products", "customers", "codes", "team", "design", "fonts", "settings"].includes(name)) name = "stats";
   tab = name;
   const id = "view" + name.charAt(0).toUpperCase() + name.slice(1);
   $$("#panel .adm-view").forEach(v => { v.hidden = v.id !== id; });
@@ -698,6 +698,7 @@ function switchTab(name){
   if (name === "customers"){ orders = loadOrders(); renderCustomers(); renderBadges(); }
   if (name === "codes") renderCodes();
   if (name === "design" && typeof renderDesign === "function") renderDesign();
+  if (name === "fonts" && typeof renderFonts === "function") renderFonts();
   if (name === "settings") renderSettings();
   window.scrollTo(0, 0);
 }

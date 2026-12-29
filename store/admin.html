@@ -11,10 +11,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@400;600;700&family=Inter:wght@400;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261229f">
-<link rel="stylesheet" href="admin.css?v=20261229f">
-<link rel="stylesheet" href="theme.css?v=20261229f">
-<script src="themes.js?v=20261229f"></script>
+<link rel="stylesheet" href="styles.css?v=20261229g">
+<link rel="stylesheet" href="admin.css?v=20261229g">
+<link rel="stylesheet" href="theme.css?v=20261229g">
+<script src="themes.js?v=20261229g"></script>
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -124,6 +124,10 @@
         <button type="button" class="adm-tab" id="tabDesign" role="tab" aria-selected="false" aria-controls="viewDesign" data-tab="design">
           <span class="tb-ico" data-icon="image" aria-hidden="true"></span>
           <span class="tb-t">الديزاين</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabFonts" role="tab" aria-selected="false" aria-controls="viewFonts" data-tab="fonts">
+          <span class="tb-ico" data-icon="edit" aria-hidden="true"></span>
+          <span class="tb-t">الخطوط</span>
         </button>
         <button type="button" class="adm-tab" id="tabSettings" role="tab" aria-selected="false" aria-controls="viewSettings" data-tab="settings">
           <span class="tb-ico" data-icon="sliders" aria-hidden="true"></span>
@@ -580,6 +584,48 @@
           </div>
         </div>
 
+
+        <div class="dz-ctl">
+          <span class="dz-ctl-l">استدارة الزوايا</span>
+          <input type="range" class="dz-range" id="dzRadius" min="0" max="24" step="1" aria-label="استدارة الزوايا">
+          <span class="dz-ctl-v" id="dzRadiusV">16px</span>
+          <span class="dz-spacer"></span>
+          <button class="btn" type="button" id="dzReset">إرجاع الديزاين الأصلي</button>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="bag" aria-hidden="true"></span>
+          <div>
+            <b>بيانات المتجر</b>
+            <p>الاسم الذي يظهر في الواجهة، والمدينة تحته، ورقم واتساب الذي تصل إليه الطلبات.</p>
+          </div>
+        </div>
+        <div class="dz-ident">
+          <div class="fld"><label for="dzName">اسم المتجر</label><input id="dzName" type="text" maxlength="40" placeholder="تكنو ستور"></div>
+          <div class="fld"><label for="dzCity">المدينة أو السطر الثاني</label><input id="dzCity" type="text" maxlength="40" placeholder="بني ملال"></div>
+          <div class="fld"><label for="dzWa">رقم واتساب الطلبات</label><input id="dzWa" type="tel" dir="ltr" inputmode="tel" placeholder="0635070498"></div>
+        </div>
+        <div class="dz-actions">
+          <button class="btn btn-primary" type="button" id="dzSaveIdent">حفظ البيانات</button>
+        </div>
+        <p class="dz-note" id="dzIdentHint">الرقم محليًا (06…) أو دوليًا (+212…). تُفتح رسالة الطلب على هذا الرقم، ويُعرَض على الزبون قبل الإرسال.</p>
+      </div>
+    </div>
+
+    <div class="adm-view" id="viewFonts" role="tabpanel" aria-labelledby="tabFonts" hidden>
+      <div class="blk-head"><h2>الخطوط</h2><span class="blk-sub">خط عربي وخط إنجليزي، كل واحد على حدة</span></div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="edit" aria-hidden="true"></span>
+          <div>
+            <b>خط المتجر</b>
+            <p>اختر الخط العربي والخط الإنجليزي من هنا. يُطبَّق الاختيار على المتجر في الحين، ويُحفظ مع بقية إعدادات الديزاين على هذا الجهاز.</p>
+          </div>
+        </div>
+
         <div class="dz-ctl dz-ctl-col">
           <span class="dz-ctl-l">الخط العربي</span>
           <button type="button" class="dz-fpick" id="dzPickAr" aria-expanded="false" aria-controls="dzListAr">
@@ -609,33 +655,7 @@
             <div class="dz-fopts" id="dzOptsEn"></div>
           </div>
         </div>
-
-        <div class="dz-ctl">
-          <span class="dz-ctl-l">استدارة الزوايا</span>
-          <input type="range" class="dz-range" id="dzRadius" min="0" max="24" step="1" aria-label="استدارة الزوايا">
-          <span class="dz-ctl-v" id="dzRadiusV">16px</span>
-          <span class="dz-spacer"></span>
-          <button class="btn" type="button" id="dzReset">إرجاع الديزاين الأصلي</button>
-        </div>
-      </div>
-
-      <div class="set-card">
-        <div class="set-head">
-          <span class="set-ico" data-icon="bag" aria-hidden="true"></span>
-          <div>
-            <b>بيانات المتجر</b>
-            <p>الاسم الذي يظهر في الواجهة، والمدينة تحته، ورقم واتساب الذي تصل إليه الطلبات.</p>
-          </div>
-        </div>
-        <div class="dz-ident">
-          <div class="fld"><label for="dzName">اسم المتجر</label><input id="dzName" type="text" maxlength="40" placeholder="تكنو ستور"></div>
-          <div class="fld"><label for="dzCity">المدينة أو السطر الثاني</label><input id="dzCity" type="text" maxlength="40" placeholder="بني ملال"></div>
-          <div class="fld"><label for="dzWa">رقم واتساب الطلبات</label><input id="dzWa" type="tel" dir="ltr" inputmode="tel" placeholder="0635070498"></div>
-        </div>
-        <div class="dz-actions">
-          <button class="btn btn-primary" type="button" id="dzSaveIdent">حفظ البيانات</button>
-        </div>
-        <p class="dz-note" id="dzIdentHint">الرقم محليًا (06…) أو دوليًا (+212…). تُفتح رسالة الطلب على هذا الرقم، ويُعرَض على الزبون قبل الإرسال.</p>
+        <p class="dz-note">كل الخطوط من Google Fonts المجانية. يُحمَّل الخط عند اختياره فقط، فلا يثقل المتجر.</p>
       </div>
     </div>
 
@@ -1158,17 +1178,17 @@
 </div>
 
 
-<script src="products.js?v=20261229f"></script>
-<script src="lens-tabs.js?v=20261229f"></script>
-<script src="admin.js?v=20261229f"></script>
-<script src="admin-plus.js?v=20261229f"></script>
-<script src="admin-picker.js?v=20261229f"></script>
-<script src="admin-inventory.js?v=20261229f"></script>
-<script src="admin-sales.js?v=20261229f"></script>
-<script src="admin-users.js?v=20261229f"></script>
-<script src="admin-log.js?v=20261229f"></script>
-<script src="admin-photo.js?v=20261229f"></script>
-<script src="admin-design.js?v=20261229f"></script>
+<script src="products.js?v=20261229g"></script>
+<script src="lens-tabs.js?v=20261229g"></script>
+<script src="admin.js?v=20261229g"></script>
+<script src="admin-plus.js?v=20261229g"></script>
+<script src="admin-picker.js?v=20261229g"></script>
+<script src="admin-inventory.js?v=20261229g"></script>
+<script src="admin-sales.js?v=20261229g"></script>
+<script src="admin-users.js?v=20261229g"></script>
+<script src="admin-log.js?v=20261229g"></script>
+<script src="admin-photo.js?v=20261229g"></script>
+<script src="admin-design.js?v=20261229g"></script>
 <script>
 /* offline shell: the same service worker as the store, now covering the
    admin too, so the panel opens with no connection once it has loaded. */

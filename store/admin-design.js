@@ -241,6 +241,13 @@
   }
   window.renderDesign = renderDesign;
 
+  /* the «الخطوط» tab */
+  function renderFonts() {
+    paintFonts();
+    paintBrand();
+  }
+  window.renderFonts = renderFonts;
+
   function buzz() { if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} } }
 
   function pick(id) {
@@ -340,6 +347,31 @@
     ["ar", "en"].forEach(function (kind) {
       var search = document.getElementById(kind === "ar" ? "dzSearchAr" : "dzSearchEn");
       if (search) search.addEventListener("input", function () { paintFonts(); });
+    });
+
+    /* the fonts live in their own tab now; same actions, same storage */
+    var fontsView = document.getElementById("viewFonts");
+    if (fontsView) fontsView.addEventListener("click", function (e) {
+      var far = e.target.closest("[data-far]");
+      if (far) {
+        T().set({ fontAr: far.getAttribute("data-far") });
+        openList("ar", false);
+        paintFonts();
+        buzz();
+        if (typeof toast === "function") toast("طُبِّق الخط العربي على المتجر.");
+        return;
+      }
+      var fen = e.target.closest("[data-fen]");
+      if (fen) {
+        T().set({ fontEn: fen.getAttribute("data-fen") });
+        openList("en", false);
+        paintFonts();
+        buzz();
+        if (typeof toast === "function") toast("طُبِّق الخط الإنجليزي على المتجر.");
+        return;
+      }
+      if (e.target.closest("#dzPickAr")) { openList("ar", document.getElementById("dzListAr").hidden); return; }
+      if (e.target.closest("#dzPickEn")) { openList("en", document.getElementById("dzListEn").hidden); return; }
     });
 
     /* the storefront may be open in another tab: follow the same choice */

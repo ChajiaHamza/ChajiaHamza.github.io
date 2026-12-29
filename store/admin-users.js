@@ -29,6 +29,7 @@ const TABS = [
   { k: "customers", t: "العملاء" },
   { k: "codes", t: "الخصومات" },
   { k: "design", t: "الديزاين" },
+  { k: "fonts", t: "الخطوط" },
   { k: "settings", t: "الإعدادات" }
 ];
 
