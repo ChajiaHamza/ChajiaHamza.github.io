@@ -56,20 +56,25 @@
     <div class="gate-card">
       <span class="gate-mark" aria-hidden="true" data-icon="lock"></span>
       <h1 id="gateTitle">لوحة تحكم المتجر</h1>
-      <p class="gate-sub" id="gateSub">أدخل بريدك الإلكتروني وكلمة المرور للدخول.</p>
+      <p class="gate-sub" id="gateSub">أدخل كود الدخول.</p>
       <form id="gateForm" novalidate>
-        <label class="gate-lbl" for="authEmail">البريد الإلكتروني</label>
-        <input id="authEmail" class="gate-in" type="email" dir="ltr" autocomplete="username" inputmode="email" placeholder="name@shop.ma" aria-describedby="gateErr">
-        <label class="gate-lbl" for="authPass">كلمة المرور</label>
-        <input id="authPass" class="gate-in" type="password" autocomplete="current-password" placeholder="••••••" aria-describedby="gateErr">
-        <div id="authPass2Wrap" hidden>
-          <label class="gate-lbl" for="authPass2">تأكيد كلمة المرور</label>
-          <input id="authPass2" class="gate-in" type="password" autocomplete="new-password" placeholder="••••••">
+        <label class="gate-lbl" for="authCode">كود الدخول</label>
+        <input id="authCode" class="gate-in gate-code" type="text" dir="ltr" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••" aria-describedby="gateErr">
+        <div id="gateTeamWrap" hidden>
+          <label class="gate-lbl" for="authEmail">البريد الإلكتروني</label>
+          <input id="authEmail" class="gate-in" type="email" dir="ltr" autocomplete="username" inputmode="email" placeholder="name@shop.ma" aria-describedby="gateErr">
+          <label class="gate-lbl" for="authPass">كلمة المرور</label>
+          <input id="authPass" class="gate-in" type="password" autocomplete="current-password" placeholder="••••••" aria-describedby="gateErr">
+          <div id="authPass2Wrap" hidden>
+            <label class="gate-lbl" for="authPass2">تأكيد كلمة المرور</label>
+            <input id="authPass2" class="gate-in" type="password" autocomplete="new-password" placeholder="••••••">
+          </div>
         </div>
         <p class="gate-err" id="gateErr" hidden></p>
         <button class="btn btn-primary btn-block" type="submit" id="gateSubmit">دخول</button>
       </form>
-      <p class="gate-hint" id="gateHint" hidden>الدخول ببريد إلكتروني وكلمة مرور. من نسيت كلمته، يعيدها له المدير.</p>
+      <button type="button" class="gate-team" id="gateTeamBtn">الدخول بحساب فريق</button>
+      <p class="gate-hint" id="gateHint" hidden></p>
     </div>
   </section>
 
@@ -124,6 +129,11 @@
           <span class="tb-t">الإعدادات</span>
         </button>
       </div></div>
+    <p class="adm-local" role="note">
+      <span class="adm-local-ico" data-icon="info" aria-hidden="true"></span>
+      <span>كل تعديل في اللوحة — المنتجات، الطلبات، والديزاين — يبقى على هذا الجهاز وحده. من يفتح الموقع من جهاز آخر يرى المتجر كما هو.</span>
+    </p>
+
       <div class="adm-flash" id="admFlash" role="status" aria-live="polite" hidden></div>
     </div>
 
@@ -593,6 +603,24 @@
 
     <div class="adm-view" id="viewSettings" role="tabpanel" aria-labelledby="tabSettings" hidden>
       <div class="blk-head"><h2>إعدادات المتجر</h2><span class="blk-sub">تُطبَّق على واجهة المتجر</span></div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="lock" aria-hidden="true"></span>
+          <div>
+            <b>كود الدخول</b>
+            <p>الكود الذي تُفتح به هذه اللوحة على هذا الجهاز. الافتراضي 1234، وغيّره متى شئت.</p>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="fld">
+            <label for="setGateCode">الكود</label>
+            <input id="setGateCode" type="text" dir="ltr" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="1234">
+          </div>
+          <button class="btn btn-primary" type="button" id="setGateSave">حفظ</button>
+        </div>
+        <p class="hint" id="setGateHint"></p>
+      </div>
 
       <div class="set-card">
         <div class="set-head">

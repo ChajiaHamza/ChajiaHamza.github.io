@@ -199,29 +199,74 @@ function applyPermissions(){
   if (typeof renderInventory === "function") renderInventory();
 }
 
-/* ---------------- the gate: first-run account, then email + password ---------------- */
-function gateNeedsSetup(){ return readAccounts().length === 0; }
+/* ---------------- the gate: one access code ----------------
+   The panel opens with a code (1234 until the owner changes it in
+   Settings). The code signs in the owner's account, so the tabs and
+   permissions the rest of the panel already understands keep working.
+   A team member can still sign in with an email and password.        */
+const CODE_KEY = "ts-gate";
+const CODE_DEFAULT = "1234";
+
+function readGateCode(){
+  let v = null;
+  try { v = localStorage.getItem(CODE_KEY); } catch {}
+  v = (v || "").trim();
+  return v || CODE_DEFAULT;
+}
+function writeGateCode(v){
+  try { localStorage.setItem(CODE_KEY, String(v).trim()); return true; } catch { return false; }
+}
+
+function ensureOwnerAccount(){
+  const list = readAccounts();
+  const found = list.find(a => a.owner);
+  if (found) return found;
+  const acc = {
+    id: "owner",
+    email: "owner@local",
+    name: "المالك",
+    owner: true,
+    tabs: ALL_TABS.slice(),
+    caps: Object.assign({}, ALL_CAPS),
+    on: true,
+    createdAt: Date.now()
+  };
+  list.push(acc);
+  saveAccounts(list);
+  return acc;
+}
+
+function gateTeamMode(){
+  const wrap = $("#gateTeamWrap");
+  return !!(wrap && !wrap.hidden);
+}
 
 function renderGate(){
-  const setup = gateNeedsSetup();
+  const team = gateTeamMode();
   const t = $("#gateTitle"), sub = $("#gateSub"), btn = $("#gateSubmit");
-  if (t) t.textContent = setup ? "إنشاء حساب المدير" : "لوحة تحكم المتجر";
-  if (sub) sub.textContent = setup
-    ? "أول مرة تُفتح فيها اللوحة على هذا الجهاز. أنشئ حساب المدير: بريد إلكتروني وكلمة مرور، وبهما تدخل من الآن."
-    : "أدخل بريدك الإلكتروني وكلمة المرور للدخول.";
-  if (btn) btn.textContent = setup ? "إنشاء الحساب" : "دخول";
-  const wrap = $("#authPass2Wrap");
-  if (wrap) wrap.hidden = !setup;
+  if (t) t.textContent = "لوحة تحكم المتجر";
+  if (sub) sub.textContent = team
+    ? "دخول عضو من الفريق: البريد الإلكتروني وكلمة المرور."
+    : "أدخل كود الدخول.";
+  if (btn) btn.textContent = "دخول";
+
+  const code = $("#authCode");
+  if (code) code.hidden = team;
+  const codeLbl = document.querySelector('label[for="authCode"]');
+  if (codeLbl) codeLbl.hidden = team;
+  const teamBtn = $("#gateTeamBtn");
+  if (teamBtn) teamBtn.textContent = team ? "رجوع إلى كود الدخول" : "الدخول بحساب فريق";
+  const wrap2 = $("#authPass2Wrap");
+  if (wrap2) wrap2.hidden = true;
+
+  const hint = $("#gateHint");
+  if (hint){
+    const plain = !team && readGateCode() === CODE_DEFAULT;
+    hint.hidden = !plain;
+    hint.textContent = plain ? "الكود الافتراضي 1234، وتغييره من الإعدادات." : "";
+  }
   const err = $("#gateErr");
   if (err) err.hidden = true;
-  const hint = $("#gateHint");
-  if (hint) hint.hidden = setup;
-  if (!cryptoReady() && err){
-    err.textContent = "هذا المتصفح لا يدعم تشفير كلمات المرور هنا. افتح اللوحة على https.";
-    err.hidden = false;
-  }
-  const em = $("#authEmail");
-  if (em && !em.value) em.value = "";
 }
 
 function gateError(msg, sel){
@@ -232,35 +277,23 @@ function gateError(msg, sel){
 }
 
 async function gateSubmit(){
-  const email = ($("#authEmail").value || "").trim().toLowerCase();
-  const pass = $("#authPass").value || "";
-  const setup = gateNeedsSetup();
-
-  if (!cryptoReady()) return gateError("هذا المتصفح لا يدعم تشفير كلمات المرور هنا. افتح اللوحة على https.");
-  if (!validEmail(email)) return gateError("اكتب بريدًا إلكترونيًا صحيحًا.", "#authEmail");
-  if (pass.length < 6) return gateError("كلمة المرور 6 أحرف على الأقل.", "#authPass");
-
-  if (setup){
-    const pass2 = $("#authPass2").value || "";
-    if (pass !== pass2) return gateError("كلمتا المرور غير متطابقتين.", "#authPass2");
-    const { salt, hash } = await derive(pass);
-    const acc = {
-      id: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-      email, name: "المالك", pass: { salt, hash, iters: PBKDF2_ITERS },
-      owner: true, tabs: ALL_TABS.slice(), caps: Object.assign({}, ALL_CAPS),
-      on: true, createdAt: Date.now()
-    };
-    const list = readAccounts();
-    list.push(acc);
-    if (!saveAccounts(list)) return gateError("تعذّر الحفظ في هذا المتصفح.");
-    /* the old 4-digit codes are gone for good */
-    try { localStorage.removeItem(OLD_USERS_KEY); localStorage.removeItem(OLD_CODE_KEY); } catch {}
+  if (!gateTeamMode()){
+    const field = $("#authCode");
+    const code = ((field && field.value) || "").trim();
+    if (!code) return gateError("اكتب كود الدخول.", "#authCode");
+    if (code !== readGateCode()) return gateError("كود الدخول غير صحيح.", "#authCode");
+    const acc = ensureOwnerAccount();
     rememberUser(acc);
     logAccess(acc, "in");
-    toast("أُنشئ حساب المدير. احفظ البريد وكلمة المرور.");
     return true;
   }
 
+  /* a team member signs in with the account the owner gave them */
+  const email = ($("#authEmail").value || "").trim().toLowerCase();
+  const pass = $("#authPass").value || "";
+  if (!cryptoReady()) return gateError("هذا المتصفح لا يدعم تسجيل الدخول هنا. افتح اللوحة على https.");
+  if (!validEmail(email)) return gateError("اكتب بريدًا إلكترونيًا صحيحًا.", "#authEmail");
+  if (pass.length < 6) return gateError("كلمة المرور 6 أحرف على الأقل.", "#authPass");
   const acc = readAccounts().find(a => a.email === email);
   if (!acc) return gateError("لا يوجد حساب بهذا البريد.");
   if (!acc.on) return gateError("هذا الحساب موقوف. اطلب من المدير تفعيله.");
@@ -270,6 +303,41 @@ async function gateSubmit(){
   logAccess(acc, "in");
   return true;
 }
+
+/* the gate's own wiring: the code / team switch, and the code field in Settings */
+document.addEventListener("DOMContentLoaded", function () {
+  const teamBtn = $("#gateTeamBtn");
+  if (teamBtn) teamBtn.addEventListener("click", function () {
+    const wrap = $("#gateTeamWrap");
+    if (wrap) wrap.hidden = !wrap.hidden;
+    renderGate();
+    const code = $("#authCode");
+    if (code && !wrap.hidden) { /* team mode */ }
+    const first = wrap && wrap.hidden ? $("#authCode") : $("#authEmail");
+    if (first && first.focus) first.focus();
+  });
+
+  const codeInput = $("#setGateCode");
+  if (codeInput) codeInput.value = readGateCode();
+
+  const save = $("#setGateSave");
+  if (save) save.addEventListener("click", function () {
+    const v = ((codeInput && codeInput.value) || "").trim();
+    const hint = $("#setGateHint");
+    if (!/^[0-9]{3,12}$/.test(v)){
+      if (hint) hint.textContent = "الكود من 3 إلى 12 رقمًا.";
+      return;
+    }
+    if (!writeGateCode(v)){
+      if (hint) hint.textContent = "تعذّر الحفظ في هذا المتصفح.";
+      return;
+    }
+    if (hint) hint.textContent = "حُفظ الكود. استعمله في الدخول القادم.";
+    if (typeof toast === "function") toast("حُفظ كود الدخول.");
+  });
+
+  renderGate();
+});
 
 /* ---------------- team screen ---------------- */
 function capTags(u){
