@@ -84,6 +84,7 @@
       <button type="button" data-tab="hours"><svg class="ic"><use href="#i-clock"/></svg> أوقات العمل</button>
       <button type="button" data-tab="info"><svg class="ic"><use href="#i-info"/></svg> معلومات العيادة</button>
       <button type="button" data-tab="design"><svg class="ic"><use href="#i-brush"/></svg> التصميم والألوان</button>
+      <button type="button" data-tab="fonts"><svg class="ic"><use href="#i-doc"/></svg> الخطوط</button>
       <button type="button" data-tab="settings"><svg class="ic"><use href="#i-cog"/></svg> الإعدادات</button>
     </nav>
 
@@ -231,6 +232,26 @@
       <div class="panel">
         <div class="panel-head">
           <div>
+            <h2>الألوان</h2>
+            <p>اختر لوحة جاهزة بلمسة واحدة، أو اضبط كل لون على حدة.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="colorsReset"><svg class="ic"><use href="#i-cog"/></svg> ألوان التصميم الأصلية</button>
+        </div>
+
+        <div class="pal-grid" id="paletteGrid"></div>
+
+        <div class="color-row">
+          <label class="color-field"><span>اللون الأساسي</span><input type="color" id="colAccent" value="#1D4ED8"><em id="colAccentHex">#1D4ED8</em></label>
+          <label class="color-field"><span>اللون الثانوي</span><input type="color" id="colAccent2" value="#0E7490"><em id="colAccent2Hex">#0E7490</em></label>
+          <label class="color-field"><span>الخلفية</span><input type="color" id="colBg" value="#F6F8FC"><em id="colBgHex">#F6F8FC</em></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-fonts">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
             <h2>الخطوط</h2>
             <p>اختر خط العربية وخط الحروف اللاتينية والأرقام. كل خط يُحمَّل فقط عند اختياره.</p>
           </div>
@@ -250,24 +271,6 @@
             <input type="search" id="fontSearchLat" class="font-search" placeholder="Search a Latin font…" autocomplete="off">
           </div>
           <div class="font-list" id="fontListLat"></div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>الألوان</h2>
-            <p>اختر لوحة جاهزة بلمسة واحدة، أو اضبط كل لون على حدة.</p>
-          </div>
-          <button type="button" class="btn btn-ghost btn-sm" id="colorsReset"><svg class="ic"><use href="#i-cog"/></svg> ألوان التصميم الأصلية</button>
-        </div>
-
-        <div class="pal-grid" id="paletteGrid"></div>
-
-        <div class="color-row">
-          <label class="color-field"><span>اللون الأساسي</span><input type="color" id="colAccent" value="#1D4ED8"><em id="colAccentHex">#1D4ED8</em></label>
-          <label class="color-field"><span>اللون الثانوي</span><input type="color" id="colAccent2" value="#0E7490"><em id="colAccent2Hex">#0E7490</em></label>
-          <label class="color-field"><span>الخلفية</span><input type="color" id="colBg" value="#F6F8FC"><em id="colBgHex">#F6F8FC</em></label>
         </div>
       </div>
     </section>
