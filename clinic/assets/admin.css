@@ -40,6 +40,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .login-card h1 { font-size: 1.25rem; }
 .login-card p { color: #64748B; font-size: .88rem; }
 .login-hint { font-size: .78rem; color: #94A3B8; }
+.login-note { font-size: .74rem; color: #94A3B8; line-height: 1.85; text-align: start; font-weight: 400; margin-top: 2px; }
 
 /* ------------------------------ الهيكل ------------------------------ */
 .shell { display: grid; grid-template-columns: 262px 1fr; min-height: 100vh; }
