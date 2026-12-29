@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم — تكنو ستور</title>
+<meta name="description" content="لوحة تحكم نموذج متجر تكنو ستور: إحصاءات، طلبات، منتجات، ونواقص المخزون.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07080A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314120F'/%3E%3Cpath d='M37 8 21 36h10l-3 20 19-30H33z' fill='%23F7F5F0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261229a">
+<link rel="stylesheet" href="admin.css?v=20261229a">
+<link rel="stylesheet" href="theme.css?v=20261229a">
+<script src="themes.js?v=20261229a"></script>
+<link rel="manifest" href="manifest-admin.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body class="adm">
+
+<header class="hdr adm-hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html" aria-label="تكنو ستور — المتجر">
+      <span class="brand-mark" aria-hidden="true" data-icon="bolt"></span>
+      <span class="brand-txt">
+        <b data-brand-name>تكنو ستور</b>
+        <i>لوحة التحكم</i>
+      </span>
+    </a>
+    <div class="adm-hdr-act">
+      <div class="adm-user">
+        <button type="button" class="whoami" id="whoami" hidden aria-haspopup="menu" aria-expanded="false" aria-label="قائمة المالك"></button>
+        <div class="adm-menu" id="userMenu" role="menu" aria-labelledby="whoami" hidden>
+          <div class="adm-menu-who">
+            <b id="userMenuName">المالك</b>
+            <span id="userMenuMail" dir="ltr"></span>
+          </div>
+          <button type="button" class="adm-menu-item" id="menuTeam" role="menuitem">
+            <span data-icon="users" aria-hidden="true"></span><span>الفريق والصلاحيات</span>
+          </button>
+          <button type="button" class="adm-menu-item is-out" id="signOutBtn" role="menuitem">
+            <span data-icon="arrow" aria-hidden="true"></span><span>خروج</span>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="installBtn" aria-label="تنزيل التطبيق" title="تنزيل التطبيق" data-icon="download"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap adm-main" id="main">
+
+  <section class="gate" id="gate" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <span class="gate-mark" aria-hidden="true" data-icon="lock"></span>
+      <h1 id="gateTitle">لوحة تحكم المتجر</h1>
+      <p class="gate-sub" id="gateSub">أدخل بريدك الإلكتروني وكلمة المرور للدخول.</p>
+      <form id="gateForm" novalidate>
+        <label class="gate-lbl" for="authEmail">البريد الإلكتروني</label>
+        <input id="authEmail" class="gate-in" type="email" dir="ltr" autocomplete="username" inputmode="email" placeholder="name@shop.ma" aria-describedby="gateErr">
+        <label class="gate-lbl" for="authPass">كلمة المرور</label>
+        <input id="authPass" class="gate-in" type="password" autocomplete="current-password" placeholder="••••••" aria-describedby="gateErr">
+        <div id="authPass2Wrap" hidden>
+          <label class="gate-lbl" for="authPass2">تأكيد كلمة المرور</label>
+          <input id="authPass2" class="gate-in" type="password" autocomplete="new-password" placeholder="••••••">
+        </div>
+        <p class="gate-err" id="gateErr" hidden></p>
+        <button class="btn btn-primary btn-block" type="submit" id="gateSubmit">دخول</button>
+      </form>
+      <p class="gate-hint" id="gateHint" hidden>الدخول ببريد إلكتروني وكلمة مرور. من نسيت كلمته، يعيدها له المدير.</p>
+    </div>
+  </section>
+
+  <section id="panel" hidden aria-labelledby="tabStats">
+
+    <div class="adm-bar">
+      <div class="adm-tabs-lens lens-host" data-lens=".adm-tabs" data-lens-active='.adm-tab[aria-selected="true"]' data-lens-mag="1.08">
+      <div class="adm-tabs" role="tablist" aria-label="أقسام اللوحة">
+        <button type="button" class="adm-tab is-on" id="tabStats" role="tab" aria-selected="true" aria-controls="viewStats" data-tab="stats">
+          <span class="tb-ico" data-icon="chart" aria-hidden="true"></span>
+          <span class="tb-t">الإحصاءات</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabOrders" role="tab" aria-selected="false" aria-controls="viewOrders" data-tab="orders">
+          <span class="tb-ico" data-icon="bag" aria-hidden="true"></span>
+          <span class="tb-t">الطلبات</span>
+          <span class="tb-badge" id="badgeOrders" hidden>0</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabSales" role="tab" aria-selected="false" aria-controls="viewSales" data-tab="sales">
+          <span class="tb-ico" data-icon="chart" aria-hidden="true"></span>
+          <span class="tb-t">المبيعات</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabInstallments" role="tab" aria-selected="false" aria-controls="viewInstallments" data-tab="installments">
+          <span class="tb-ico" data-icon="wallet" aria-hidden="true"></span>
+          <span class="tb-t">الديون</span>
+          <span class="tb-badge warn" id="badgeInst" hidden>0</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabProducts" role="tab" aria-selected="false" aria-controls="viewProducts" data-tab="products">
+          <span class="tb-ico" data-icon="box" aria-hidden="true"></span>
+          <span class="tb-t">المنتجات</span>
+          <span class="tb-count" id="countProducts">0</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabCustomers" role="tab" aria-selected="false" aria-controls="viewCustomers" data-tab="customers">
+          <span class="tb-ico" data-icon="user" aria-hidden="true"></span>
+          <span class="tb-t">العملاء</span>
+          <span class="tb-count" id="countCustomers">0</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabCodes" role="tab" aria-selected="false" aria-controls="viewCodes" data-tab="codes">
+          <span class="tb-ico" data-icon="copy" aria-hidden="true"></span>
+          <span class="tb-t">الخصومات</span>
+          <span class="tb-badge warn" id="badgeCodes" hidden>0</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabTeam" role="tab" aria-selected="false" aria-controls="viewTeam" data-tab="team">
+          <span class="tb-ico" data-icon="users" aria-hidden="true"></span>
+          <span class="tb-t">الفريق</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabDesign" role="tab" aria-selected="false" aria-controls="viewDesign" data-tab="design">
+          <span class="tb-ico" data-icon="image" aria-hidden="true"></span>
+          <span class="tb-t">الديزاين</span>
+        </button>
+        <button type="button" class="adm-tab" id="tabSettings" role="tab" aria-selected="false" aria-controls="viewSettings" data-tab="settings">
+          <span class="tb-ico" data-icon="sliders" aria-hidden="true"></span>
+          <span class="tb-t">الإعدادات</span>
+        </button>
+      </div></div>
+      <div class="adm-flash" id="admFlash" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <!-- ============ statistics ============ -->
+    <div class="adm-view" id="viewStats" role="tabpanel" aria-labelledby="tabStats">
+      <div class="period-row" id="periodRow" role="group" aria-label="مدة الإحصاءات" data-lens data-lens-active=".period-btn.is-on" data-lens-mag="1.08">
+        <button type="button" class="period-btn" data-period="today">اليوم</button>
+        <button type="button" class="period-btn is-on" data-period="week">آخر 7 أيام</button>
+        <button type="button" class="period-btn" data-period="month">هذا الشهر</button>
+      </div>
+
+      <div class="stat-hero">
+        <div class="stat-hero-top">
+          <span class="stat-hero-lbl">قيمة الطلبات</span>
+          <span class="stat-hero-per" id="heroPeriod">آخر 7 أيام</span>
+        </div>
+        <b class="stat-hero-num" id="statValue">0 <i>د.م</i></b>
+        <p class="stat-hero-sub" id="statValueSub">لا توجد طلبات في هذه المدة</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat">
+          <b id="statToday">0</b>
+          <span>طلبات اليوم</span>
+        </div>
+        <div class="stat">
+          <b id="statWeek">0</b>
+          <span>طلبات آخر 7 أيام</span>
+        </div>
+        <div class="stat">
+          <b id="statAvg">0</b>
+          <span>متوسط الطلب (د.م)</span>
+        </div>
+        <div class="stat">
+          <b id="statAll">0</b>
+          <span>كل الطلبات</span>
+        </div>
+      </div>
+
+      <div class="tools-row">
+        <button type="button" class="mini" id="reportBtn">
+          <span data-icon="chart" aria-hidden="true"></span><span>تصدير تقرير المدة (CSV)</span>
+        </button>
+      </div>
+
+      <div class="stat-grid two">
+        <button type="button" class="stat tap" id="statProdCard" data-goto="products">
+          <b id="statProducts">0</b>
+          <span>منتجات في المتجر</span>
+        </button>
+        <button type="button" class="stat tap" id="statOosCard" data-goto="products" data-stock="out">
+          <b id="statOos" class="is-bad">0</b>
+          <span>منتجات نفدت من المخزون</span>
+        </button>
+      </div>
+
+      <div class="stat-grid two">
+        <div class="stat" id="statProfitCard">
+          <b id="statProfit">0 <i>د.م</i></b>
+          <span id="statProfitLbl">صافي الربح في المدة</span>
+        </div>
+        <button type="button" class="stat tap" id="statDebtCard" data-goto="installments">
+          <b id="statDebt">0 <i>د.م</i></b>
+          <span id="statDebtN">لا توجد ديون بعد</span>
+        </button>
+      </div>
+
+      <section class="card-blk" aria-labelledby="chartTitle">
+        <div class="blk-head">
+          <h2 id="chartTitle">الطلبات في آخر 7 أيام</h2>
+          <span class="blk-sub" id="chartSub">عدد الطلبات في اليوم</span>
+        </div>
+        <div class="chart" id="chart" role="img" aria-label="رسم بياني لعدد الطلبات في آخر سبعة أيام"></div>
+      </section>
+
+      <section class="card-blk" aria-labelledby="topTitle">
+        <div class="blk-head">
+          <h2 id="topTitle">الأكثر مبيعًا</h2>
+          <span class="blk-sub" id="topSub">حسب الكمية المطلوبة</span>
+        </div>
+        <div class="top-list" id="topList"></div>
+      </section>
+
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>الطلبات والتعديلات تُحفظ على هذا الجهاز وحده. النسخة الحقيقية تحفظ في قاعدة بيانات وتظهر لكل الأجهزة.</span>
+      </p>
+    </div>
+
+    <!-- ============ orders ============ -->
+    <div class="adm-view" id="viewOrders" role="tabpanel" aria-labelledby="tabOrders" hidden>
+      <div class="search-box">
+        <span data-icon="search" aria-hidden="true"></span>
+        <input id="orderQ" type="search" placeholder="ابحث بالاسم، الهاتف، رقم الطلب، المنتج أو العنوان" aria-label="البحث في الطلبات" autocomplete="off">
+      </div>
+
+      <div class="chips" id="orderFilters" role="group" aria-label="تصفية الطلبات" data-lens data-lens-active=".chip-f.is-on" data-lens-mag="1.08">
+        <button type="button" class="chip-f is-on" data-f="all">الكل <i id="cAll">0</i></button>
+        <button type="button" class="chip-f" data-f="new">جديد <i id="cNew">0</i></button>
+        <button type="button" class="chip-f" data-f="way">في الطريق <i id="cWay">0</i></button>
+        <button type="button" class="chip-f" data-f="done">تم الاستلام <i id="cDone">0</i></button>
+        <button type="button" class="chip-f" data-f="cancel">ملغاة <i id="cCancel">0</i></button>
+      </div>
+
+      <p class="adm-note small">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>هذه الطلبات مسجّلة على هذا المتصفح وحده: كل طلبية تُنشأ من المتجر على نفس الجهاز تظهر هنا. تغيير الحالة لا يُرسل شيئًا للزبون.</span>
+      </p>
+
+      <div class="orders" id="ordersList" aria-live="polite"></div>
+    </div>
+
+    <!-- ============ products ============ -->
+    <div class="adm-view" id="viewProducts" role="tabpanel" aria-labelledby="tabProducts" hidden>
+      <div class="search-box">
+        <span data-icon="search" aria-hidden="true"></span>
+        <input id="prodQ" type="search" placeholder="ابحث باسم المنتج" aria-label="البحث في المنتجات" autocomplete="off">
+      </div>
+
+      <div class="stock-strip">
+        <div class="stock-total"><b id="prodUnits">0</b><span>قطعة في المخزون</span></div>
+        <div class="chips" id="prodStockChips" role="group" aria-label="تصفية المخزون" data-lens data-lens-active=".chip-f.is-on" data-lens-mag="1.06"></div>
+      </div>
+
+      <div class="row-filters">
+        <label class="field-inline">
+          <span>القسم</span>
+          <select id="prodCat"><option value="">كل الأقسام</option></select>
+        </label>
+        <label class="field-inline">
+          <span>ترتيب</span>
+          <select id="prodSort">
+            <option value="featured">المقترح</option>
+            <option value="name">الاسم</option>
+            <option value="price-asc">السعر: الأقل</option>
+            <option value="price-desc">السعر: الأعلى</option>
+            <option value="stock-asc">المخزون: الأقل</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="list-head">
+        <p class="sub" id="prodCount"></p>
+        <button type="button" class="btn btn-primary btn-add" id="addBtn">
+          <span data-icon="plus" aria-hidden="true"></span>
+          <span>منتج جديد</span>
+        </button>
+      </div>
+
+      <div class="tools-row">
+        <button type="button" class="mini" id="importBtn">
+          <span data-icon="box" aria-hidden="true"></span><span>استيراد من Excel / CSV</span>
+        </button>
+        <button type="button" class="mini" id="bulkBtn">
+          <span data-icon="chart" aria-hidden="true"></span><span>تغيير جماعي للأسعار</span>
+        </button>
+        <button type="button" class="mini" id="bundleBtn">
+          <span data-icon="box" aria-hidden="true"></span><span>عرض حزمة</span>
+        </button>
+        <button type="button" class="mini" id="bulkUndo" hidden>
+          <span data-icon="refresh" aria-hidden="true"></span><span>تراجع عن تغيير الأسعار</span>
+        </button>
+      </div>
+
+      <div class="plist" id="prodList" aria-live="polite"></div>
+      <h2 class="sec-t" id="bundleTitle">حزم العروض</h2>
+      <div class="plist" id="bundleList"></div>
+
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>الكمية أمام كل منتج هي ما بقي فعلًا، وتُزاد وتُنقص من سطر المنتج نفسه. بيع المنتج أو تسليم طلب ينقصها. الضمان وثمن الشراء من بطاقة المنتج.</span>
+      </p>
+
+      <div class="adm-foot">
+        <button class="link-btn" id="exportBtn" type="button">
+          <span data-icon="copy" aria-hidden="true"></span>
+          <span>تصدير نسخة احتياطية (منتجات وطلبات)</span>
+        </button>
+        <button class="link-btn" id="resetBtn" type="button">
+          <span data-icon="refresh" aria-hidden="true"></span>
+          <span>استعادة منتجات النموذج الأصلية</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============ customers ============ -->
+    <div class="adm-view" id="viewCustomers" role="tabpanel" aria-labelledby="tabCustomers" hidden>
+      <div class="search-box">
+        <span data-icon="search" aria-hidden="true"></span>
+        <input id="custQ" type="search" placeholder="ابحث بالاسم أو رقم الهاتف" aria-label="البحث في العملاء" autocomplete="off">
+      </div>
+      <div class="list-head"><p class="sub" id="custCount"></p></div>
+      <div class="plist" id="custList" aria-live="polite"></div>
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>هذه القائمة مبنية من الطلبات المحفوظة على هذا الجهاز، مجمّعة حسب رقم الهاتف. زر واتساب يفتح محادثة مع العميل من نفس الجهاز.</span>
+      </p>
+    </div>
+
+    <!-- ============ discount codes ============ -->
+    <div class="adm-view" id="viewCodes" role="tabpanel" aria-labelledby="tabCodes" hidden>
+      <form class="card-blk code-form" id="codeForm" novalidate>
+        <div class="blk-head"><h2>رمز خصم جديد</h2><span class="blk-sub">يُطبَّق في سلة المتجر</span></div>
+        <div class="row2">
+          <div class="fld">
+            <label for="cCode">الرمز</label>
+            <input id="cCode" placeholder="مثال: TISSA10" autocomplete="off" dir="ltr">
+          </div>
+          <div class="fld">
+            <label for="cType">نوع الخصم</label>
+            <select id="cType">
+              <option value="percent">نسبة مئوية %</option>
+              <option value="amount">مبلغ ثابت (د.م)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="fld">
+            <label for="cVal">القيمة</label>
+            <input id="cVal" type="number" inputmode="numeric" min="1" step="1" placeholder="10">
+          </div>
+          <div class="fld">
+            <label for="cMin">أدنى مجموع (اختياري)</label>
+            <input id="cMin" type="number" inputmode="numeric" min="0" step="1" placeholder="بدون حد">
+          </div>
+        </div>
+        <p class="modal-err" id="codeErr" hidden></p>
+        <button class="btn btn-primary btn-block" type="submit">إضافة الرمز</button>
+      </form>
+
+      <div class="plist" id="codeList" aria-live="polite"></div>
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>الرموز تُحفظ على هذا الجهاز، ويقرأها المتجر من نفس المتصفح. الرمز الموقوف لا يُقبل في السلة.</span>
+      </p>
+    </div>
+
+    <!-- ============ sales + profit ============ -->
+    <div class="adm-view" id="viewSales" role="tabpanel" aria-labelledby="tabSales" hidden>
+      <div class="period-row four" id="salesPeriod" role="group" aria-label="مدة المبيعات" data-lens data-lens-active=".period-btn.is-on" data-lens-mag="1.08">
+        <button type="button" class="period-btn" data-sp="today">اليوم</button>
+        <button type="button" class="period-btn is-on" data-sp="week">آخر 7 أيام</button>
+        <button type="button" class="period-btn" data-sp="month">هذا الشهر</button>
+        <button type="button" class="period-btn" data-sp="custom">مدة</button>
+      </div>
+
+      <div class="row2" id="salesCustom" hidden>
+        <div class="fld"><label for="salesFrom">من</label><input id="salesFrom" type="date" dir="ltr"></div>
+        <div class="fld"><label for="salesTo">إلى</label><input id="salesTo" type="date" dir="ltr"></div>
+      </div>
+
+      <div class="stat-hero">
+        <div class="stat-hero-top">
+          <span class="stat-hero-lbl">إجمالي المبيعات</span>
+          <span class="stat-hero-per" id="salesPer">آخر 7 أيام</span>
+        </div>
+        <b class="stat-hero-num" id="salesRevenue">0 <i>د.م</i></b>
+        <p class="stat-hero-sub" id="salesCost">التكلفة 0 د.م</p>
+      </div>
+
+      <div class="stat-grid three">
+        <div class="stat" id="salesProfitCard">
+          <b id="salesProfit">0 <i>د.م</i></b>
+          <span>صافي الربح</span>
+        </div>
+        <div class="stat">
+          <b id="salesCount">0</b>
+          <span>عمليات بيع</span>
+        </div>
+        <div class="stat">
+          <b id="salesAvg">0</b>
+          <span>متوسط البيع (د.م)</span>
+        </div>
+      </div>
+
+      <p class="adm-note small" id="salesNote" hidden></p>
+
+      <div class="tools-row">
+        <button type="button" class="mini" id="saleBtn">
+          <span data-icon="plus" aria-hidden="true"></span><span>بيع سريع في المحل</span>
+        </button>
+      </div>
+
+      <div class="chips" id="salesFilters" role="group" aria-label="نوع البيع" data-lens data-lens-active=".chip-f.is-on" data-lens-mag="1.08"></div>
+      <div class="list-head"><p class="sub" id="salesCount2"></p></div>
+      <div class="sales" id="salesList" aria-live="polite"></div>
+
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>تدخل الطلبية هنا عندما تصير حالتها «تم الاستلام»، ويدخل بيع التقسيط بتاريخه، وبيع المحل مباشرة. الربح = الثمن ناقص ثمن الشراء المسجّل في المخزون.</span>
+      </p>
+    </div>
+
+    <!-- ============ installment sales ============ -->
+    <div class="adm-view" id="viewInstallments" role="tabpanel" aria-labelledby="tabInstallments" hidden>
+      <div class="stat-hero debt-hero">
+        <div class="stat-hero-top">
+          <span class="stat-hero-lbl">المبلغ المتبقي على الزبناء</span>
+          <span class="stat-hero-per" id="instDueSub">لا يوجد أي دين مسجّل</span>
+        </div>
+        <b class="stat-hero-num" id="instDue">0 <i>د.م</i></b>
+        <div class="debt-hero-stats">
+          <div><b id="instOpen">0</b><span>بيع غير مكتمل</span></div>
+          <div><b id="instCust">0</b><span>عميل عليه دين</span></div>
+        </div>
+      </div>
+
+      <div class="tools-row">
+        <button type="button" class="mini" id="instBtn">
+          <span data-icon="plus" aria-hidden="true"></span><span>بيع بالتقسيط</span>
+        </button>
+      </div>
+
+      <div class="search-box">
+        <span data-icon="search" aria-hidden="true"></span>
+        <input id="instQ" type="search" placeholder="ابحث بالاسم أو رقم الهاتف" aria-label="البحث في الديون" autocomplete="off">
+      </div>
+
+      <div class="chips" id="instFilters" role="group" aria-label="تصفية الديون" data-lens data-lens-active=".chip-f.is-on" data-lens-mag="1.08"></div>
+      <div class="list-head"><p class="sub" id="instCount"></p></div>
+      <div class="debts" id="instList" aria-live="polite"></div>
+
+      <p class="adm-note">
+        <span data-icon="info" aria-hidden="true"></span>
+        <span>الأقدم أولًا: من عليه دين منذ مدة يظهر في الأعلى. «فاتورة» تُخرج وصلًا فيه المجموع والمدفوع والباقي.</span>
+      </p>
+    </div>
+
+    <!-- ============ team and permissions ============ -->
+    <div class="adm-view" id="viewTeam" role="tabpanel" aria-labelledby="tabTeam" hidden>
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="lock" aria-hidden="true"></span>
+          <div>
+            <b>حساب المدير</b>
+            <p>البريد: <b class="ltr" id="ownerEmailNow">—</b> — هذا الحساب يفتح كل شيء.</p>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="fld">
+            <label for="ownPassNow">كلمة المرور الحالية</label>
+            <input id="ownPassNow" type="password" autocomplete="current-password">
+          </div>
+          <div class="fld">
+            <label for="ownPassNew">كلمة المرور الجديدة</label>
+            <input id="ownPassNew" type="password" autocomplete="new-password">
+          </div>
+        </div>
+        <p class="modal-err" id="ownPassErr" hidden></p>
+        <div class="team-acts owner-acts">
+          <span class="team-last" id="ownerLastSeen"></span>
+          <button class="btn btn-primary" type="button" id="ownPassSave">تغيير كلمة المرور</button>
+        </div>
+      </div>
+
+      <div class="list-head">
+        <p class="sub">المستخدمون والصلاحيات</p>
+        <button type="button" class="btn btn-primary btn-add" id="userAddBtn">
+          <span data-icon="plus" aria-hidden="true"></span>
+          <span>مستخدم جديد</span>
+        </button>
+      </div>
+
+      <div class="plist" id="teamList" aria-live="polite"></div>
+
+      <p class="adm-note">
+        <span data-icon="alert" aria-hidden="true"></span>
+        <span>بصراحة: هذه اللوحة ملفات ثابتة على الجهاز، فالحساب هنا قفل على الباب لا حساب على سيرفر. كلمة المرور لا تُحفظ كما تُكتب، بل بصمة مشفّرة (PBKDF2-SHA256) بملح عشوائي، ولكن من يفتح هذا المتصفح يستطيع قراءة بيانات المحل بأدواته. الصلاحيات هنا تحدد ما يظهر ويعمل في الشاشة، وتصبح حقيقية يوم تنتقل البيانات إلى قاعدة بيانات.</span>
+      </p>
+      <div class="log-card">
+        <div class="log-head"><b>سجل النشاط</b><span id="logRange">لا حركة بعد</span></div>
+        <div class="log-filters">
+          <select id="logWho" aria-label="تصفية بالعضو"><option value="">كل الأعضاء</option></select>
+          <select id="logDay" aria-label="تصفية باليوم"><option value="">كل الأيام</option></select>
+          <button type="button" class="mini" id="logClear">الكل</button>
+        </div>
+        <div id="teamLog" aria-live="polite"></div>
+        <p class="hint">كل تعديل في اللوحة يُكتب هنا بالاسم والوقت، مع القيمة قبل وبعد حيث ينفع. يُحفظ آخر 300 حدث على هذا الجهاز فقط.</p>
+      </div>
+
+    </div>
+
+    <!-- ============ settings ============ -->
+    <div class="adm-view" id="viewDesign" role="tabpanel" aria-labelledby="tabDesign" hidden>
+      <div class="blk-head"><h2>شكل المتجر</h2><span class="blk-sub">الزبون يختار الشكل واللون من هنا</span></div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="image" aria-hidden="true"></span>
+          <div>
+            <b>الديزاين</b>
+            <p>نفس ديزاينات المعرض: نفس الألوان والخط والاستدارة. اختر واحدًا فيتغيّر المتجر كله في الحين، ويبقى محفوظًا في هذا الجهاز.</p>
+          </div>
+        </div>
+        <div class="dz-top">
+          <div class="dz-now" id="dzNow"></div>
+          <span class="dz-spacer"></span>
+          <a class="dz-link" href="../designs/" target="_blank" rel="noopener">المعرض ↗</a>
+          <a class="dz-link" href="index.html" target="_blank" rel="noopener">معاينة المتجر ↗</a>
+        </div>
+        <div class="dz-filters" id="dzFilters" role="group" aria-label="أقسام الديزاينات"></div>
+        <div class="dz-grid" id="dzGrid"></div>
+      </div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="sliders" aria-hidden="true"></span>
+          <div>
+            <b>تخصيص فوق الديزاين</b>
+            <p>لمسة على اللون أو الزوايا أو الخط. كل ما تغيّره هنا يُضاف إلى الديزاين المختار، وزر الإرجاع يرجعك إلى الأصل.</p>
+          </div>
+        </div>
+
+        <div class="dz-ctl">
+          <span class="dz-ctl-l">لون الأزرار</span>
+          <div class="dz-accent-grid" id="dzAccents"></div>
+          <input type="color" class="dz-color" id="dzColor" aria-label="لون مخصص">
+        </div>
+
+        <div class="dz-ctl">
+          <span class="dz-ctl-l">استدارة الزوايا</span>
+          <input type="range" class="dz-range" id="dzRadius" min="0" max="24" step="1" aria-label="استدارة الزوايا">
+          <span class="dz-ctl-v" id="dzRadiusV">16px</span>
+        </div>
+
+        <div class="dz-ctl">
+          <span class="dz-ctl-l">الخط</span>
+          <div class="dz-seg" id="dzFonts" role="group" aria-label="الخط">
+            <button type="button" data-dzf2="sans">كايرو</button>
+            <button type="button" data-dzf2="display">ريم كوفي</button>
+            <button type="button" data-dzf2="serif">أميري</button>
+            <button type="button" data-dzf2="tech">المراعي</button>
+          </div>
+        </div>
+
+        <div class="dz-ctl">
+          <span class="dz-ctl-l">الخلفية</span>
+          <div class="dz-seg" id="dzBgs" role="group" aria-label="الخلفية">
+            <button type="button" data-dzb="auto">كما في الديزاين</button>
+            <button type="button" data-dzb="light">فاتحة</button>
+            <button type="button" data-dzb="dark">غامقة</button>
+          </div>
+          <span class="dz-spacer"></span>
+          <button class="btn" type="button" id="dzReset">إرجاع الديزاين الأصلي</button>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="bag" aria-hidden="true"></span>
+          <div>
+            <b>بيانات المتجر</b>
+            <p>الاسم الذي يظهر في الواجهة، والمدينة تحته، ورقم واتساب الذي تصل إليه الطلبات.</p>
+          </div>
+        </div>
+        <div class="dz-ident">
+          <div class="fld"><label for="dzName">اسم المتجر</label><input id="dzName" type="text" maxlength="40" placeholder="تكنو ستور"></div>
+          <div class="fld"><label for="dzCity">المدينة أو السطر الثاني</label><input id="dzCity" type="text" maxlength="40" placeholder="بني ملال"></div>
+          <div class="fld"><label for="dzWa">رقم واتساب الطلبات</label><input id="dzWa" type="tel" dir="ltr" inputmode="tel" placeholder="0635070498"></div>
+        </div>
+        <div class="dz-actions">
+          <button class="btn btn-primary" type="button" id="dzSaveIdent">حفظ البيانات</button>
+        </div>
+        <p class="dz-note" id="dzIdentHint">الرقم محليًا (06…) أو دوليًا (+212…). تُفتح رسالة الطلب على هذا الرقم، ويُعرَض على الزبون قبل الإرسال.</p>
+      </div>
+    </div>
+
+    <div class="adm-view" id="viewSettings" role="tabpanel" aria-labelledby="tabSettings" hidden>
+      <div class="blk-head"><h2>إعدادات المتجر</h2><span class="blk-sub">تُطبَّق على واجهة المتجر</span></div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="lock" aria-hidden="true"></span>
+          <div>
+            <b>إغلاق المتجر مؤقتًا</b>
+            <p>يوقف استقبال الطلبات وإتمام الشراء في المتجر، ويظهر للزوار إشعار أن المتجر مغلق مؤقتًا. تبقى المنتجات معروضة للتصفّح، وتبقى اللوحة تعمل كالمعتاد.</p>
+          </div>
+        </div>
+        <div class="set-row set-switch-row">
+          <span class="set-switch-lbl" id="storeOpenLbl">المتجر مفتوح</span>
+          <button type="button" class="switch" id="storeOpenToggle" role="switch" aria-checked="false" aria-label="إغلاق المتجر مؤقتًا"><span></span></button>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="bell" aria-hidden="true"></span>
+          <div>
+            <b>تنبيهات المخزون والطلبات</b>
+            <p>تنبيه صوتي واهتزاز عند وصول طلبية جديدة. يعمل ما دامت اللوحة مفتوحة على هذا الجهاز.</p>
+          </div>
+        </div>
+        <div class="set-row set-switch-row">
+          <span class="set-switch-lbl" id="soundStateLbl">مُفعّل</span>
+          <button type="button" class="switch" id="soundToggle" role="switch" aria-checked="true" aria-label="تنبيهات المخزون والطلبات"><span></span></button>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="bag" aria-hidden="true"></span>
+          <div>
+            <b>الشحن المجاني</b>
+            <p>المبلغ الذي يبدأ منه الشحن المجاني في سلة الطلب. يمتلئ الشريط مع كل منتج تضيفه، وكل سلة جديدة تبدأ من الصفر.</p>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="fld">
+            <label for="setShipFree">المبلغ (د.م)</label>
+            <input id="setShipFree" type="number" inputmode="numeric" min="0" step="500" placeholder="15000">
+          </div>
+          <button class="btn btn-primary" type="button" id="setShipSave">حفظ</button>
+        </div>
+        <p class="hint" id="setShipHint"></p>
+      </div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="box" aria-hidden="true"></span>
+          <div>
+            <b>ثمن الجملة</b>
+            <p>يُضبط لكل منتج من نافذة «تعديل المنتج»: الشرائح، وثمن كل شريحة، وإمكانية إيقافها لهذا المنتج.</p>
+          </div>
+        </div>
+        <ul class="set-list">
+          <li>الشرائح الافتراضية: 30–49، 50–99، 100 وفوق.</li>
+          <li>الثمن الافتراضي: 80% و76% و72% من ثمن المنتج.</li>
+          <li>منتج بلا شرائح خاصة به يستعمل هذه القيم تلقائيًا.</li>
+        </ul>
+      </div>
+
+      <div class="set-card">
+        <div class="set-head">
+          <span class="set-ico" data-icon="lock" aria-hidden="true"></span>
+          <div>
+            <b>البيانات والعمل بلا إنترنت</b>
+            <p>كل ما في اللوحة محفوظ في هذا المتصفح وحده. بعد أول فتح تُخزَّن اللوحة على الجهاز، فتفتح بلا إنترنت؛ لكن البيانات لا تنتقل بين الأجهزة.</p>
+          </div>
+        </div>
+        <ul class="set-list">
+          <li>نسخة احتياطية: زر التصدير أسفل قسم «المنتجات».</li>
+          <li>مسح بيانات المتصفح يمسح الطلبات والمبيعات معها.</li>
+          <li>العمل من أكثر من جهاز على نفس البيانات يحتاج قاعدة بيانات، لا ملفات ثابتة.</li>
+        </ul>
+      </div>
+
+</div>
+    </div>
+
+  </section>
+
+</main>
+
+<div class="adm-alert" id="alertBar" role="status" aria-live="polite" hidden>
+  <span data-icon="bell" aria-hidden="true"></span>
+  <span id="alertTxt">وصلت طلبية جديدة</span>
+  <span class="adm-alert-go">عرض</span>
+</div>
+
+<div class="adm-modal" id="modal" hidden>
+  <div class="adm-modal-scrim" data-close-modal></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <header class="adm-modal-head">
+      <h2 id="mTitle">منتج جديد</h2>
+      <button type="button" class="icon-btn" data-close-modal aria-label="إغلاق" data-icon="close"></button>
+    </header>
+
+    <form id="pForm" class="adm-form" novalidate>
+      <div class="photo">
+        <button class="photo-prev" type="button" id="photoPrev" aria-label="تغيير صورة المنتج">
+          <img id="photoImg" alt="صورة المنتج" width="200" height="200">
+          <span class="photo-edit"><span data-icon="image" aria-hidden="true"></span><span>تغيير</span></span>
+        </button>
+        <div class="photo-side">
+          <input type="file" id="photoFile" accept="image/*" hidden>
+          <button class="btn btn-ghost btn-sm" type="button" id="photoPick">
+            <span data-icon="phone" aria-hidden="true"></span>
+            <span>صورة من الهاتف</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" type="button" id="photoLibBtn" aria-expanded="false">
+            <span data-icon="box" aria-hidden="true"></span>
+            <span>من صور المتجر</span>
+          </button>
+          <button class="btn btn-ghost btn-sm st-open" type="button" id="photoStudio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M18.5 15.5 19.4 18l2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9.9-2.5Z"/></svg>
+            <span>صورة المنتج</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="hint st-open-hint">«صورة المنتج» تعزل السلعة عن خلفيتها، تقصّها 1:1، وتحسّن ضوءها — ولكل صورة في «صور المنتج» الزر نفسه.</p>
+
+      <div class="photo-lib" id="photoLib" hidden></div>
+
+      <div class="fld">
+        <label>صور المنتج</label>
+        <div class="gal-edit" id="galEdit"></div>
+        <div class="gal-acts">
+          <input type="file" id="galFiles" accept="image/*" multiple hidden>
+          <button type="button" class="btn btn-ghost btn-sm" id="galAdd">
+            <span data-icon="phone" aria-hidden="true"></span><span>صور من الهاتف</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="galLibBtn">
+            <span data-icon="box" aria-hidden="true"></span><span>من صور المتجر</span>
+          </button>
+        </div>
+        <p class="hint" id="galHint"></p>
+      </div>
+
+      <div class="fld">
+        <label for="fName">اسم المنتج <span class="req">*</span></label>
+        <input id="fName" placeholder="مثال: شاحن USB-C 20 واط" autocomplete="off">
+      </div>
+
+      <div class="row2">
+        <div class="fld">
+          <label for="fCat">القسم</label>
+          <select id="fCat"></select>
+        </div>
+        <div class="fld">
+          <label for="fNewCat">قسم جديد</label>
+          <input id="fNewCat" placeholder="اكتب اسم قسم جديد" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="fld">
+        <label for="fBrand">الماركة (اختياري)</label>
+        <input id="fBrand" placeholder="مثال: نوكيا" autocomplete="off">
+      </div>
+
+      <div class="row2">
+        <div class="fld">
+          <label for="fPrice">السعر (د.م) <span class="req">*</span></label>
+          <input id="fPrice" type="number" inputmode="numeric" min="0" step="1" placeholder="199">
+        </div>
+        <div class="fld">
+          <label for="fOld">شارة العرض: السعر قبل التخفيض</label>
+          <input id="fOld" type="number" inputmode="numeric" min="0" step="1" placeholder="بدون شارة">
+        </div>
+      </div>
+      <p class="hint">اترك «السعر قبل التخفيض» فارغًا فلا تظهر شارة «عرض».</p>
+
+      <div class="fld">
+        <label for="fWarranty">الضمان (اختياري)</label>
+        <div class="war-chips" id="warChips" role="group" aria-label="مدد ضمان جاهزة" data-lens data-lens-active=".chip-f.is-on" data-lens-mag="1.06">
+          <button type="button" class="chip-f" data-war="أسبوع">أسبوع</button>
+          <button type="button" class="chip-f" data-war="أسبوعان">أسبوعان</button>
+          <button type="button" class="chip-f" data-war="شهر">شهر</button>
+          <button type="button" class="chip-f" data-war="6 أشهر">6 أشهر</button>
+          <button type="button" class="chip-f" data-war="سنة">سنة</button>
+        </div>
+        <input id="fWarranty" placeholder="أو اكتب مدة أخرى، مثل 18 شهرًا" autocomplete="off">
+        <span class="hint">تظهر مدة الضمان على بطاقة المنتج في شاشة المخزون.</span>
+      </div>
+
+      <div class="fld">
+        <label for="fCost">ثمن الشراء للقطعة (د.م) — اختياري</label>
+        <input id="fCost" type="number" inputmode="numeric" min="0" step="1" placeholder="يُحسب به الربح، لا يظهر في المتجر">
+      </div>
+      <p class="hint">ثمن الشراء لا يراه الزبون. بدونه يبقى ربح هذا المنتج غير معروف في تقرير المبيعات.</p>
+
+      <div class="tier-box" id="tierBox">
+        <div class="tier-box-head">
+          <div>
+            <b>ثمن الجملة</b>
+            <p>ثمن مختلف حسب الكمية، يظهر في بطاقة المنتج وصفحة المنتج والسلة.</p>
+          </div>
+          <label class="sw">
+            <input type="checkbox" id="fTiersOn" checked>
+            <span class="sw-ui" aria-hidden="true"></span>
+            <span class="sw-t" id="tierSwTxt">شغّال</span>
+          </label>
+        </div>
+        <div class="tier-rows" id="tierRows"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="tierAdd">
+          <span data-icon="plus" aria-hidden="true"></span><span>إضافة شريحة</span>
+        </button>
+        <p class="hint" id="tierHint"></p>
+      </div>
+
+      <div class="row2">
+        <div class="fld">
+          <label for="fStock">المخزون (0 = سال)</label>
+          <input id="fStock" type="number" inputmode="numeric" min="0" step="1" placeholder="60">
+        </div>
+        <div class="fld">
+          <label for="fMin">حد أدنى للطلب</label>
+          <input id="fMin" type="number" inputmode="numeric" min="1" step="1" placeholder="30">
+        </div>
+      </div>
+
+      <div class="fld">
+        <label for="fDesc">وصف قصير (اختياري)</label>
+        <textarea id="fDesc" placeholder="سطر أو سطران يظهران في صفحة المنتج"></textarea>
+      </div>
+
+      <div class="fld">
+        <label for="fSpecs">المواصفات (سطر لكل مواصفة)</label>
+        <textarea id="fSpecs" placeholder="شاشة ملوّنة 1.8 بوصة&#10;بطارية تدوم طويلًا"></textarea>
+      </div>
+      <p class="hint">تُعرض هذه الأسطر في صفحة المنتج في المتجر، سطرًا سطرًا.</p>
+
+      <p class="hint" id="minHint"></p>
+      <p class="modal-err" id="formErr" hidden></p>
+
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="submit" id="saveBtn">حفظ المنتج</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-modal>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="adm-modal" id="confirm" hidden>
+  <div class="adm-modal-scrim" data-confirm-no></div>
+  <div class="adm-modal-card adm-confirm" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+    <header class="adm-modal-head">
+      <h2 id="cTitle">تأكيد</h2>
+      <button type="button" class="icon-btn" data-confirm-no aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <div class="adm-confirm-body"><p id="cMsg"></p></div>
+    <div class="adm-confirm-acts">
+      <button type="button" class="btn btn-primary btn-block" id="cYes">تأكيد</button>
+      <button type="button" class="btn btn-ghost btn-block" data-confirm-no>إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="adm-modal" id="impModal" hidden>
+  <div class="adm-modal-scrim" data-close-imp></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="impTitle">
+    <header class="adm-modal-head">
+      <h2 id="impTitle">استيراد منتجات</h2>
+      <button type="button" class="icon-btn" data-close-imp aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <div class="adm-form">
+      <p class="hint">ارفع ملف CSV أو Excel (xlsx) فيه صف عنوان. نطابق الأعمدة تلقائيًا ويمكنك تغييرها.</p>
+      <input type="file" id="impFile" accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      <button class="btn btn-ghost btn-block" type="button" id="impPick">
+        <span data-icon="box" aria-hidden="true"></span><span>اختيار ملف</span>
+      </button>
+      <p class="hint" id="impFileLbl"></p>
+      <div class="map-grid" id="impMap" hidden></div>
+      <div id="impPreview" hidden>
+        <div class="blk-head"><h2>معاينة</h2><span class="blk-sub" id="impSummary"></span></div>
+        <div class="imp-table-wrap"><table class="imp-table" id="impTable"></table></div>
+        <div id="impSkipped" class="imp-skipped"></div>
+      </div>
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="button" id="impSave" disabled>استيراد المنتجات</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-imp>إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="adm-modal" id="bulkModal" hidden>
+  <div class="adm-modal-scrim" data-close-bulk></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
+    <header class="adm-modal-head">
+      <h2 id="bulkTitle">تغيير جماعي للأسعار</h2>
+      <button type="button" class="icon-btn" data-close-bulk aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <div class="adm-form">
+      <div class="row2">
+        <div class="fld">
+          <label for="bScope">النطاق</label>
+          <select id="bScope"><option value="">كل المنتجات</option></select>
+        </div>
+        <div class="fld">
+          <label for="bMode">الطريقة</label>
+          <select id="bMode">
+            <option value="amount">قيمة بالدرهم (د.م)</option>
+            <option value="percent">نسبة مئوية %</option>
+          </select>
+        </div>
+      </div>
+      <div class="fld">
+        <label for="bVal" id="bValLbl">قيمة بالدرهم (د.م)</label>
+        <input id="bVal" type="number" inputmode="numeric" step="1" placeholder="مثال: ‎-10 أو 20">
+        <span class="hint" id="bValEx">بالدرهم على كل منتج في النطاق: السالب يخفض، والموجب يرفع.</span>
+      </div>
+      <p class="hint">المعاينة تُظهر السعر الحالي والسعر الجديد قبل التطبيق. بعد التطبيق يبقى زر التراجع متاحًا.</p>
+      <div id="bulkPreview"></div>
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="button" id="bulkApply" disabled>تطبيق التغيير</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-bulk>إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="adm-modal" id="bundleModal" hidden>
+  <div class="adm-modal-scrim" data-close-bundle></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="bundleTitleM">
+    <header class="adm-modal-head">
+      <h2 id="bundleTitleM">عرض حزمة</h2>
+      <button type="button" class="icon-btn" data-close-bundle aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <div class="adm-form">
+      <div class="fld"><label for="bnA">المنتج الأول</label><select id="bnA"></select></div>
+      <div class="fld"><label for="bnB">المنتج الثاني</label><select id="bnB"></select></div>
+      <div class="fld"><label for="bnPrice">سعر الحزمة (د.م)</label><input id="bnPrice" type="number" inputmode="numeric" min="1" step="1" placeholder="مثال: 249"></div>
+      <p class="hint">تظهر الحزمة في صفحة المنتجين، ويُخصم الفرق تلقائيًا في السلة عندما يكون المنتجان فيها.</p>
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="button" id="bnSave">إضافة الحزمة</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-bundle>إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="printArea" aria-hidden="true"></div>
+
+<!-- ============ quick sale ============ -->
+<div class="adm-modal" id="saleModal" hidden>
+  <div class="adm-modal-scrim" data-close-sale></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="saleTitle">
+    <header class="adm-modal-head">
+      <h2 id="saleTitle">بيع سريع</h2>
+      <button type="button" class="icon-btn" data-close-sale aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <form id="saleForm" class="adm-form" novalidate>
+      <div class="row2">
+        <div class="fld"><label for="saleProduct">المنتج</label><select id="saleProduct"></select></div>
+        <div class="fld"><label for="saleQty">الكمية</label><input id="saleQty" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label for="saleUnit">ثمن القطعة (د.م)</label><input id="saleUnit" type="number" inputmode="numeric" min="1" step="1"></div>
+        <div class="fld"><label>&nbsp;</label><button class="btn btn-ghost" type="button" id="saleAdd">إضافة السطر</button></div>
+      </div>
+      <div class="line-draft" id="saleDraft"></div>
+      <div class="line-total"><span>المجموع</span><b id="saleTotal">0 د.م</b></div>
+      <div class="row2">
+        <div class="fld"><label for="saleCustomer">اسم الزبون (اختياري)</label><input id="saleCustomer" autocomplete="off"></div>
+        <div class="fld"><label for="salePhone">الهاتف (اختياري)</label><input id="salePhone" inputmode="tel" dir="ltr" autocomplete="off"></div>
+      </div>
+      <div class="fld"><label for="saleNote">ملاحظة</label><input id="saleNote" autocomplete="off"></div>
+      <label class="chk"><input type="checkbox" id="salePrint"><span>اطبع الوصل بعد الحفظ</span></label>
+      <p class="hint">البيع هنا يخصم من المخزون مباشرة. الباقي على الزبون يُسجّل في قسم «الديون».</p>
+      <p class="modal-err" id="saleErr" hidden></p>
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="submit" id="saleSave" disabled>حفظ البيع</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-sale>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ installment sale ============ -->
+<div class="adm-modal" id="instModal" hidden>
+  <div class="adm-modal-scrim" data-close-inst></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="instTitle">
+    <header class="adm-modal-head">
+      <h2 id="instTitle">بيع بالتقسيط</h2>
+      <button type="button" class="icon-btn" data-close-inst aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <form id="instForm" class="adm-form" novalidate>
+      <div class="row2">
+        <div class="fld"><label for="iName">اسم الزبون <span class="req">*</span></label><input id="iName" autocomplete="off"></div>
+        <div class="fld"><label for="iPhone">الهاتف <span class="req">*</span></label><input id="iPhone" inputmode="tel" dir="ltr" autocomplete="off"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label for="iTotal">مجموع البيع (د.م) <span class="req">*</span></label><input id="iTotal" type="number" inputmode="numeric" min="1" step="1"></div>
+        <div class="fld"><label for="iPaid">دفع الآن (د.م)</label><input id="iPaid" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label for="iDate">تاريخ البيع</label><input id="iDate" type="date" dir="ltr"></div>
+        <div class="fld"><label for="iProduct">المنتج (اختياري)</label><select id="iProduct"></select></div>
+      </div>
+      <div class="row2" id="iStockRow" hidden>
+        <div class="fld"><label for="iQty">الكمية</label><input id="iQty" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+        <div class="fld"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="iStockOn" checked><span>خصم من المخزون</span></label></div>
+      </div>
+      <div class="fld"><label for="iNote">ملاحظة</label><input id="iNote" autocomplete="off"></div>
+      <p class="hint">الباقي = المجموع ناقص المدفوع، ويبقى ظاهرًا في هذه الشاشة حتى يُسدَّد.</p>
+      <p class="modal-err" id="instErr" hidden></p>
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="submit">حفظ البيع</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-inst>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ user ============ -->
+<div class="adm-modal" id="userModal" hidden>
+  <div class="adm-modal-scrim" data-close-user></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="uTitle">
+    <header class="adm-modal-head">
+      <h2 id="uTitle">مستخدم جديد</h2>
+      <button type="button" class="icon-btn" data-close-user aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <form id="userForm" class="adm-form" novalidate>
+      <div class="row2">
+        <div class="fld"><label for="uName">الاسم <span class="req">*</span></label><input id="uName" autocomplete="off"></div>
+        <div class="fld"><label for="uEmail">البريد الإلكتروني <span class="req">*</span></label><input id="uEmail" type="email" dir="ltr" autocomplete="off" placeholder="name@shop.ma"></div>
+      </div>
+      <div class="fld">
+        <label for="uPass">كلمة المرور <span class="req">*</span></label>
+        <input id="uPass" type="password" autocomplete="new-password">
+        <span class="hint" id="uPassHint"></span>
+      </div>
+      <div class="fld">
+        <label>الشاشات التي يفتحها</label>
+        <div class="chk-grid" id="uTabs"></div>
+      </div>
+      <div class="fld">
+        <label>ما يستطيع تغييره</label>
+        <div class="chk-list" id="uCaps"></div>
+      </div>
+      <p class="modal-err" id="uErr" hidden></p>
+      <div class="adm-form-act">
+        <button class="btn btn-primary btn-block" type="submit">حفظ المستخدم</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close-user>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="pick-sheet" id="pickSheet" hidden>
+  <div class="pick-scrim" data-close-pick></div>
+  <div class="pick-card" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+    <header class="pick-head">
+      <h2 id="pickTitle">اختر منتجًا</h2>
+      <button type="button" class="icon-btn" data-close-pick aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <div class="pick-search">
+      <span data-icon="search" aria-hidden="true"></span>
+      <input id="pickSearch" type="search" placeholder="ابحث بالاسم…" autocomplete="off" aria-label="ابحث في المنتجات">
+    </div>
+    <div class="pick-list" id="pickList" role="listbox" aria-labelledby="pickTitle" data-lens data-lens-active=".pick-row.is-on" data-lens-mag="1.06"></div>
+  </div>
+</div>
+
+<div class="adm-modal" id="appModal" hidden>
+  <div class="adm-modal-scrim" data-close-app></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="appTitle">
+    <header class="adm-modal-head">
+      <h2 id="appTitle">تنزيل التطبيق</h2>
+      <button type="button" class="icon-btn" data-close-app aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <div class="adm-form">
+      <div id="appBody" class="app-body"></div>
+      <button class="btn btn-primary btn-block" type="button" data-close-app>حسنًا</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ customer page (trial) ============ -->
+<div class="adm-modal" id="custPage" hidden>
+  <div class="adm-modal-scrim" data-close-cust></div>
+  <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="cpName">
+    <header class="adm-modal-head cp-head">
+      <button type="button" class="cp-back" data-close-cust>
+        <span data-icon="arrow" aria-hidden="true"></span>
+        <span>العملاء</span>
+      </button>
+      <h2 id="cpName">ملف العميل</h2>
+      <button type="button" class="icon-btn" data-close-cust aria-label="إغلاق" data-icon="close"></button>
+    </header>
+    <div class="cp-body" id="custBody"></div>
+  </div>
+</div>
+
+
+<script src="products.js?v=20261228t"></script>
+<script src="lens-tabs.js?v=20261228t"></script>
+<script src="admin.js?v=20261228t"></script>
+<script src="admin-plus.js?v=20261228t"></script>
+<script src="admin-picker.js?v=20261228t"></script>
+<script src="admin-inventory.js?v=20261228t"></script>
+<script src="admin-sales.js?v=20261228t"></script>
+<script src="admin-users.js?v=20261228t"></script>
+<script src="admin-log.js?v=20261228t"></script>
+<script src="admin-photo.js?v=20261228t"></script>
+<script src="admin-design.js?v=20261229a"></script>
+<script>
+/* offline shell: the same service worker as the store, now covering the
+   admin too, so the panel opens with no connection once it has loaded. */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

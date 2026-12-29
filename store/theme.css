@@ -1,0 +1,107 @@
+/* ============================================================
+   تكنو ستور — theme layer
+   Loaded after styles.css / admin.css. The colours themselves come
+   from themes.js (design tokens as CSS variables on :root); this file
+   only patches the few places that were written for one dark palette,
+   and styles the design picker in the admin panel.
+   ============================================================ */
+
+/* ---------- surfaces that used to be hardcoded dark ---------- */
+.hdr{background:var(--paper-86, rgba(13,15,18,.86))}
+.cart-bar{background:var(--paper-92, rgba(13,15,18,.92))}
+.announce .dot{background:var(--on-accent); opacity:.55}
+.cat[aria-pressed="true"] svg{color:var(--on-accent)}
+
+/* glass chips (lens tabs) sit on the accent, so their ink is the accent's ink */
+.lens-ghost,
+.lens-ghost svg,
+.lens-ghost i,
+.lens-ghost .tb-count,
+.lens-ghost .tb-badge{color:var(--on-accent) !important}
+.lens-ghost .tier-dot{background:var(--on-accent) !important}
+.lens-row.is-live > .lens-ghost[aria-current="true"],
+.lens-row.is-live > .lens-ghost[aria-selected="true"] svg,
+.lens-row.is-live > .lens-ghost.is-on i{color:var(--on-accent) !important}
+
+/* ---------- design picker (admin) ---------- */
+.dz-wrap{display:block}
+.dz-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dz-now{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.dz-now b{color:var(--ink);font-family:var(--font-d)}
+.dz-swatches{display:inline-flex;gap:4px}
+.dz-swatches i{width:14px;height:14px;border-radius:5px;border:1px solid var(--line-2);display:block}
+.dz-spacer{flex:1}
+.dz-link{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:7px 12px;text-decoration:none;background:var(--surface)}
+.dz-link:hover{border-color:var(--line-2);color:var(--ink)}
+
+.dz-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.dz-chip{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:var(--r-pill);padding:7px 13px;font-size:12px;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.dz-chip:hover{border-color:var(--line-2);color:var(--ink)}
+.dz-chip.is-on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+
+.dz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+@media (max-width:520px){ .dz-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px} }
+
+.dz-card{
+  appearance:none; font:inherit; text-align:start; cursor:pointer;
+  display:flex; flex-direction:column; gap:8px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md);
+  padding:7px; color:var(--ink);
+  transition:transform .16s var(--ease,ease), border-color .16s, box-shadow .16s;
+}
+.dz-card:hover{transform:translateY(-2px); border-color:var(--line-2); box-shadow:var(--sh-2)}
+.dz-card:active{transform:translateY(0) scale(.995)}
+.dz-card[aria-pressed="true"]{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft)}
+
+/* the preview is the real palette, drawn as a tiny storefront */
+.dz-shot{
+  display:flex; flex-direction:column; gap:5px;
+  aspect-ratio:4/5; padding:7px; border-radius:calc(var(--r-sm) * .8);
+  background:var(--dz-bg); border:1px solid var(--dz-line); overflow:hidden;
+  font-family:var(--dz-font,'Cairo',sans-serif);
+}
+.dz-shot .b{height:5px; border-radius:99px; background:var(--dz-text); opacity:.85; width:52%}
+.dz-shot .bar{display:flex; align-items:center; gap:4px}
+.dz-shot .bar .dot{width:9px; height:9px; border-radius:3px; background:var(--dz-accent); flex:none}
+.dz-shot .bar .ln{height:4px; border-radius:99px; background:var(--dz-muted); opacity:.6; flex:1}
+.dz-shot .bar .pill{width:16px; height:7px; border-radius:99px; border:1px solid var(--dz-line); flex:none}
+.dz-shot .hero{flex:1; border-radius:calc(var(--dz-r) * .6); border:1px solid var(--dz-line);
+  background:radial-gradient(120% 95% at 20% 8%, var(--dz-accent), transparent 62%), linear-gradient(160deg, var(--dz-surface), var(--dz-bg));
+  display:flex; align-items:flex-end; padding:6px}
+.dz-shot .hero .btn{height:9px; width:52%; border-radius:calc(var(--dz-r) * .5); background:var(--dz-accent); opacity:.95}
+.dz-shot .row{display:flex; gap:5px}
+.dz-shot .tile{flex:1; height:22px; border-radius:calc(var(--dz-r) * .5); border:1px solid var(--dz-line); background:var(--dz-surface); position:relative}
+.dz-shot .tile::after{content:""; position:absolute; inset:auto 4px 4px 4px; height:3px; border-radius:99px; background:var(--dz-accent); opacity:.9}
+.dz-shot .foot{display:flex; gap:4px; align-items:center}
+.dz-shot .foot .ln{height:3px; border-radius:99px; background:var(--dz-muted); opacity:.45; flex:1}
+
+.dz-meta{display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 2px 2px}
+.dz-name{font-size:12.5px; font-weight:700; font-family:var(--font-d); line-height:1.3}
+.dz-cat{font-size:10.5px; color:var(--ink-3)}
+.dz-on{display:inline-flex; align-items:center; gap:4px; font-size:10.5px; color:var(--accent); font-weight:700}
+.dz-on svg{width:12px; height:12px}
+
+/* custom controls */
+.dz-ctl{display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:12px 0; border-top:1px solid var(--line)}
+.dz-ctl:first-of-type{border-top:0; padding-top:2px}
+.dz-ctl-l{min-width:120px; font-size:12.5px; color:var(--ink-2)}
+.dz-ctl-v{font-size:12.5px; color:var(--ink); font-weight:700}
+.dz-accent-grid{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.dz-accent{width:28px; height:28px; border-radius:9px; border:1px solid var(--line-2); cursor:pointer; padding:0; appearance:none; transition:transform .14s}
+.dz-accent:hover{transform:scale(1.08)}
+.dz-accent[aria-pressed="true"]{box-shadow:0 0 0 2px var(--paper), 0 0 0 4px var(--accent)}
+.dz-color{width:38px; height:30px; border:1px solid var(--line-2); border-radius:9px; background:var(--surface); padding:2px; cursor:pointer}
+.dz-seg{display:inline-flex; border:1px solid var(--line); border-radius:var(--r-pill); overflow:hidden; background:var(--surface)}
+.dz-seg button{appearance:none; border:0; background:transparent; color:var(--ink-2); padding:7px 12px; font-size:12px; cursor:pointer}
+.dz-seg button.is-on{background:var(--accent); color:var(--on-accent); font-weight:700}
+.dz-range{accent-color:var(--accent); width:150px}
+.dz-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:6px}
+
+/* store identity fields reuse .fld from the panel */
+.dz-ident{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+@media (max-width:600px){ .dz-ident{grid-template-columns:1fr} }
+.dz-ident .fld.wide{grid-column:1/-1}
+.dz-note{font-size:12px; color:var(--ink-3); margin-top:8px; line-height:1.7}
+
+.dz-tags{display:inline-flex;align-items:center;gap:5px;flex:none}
+.dz-new{font-size:9.5px;font-weight:800;letter-spacing:.02em;padding:2px 6px;border-radius:99px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-soft)}
