@@ -122,3 +122,7 @@
 .adm-local-ico svg{width:16px; height:16px}
 
 .gate-demo{margin:14px 2px 0; font-size:11.5px; line-height:1.8; color:var(--ink-3); text-align:start}
+
+/* the demo disclaimer sits at the end of the footer, quiet like the rest */
+.ftr-disc{margin-top:2px; font-size:10.5px; line-height:1.75; color:var(--ink-3); max-width:46ch; opacity:.92}
+@media (max-width:759px){ .ftr-disc{max-width:none} }
