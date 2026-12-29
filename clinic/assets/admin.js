@@ -12,7 +12,11 @@
   var filter = 'all';
   var AUTH_KEY = 'shifa.auth';
 
-  var ICONS = ['steth', 'pulse', 'child', 'heart', 'tooth', 'tube', 'shield', 'pill', 'lungs'];
+  var ICONS = [
+    { v: 'steth', t: 'سماعة طبية' }, { v: 'pulse', t: 'نبض' }, { v: 'child', t: 'طفل' },
+    { v: 'heart', t: 'قلب' }, { v: 'tooth', t: 'سن' }, { v: 'tube', t: 'تحليل دم' },
+    { v: 'shield', t: 'وقاية وتطعيم' }, { v: 'pill', t: 'دواء' }, { v: 'lungs', t: 'تنفس' }
+  ];
   var STATUS = {
     new: { label: 'جديد', cls: 'pill-new' },
     confirmed: { label: 'مؤكد', cls: 'pill-confirmed' },
@@ -86,8 +90,30 @@
     $$('#sideNav button').forEach(function (b) { b.classList.toggle('is-active', b.dataset.tab === id); });
     $('#tabTitle').textContent = TITLES[id][0];
     $('#tabSub').textContent = TITLES[id][1];
+    closeDrawer();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  /* ---------- درج الأقسام على الهاتف ---------- */
+  function openDrawer() {
+    $('#side').classList.add('is-open');
+    $('#sideBg').hidden = false;
+    $('#sideBtn').setAttribute('aria-expanded', 'true');
+    document.body.classList.add('is-locked');
+  }
+  function closeDrawer() {
+    var side = $('#side');
+    if (!side.classList.contains('is-open')) return;
+    side.classList.remove('is-open');
+    $('#sideBg').hidden = true;
+    $('#sideBtn').setAttribute('aria-expanded', 'false');
+    if ($('#modal').hidden) document.body.classList.remove('is-locked');
+  }
+  var sideBtn = $('#sideBtn');
+  if (sideBtn) sideBtn.addEventListener('click', function () {
+    if ($('#side').classList.contains('is-open')) closeDrawer(); else openDrawer();
+  });
+  $('#sideBg').addEventListener('click', closeDrawer);
   $$('#sideNav button').forEach(function (b) {
     b.addEventListener('click', function () { goTab(b.dataset.tab); });
   });
@@ -283,7 +309,7 @@
         '<div class="field"><label>المدة (دقيقة)</label><input name="dur" type="number" min="5" step="5" value="' + s.dur + '"></div>' +
       '</div>' +
       '<div class="field"><label>الأيقونة</label><select name="icon">' +
-        ICONS.map(function (i) { return '<option value="' + i + '"' + (i === s.icon ? ' selected' : '') + '>' + i + '</option>'; }).join('') +
+        ICONS.map(function (i) { return '<option value="' + i.v + '"' + (i.v === s.icon ? ' selected' : '') + '>' + i.t + '</option>'; }).join('') +
       '</select></div>';
     $('#modalTitle').textContent = isNew ? 'خدمة جديدة' : 'تعديل الخدمة';
     openModal(function (data) {
@@ -332,7 +358,7 @@
     d = d || { id: C.uid('d'), name: '', spec: '', years: 5, bio: '', tags: [], photo: '' };
     var f = $('#modalForm');
     f.innerHTML =
-      '<div class="field"><label>الاسم</label><input name="name" required value="' + esc(d.name) + '" placeholder="د. ..."></div>' +
+      '<div class="field"><label>الاسم</label><input name="name" required value="' + esc(d.name) + '" placeholder="اسم الطبيب أو التخصص"></div>' +
       '<div class="field-row">' +
         '<div class="field"><label>التخصص</label><input name="spec" value="' + esc(d.spec) + '"></div>' +
         '<div class="field"><label>سنوات الخبرة</label><input name="years" type="number" min="0" max="60" value="' + d.years + '"></div>' +
@@ -358,12 +384,21 @@
   var modalSubmit = null;
   function openModal(onSubmit) {
     modalSubmit = onSubmit;
+    closeDrawer();
     $('#modal').hidden = false;
-    setTimeout(function () { var i = $('#modalForm input'); if (i) i.focus(); }, 40);
+    document.body.classList.add('is-locked');
+    setTimeout(function () { var i = $('#modalForm input'); if (i) i.focus({ preventScroll: true }); }, 40);
   }
-  function closeModal() { $('#modal').hidden = true; modalSubmit = null; }
+  function closeModal() {
+    $('#modal').hidden = true;
+    modalSubmit = null;
+    if (!$('#side').classList.contains('is-open')) document.body.classList.remove('is-locked');
+  }
   $$('[data-close]').forEach(function (b) { b.addEventListener('click', closeModal); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!$('#modal').hidden) closeModal(); else closeDrawer();
+  });
   $('#modalForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var data = {};
