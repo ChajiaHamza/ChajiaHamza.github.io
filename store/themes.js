@@ -18,6 +18,89 @@
     tech:    { d: "'Almarai','Cairo',sans-serif",   b: "'Almarai','Cairo',sans-serif",   t: "المراعي" }
   };
 
+  /* Two independent font choices: the Arabic face and the Latin face.
+     The stack lists the Latin family first so Latin text never borrows the
+     Arabic face, and Arabic text falls through to the Arabic family.
+     All families are free Google Fonts, grouped for the picker. */
+  var AR_FONTS = {
+    cairo:      { f: "Cairo",               t: "كايرو",            g: "حديث" },
+    tajawal:    { f: "Tajawal",             t: "تجوال",            g: "حديث" },
+    almarai:    { f: "Almarai",             t: "المراعي",          g: "حديث" },
+    messiri:    { f: "El Messiri",          t: "المسيري",          g: "حديث" },
+    changa:     { f: "Changa",              t: "شنقا",             g: "حديث" },
+    mada:       { f: "Mada",                t: "مدى",              g: "حديث" },
+    alexandria: { f: "Alexandria",          t: "الإسكندرية",       g: "حديث" },
+    readex:     { f: "Readex Pro",          t: "ريدكس",            g: "حديث" },
+    harmattan:  { f: "Harmattan",           t: "هرمتان",           g: "حديث" },
+    reem:       { f: "Reem Kufi",           t: "ريم كوفي",         g: "كوفي" },
+    kufam:      { f: "Kufam",               t: "كوفام",            g: "كوفي" },
+    noto:       { f: "Noto Kufi Arabic",    t: "نوتو كوفي",        g: "كوفي" },
+    jomhuria:   { f: "Jomhuria",            t: "جمهورية",          g: "كوفي" },
+    amiri:      { f: "Amiri",               t: "أميري",            g: "نسخ" },
+    naskh:      { f: "Noto Naskh Arabic",   t: "نوتو نسخ",         g: "نسخ" },
+    markazi:    { f: "Markazi Text",        t: "مركزي",            g: "نسخ" },
+    scheherazade:{ f: "Scheherazade New",   t: "شهرزاد",           g: "نسخ" },
+    lateef:     { f: "Lateef",              t: "لطيف",             g: "نسخ" },
+    aref:       { f: "Aref Ruqaa",          t: "عارف رقعة",        g: "نسخ" },
+    plex:       { f: "IBM Plex Sans Arabic", t: "IBM بلكس",        g: "حديث" },
+    rakkas:     { f: "Rakkas",              t: "رقّاص",            g: "عرض" },
+    lemonada:   { f: "Lemonada",            t: "ليمونادة",         g: "عرض" },
+    marhey:     { f: "Marhey",              t: "مرحي",             g: "عرض" },
+    katibeh:    { f: "Katibeh",             t: "كاتبة",            g: "عرض" },
+    vibes:      { f: "Vibes",               t: "فايبز",            g: "عرض" }
+  };
+  var EN_FONTS = {
+    inter:      { f: "Inter",             t: "Inter",          g: "Sans" },
+    roboto:     { f: "Roboto",            t: "Roboto",         g: "Sans" },
+    opensans:   { f: "Open Sans",         t: "Open Sans",      g: "Sans" },
+    lato:       { f: "Lato",              t: "Lato",           g: "Sans" },
+    montserrat: { f: "Montserrat",        t: "Montserrat",     g: "Sans" },
+    poppins:    { f: "Poppins",           t: "Poppins",        g: "Sans" },
+    dmsans:     { f: "DM Sans",           t: "DM Sans",        g: "Sans" },
+    grotesk:    { f: "Space Grotesk",     t: "Space Grotesk",  g: "Sans" },
+    worksans:   { f: "Work Sans",         t: "Work Sans",      g: "Sans" },
+    manrope:    { f: "Manrope",           t: "Manrope",        g: "Sans" },
+    nunito:     { f: "Nunito",            t: "Nunito",         g: "Sans" },
+    outfit:     { f: "Outfit",            t: "Outfit",         g: "Sans" },
+    sora:       { f: "Sora",              t: "Sora",           g: "Sans" },
+    playfair:   { f: "Playfair Display",  t: "Playfair",       g: "Serif" },
+    merriweather:{ f: "Merriweather",     t: "Merriweather",   g: "Serif" },
+    lora:       { f: "Lora",              t: "Lora",           g: "Serif" },
+    baskerville:{ f: "Libre Baskerville", t: "Baskerville",    g: "Serif" },
+    cormorant:  { f: "Cormorant Garamond",t: "Cormorant",      g: "Serif" },
+    dmserif:    { f: "DM Serif Display",  t: "DM Serif",       g: "Serif" },
+    oswald:     { f: "Oswald",            t: "Oswald",         g: "Display" },
+    bebas:      { f: "Bebas Neue",        t: "Bebas Neue",     g: "Display" },
+    anton:      { f: "Anton",             t: "Anton",          g: "Display" },
+    archivo:    { f: "Archivo Black",     t: "Archivo Black",  g: "Display" },
+    mono:       { f: "JetBrains Mono",    t: "JetBrains Mono", g: "Mono" }
+  };
+  /* what each design role starts on, so a design keeps its own voice */
+  var ROLE_FONTS = {
+    sans:    { ar: "cairo",   en: "inter" },
+    display: { ar: "reem",    en: "inter" },
+    serif:   { ar: "amiri",   en: "playfair" },
+    tech:    { ar: "almarai", en: "inter" }
+  };
+  /* The Latin list stays Latin-only on purpose: a Latin family that also
+     carried Arabic glyphs would take the Arabic text away from the Arabic
+     face the client picked. */
+
+
+  /* ready-made palettes: one tap sets accent, cards and background */
+  var PALETTES = [
+    { id: "p-lime",   t: "ليموني داكن",  accent: "#C9F24D", surface: "#14160F", bg: "#0B0C0A" },
+    { id: "p-night",  t: "أزرق ليلي",    accent: "#3B82F6", surface: "#16263C", bg: "#0E1A2B" },
+    { id: "p-warm",   t: "دافئ بسيط",    accent: "#C2410C", surface: "#FFFFFF", bg: "#FBF7F1" },
+    { id: "p-medical",t: "أخضر طبي",     accent: "#0F766E", surface: "#E7F5EF", bg: "#F4FAF6" },
+    { id: "p-violet", t: "بنفسجي",       accent: "#8B5CF6", surface: "#1B1533", bg: "#0F0B1F" },
+    { id: "p-gold",   t: "ذهبي فخم",     accent: "#C9A227", surface: "#17171A", bg: "#0E0E10" },
+    { id: "p-rose",   t: "وردي ناعم",    accent: "#DB2777", surface: "#FFFFFF", bg: "#FFF5FA" },
+    { id: "p-cyan",   t: "سماوي نيون",   accent: "#22D3EE", surface: "#0C1622", bg: "#050B12" },
+    { id: "p-mono",   t: "رمادي احترافي",accent: "#111827", surface: "#F3F4F6", bg: "#FFFFFF" },
+    { id: "p-copper", t: "نحاسي",        accent: "#A65A2E", surface: "#FFFFFF", bg: "#F7F2EB" }
+  ];
+
   var CATS = [
     { k: "all", t: "الكل" },
     { k: "store", t: "متاجر" },
@@ -707,7 +790,7 @@
   }
 
   /* ---------------- state ---------------- */
-  var DEFAULTS = { design: "store-lime-dark", accent: "", radius: "", font: "", bg: "auto" };
+  var DEFAULTS = { design: "store-lime-dark", accent: "", surface: "", bgColor: "", radius: "", fontAr: "", fontEn: "", bg: "auto" };
 
   function find(id) {
     for (var i = 0; i < DESIGNS.length; i++) if (DESIGNS[i].id === id) return DESIGNS[i];
@@ -721,8 +804,11 @@
     if (raw && typeof raw === "object") {
       if (find(raw.design)) s.design = raw.design;
       if (typeof raw.accent === "string") s.accent = raw.accent;
+      if (typeof raw.surface === "string") s.surface = raw.surface;
+      if (typeof raw.bgColor === "string") s.bgColor = raw.bgColor;
       if (typeof raw.radius === "string") s.radius = raw.radius;
-      if (raw.font && FONTS[raw.font]) s.font = raw.font;
+      if (raw.fontAr && AR_FONTS[raw.fontAr]) s.fontAr = raw.fontAr;
+      if (raw.fontEn && EN_FONTS[raw.fontEn]) s.fontEn = raw.fontEn;
       if (raw.bg === "light" || raw.bg === "dark") s.bg = raw.bg;
     }
     return s;
@@ -742,12 +828,32 @@
     } else if (state.bg === "dark" && lum(t.bg) > 0.45) {
       t.bg = "#0B0C0E"; t.surface = "#15171B"; t.text = "#F3F5F8"; t.muted = "#9AA3AC"; t.line = "rgba(243,245,248,.14)";
     }
+    /* a hand-picked background or card colour: text and lines follow it */
+    var customGround = false;
+    if (state.bgColor && toRgb(state.bgColor)) { t.bg = state.bgColor; customGround = true; }
+    if (state.surface && toRgb(state.surface)) { t.surface = state.surface; customGround = true; }
+    if (customGround) {
+      var base = readable(t.bg);
+      t.text = base;
+      t.muted = mix(base, t.bg, 0.38);
+      t.line = alpha(base, 0.14);
+    }
     if (state.accent && toRgb(state.accent)) {
       t.accent = state.accent;
       t.accentText = readable(t.accent);
     }
     if (state.radius) t.radius = state.radius;
-    t.font = state.font || t.font;
+
+    /* two independent choices: Arabic face and Latin face */
+    var role = ROLE_FONTS[t.font] || ROLE_FONTS.sans;
+    var arId = (state.fontAr && AR_FONTS[state.fontAr]) ? state.fontAr : role.ar;
+    var enId = (state.fontEn && EN_FONTS[state.fontEn]) ? state.fontEn : role.en;
+    var arFam = (AR_FONTS[arId] || AR_FONTS.cairo).f;
+    var enFam = (EN_FONTS[enId] || EN_FONTS.cairo).f;
+    var stack = "'" + enFam + "','" + arFam + "',system-ui,sans-serif";
+    t.fontAr = arId;
+    t.fontEn = enId;
+    t.font = t.font;
 
     var dark = lum(t.bg) < 0.45;
     var r = parseInt(t.radius, 10) || 14;
@@ -757,6 +863,7 @@
 
     return {
       id: d.id, name: d.name, cat: d.cat, layout: d.layout, note: d.note, dark: dark,
+      families: { ar: arFam, en: enFam },
       tokens: t,
       vars: {
         "--paper": t.bg,
@@ -778,13 +885,32 @@
         "--r-sm": Math.max(6, Math.round(r * 0.7)) + "px",
         "--r-md": r + "px",
         "--r-lg": Math.round(r * 1.25) + "px",
-        "--font-d": font.d,
-        "--font-b": font.b,
+        "--font-d": stack,
+        "--font-b": stack,
+        "--font-ar": "'" + arFam + "',system-ui,sans-serif",
+        "--font-en": "'" + enFam + "',system-ui,sans-serif",
         "--sh-1": shadow[1],
         "--sh-2": shadow[2],
         "--sh-3": shadow[3]
       }
     };
+  }
+
+  /* ---------------- fonts on demand ----------------
+     The page ships with a small set; any other family is pulled from
+     Google Fonts the moment it is chosen (or when a picker opens). */
+  var loadedFonts = {};
+  function ensureFonts(families) {
+    var add = (families || []).filter(function (f) { return f && !loadedFonts[f]; });
+    if (!add.length) return;
+    add.forEach(function (f) { loadedFonts[f] = true; });
+    var url = "https://fonts.googleapis.com/css2?" + add.map(function (f) {
+      return "family=" + encodeURIComponent(f).replace(/%20/g, "+");
+    }).join("&") + "&display=swap";
+    var link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = url;
+    document.head.appendChild(link);
   }
 
   /* ---------------- paint ---------------- */
@@ -796,6 +922,7 @@
     var out = resolve(s);
     var root = document.documentElement;
     Object.keys(out.vars).forEach(function (k) { root.style.setProperty(k, out.vars[k]); });
+    ensureFonts([out.families.ar, out.families.en]);
     root.setAttribute("data-theme", out.id);
     root.setAttribute("data-lum", out.dark ? "dark" : "light");
     root.style.colorScheme = out.dark ? "dark" : "light";
@@ -824,6 +951,10 @@
     DESIGNS: DESIGNS,
     CATS: CATS,
     FONTS: FONTS,
+    AR_FONTS: AR_FONTS,
+    EN_FONTS: EN_FONTS,
+    ROLE_FONTS: ROLE_FONTS,
+    PALETTES: PALETTES,
     DEFAULTS: DEFAULTS,
     get: read,
     set: set,
@@ -831,6 +962,7 @@
     apply: apply,
     resolve: resolve,
     current: function () { return last ? last.out : apply(read()); },
+    ensureFonts: ensureFonts,
     onChange: function (fn) { if (typeof fn === "function") listeners.push(fn); },
     mix: mix, alpha: alpha, readable: readable, lum: lum
   };

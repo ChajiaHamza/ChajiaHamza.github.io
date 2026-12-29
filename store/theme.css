@@ -126,3 +126,83 @@
 /* the demo disclaimer sits at the end of the footer, quiet like the rest */
 .ftr-disc{margin-top:2px; font-size:10.5px; line-height:1.75; color:var(--ink-3); max-width:46ch; opacity:.92}
 @media (max-width:759px){ .ftr-disc{max-width:none} }
+
+/* ---------- two font pickers: Arabic and Latin ---------- */
+.dz-ctl-col{flex-direction:column; align-items:stretch; gap:9px}
+.dz-fonts{display:flex; gap:8px; flex-wrap:wrap}
+.dz-font{
+  appearance:none; cursor:pointer; text-align:center;
+  display:inline-flex; flex-direction:column; gap:2px; align-items:center;
+  min-width:88px; padding:7px 11px;
+  background:var(--surface); color:var(--ink);
+  border:1px solid var(--line); border-radius:var(--r-sm);
+  transition:border-color .15s, box-shadow .15s, transform .15s;
+}
+.dz-font:hover{border-color:var(--line-2); transform:translateY(-1px)}
+.dz-font.is-on{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft)}
+.dz-font-n{font-size:11px; color:var(--ink-3); font-family:var(--font-b)}
+.dz-font-s{font-size:15px; line-height:1.5}
+.dz-font.is-on .dz-font-n{color:var(--accent)}
+.dz-fprev{
+  display:flex; flex-wrap:wrap; gap:6px 16px; align-items:baseline;
+  margin:2px 0 6px; padding:12px 14px;
+  border:1px dashed var(--line-2); border-radius:var(--r-sm); background:var(--surface);
+}
+.dz-fprev-ar{font-size:17px; color:var(--ink)}
+.dz-fprev-en{font-size:15px; color:var(--ink-2)}
+
+/* ---------- ready-made palettes ---------- */
+.dz-pals{display:flex; gap:8px; flex-wrap:wrap}
+.dz-pal{
+  appearance:none; cursor:pointer; display:inline-flex; flex-direction:column; gap:5px; align-items:center;
+  padding:7px 9px; min-width:76px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm);
+  color:var(--ink-2); font:inherit; transition:border-color .15s, transform .15s;
+}
+.dz-pal:hover{border-color:var(--line-2); transform:translateY(-1px)}
+.dz-pal.is-on{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft)}
+.dz-pal-sw{display:inline-flex; gap:3px}
+.dz-pal-sw i{width:15px; height:15px; border-radius:5px; border:1px solid var(--line-2); display:block}
+.dz-pal-n{font-size:10.5px; color:var(--ink-3); white-space:nowrap}
+.dz-pal.is-on .dz-pal-n{color:var(--accent)}
+.dz-hex{font-size:11.5px; color:var(--ink-3); font-variant-numeric:tabular-nums}
+
+/* ---------- font pickers ---------- */
+.dz-fpick{
+  appearance:none; cursor:pointer; width:100%; text-align:start; font:inherit;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px 12px; background:var(--surface); color:var(--ink);
+  border:1px solid var(--line); border-radius:var(--r-sm);
+}
+.dz-fpick:hover{border-color:var(--line-2)}
+.dz-fpick[aria-expanded="true"]{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft)}
+.dz-fpick-txt{display:flex; flex-direction:column; gap:1px; min-width:0}
+.dz-fpick-n{font-size:12px; color:var(--ink-3)}
+.dz-fpick-s{font-size:16px; line-height:1.6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.dz-fpick-x{flex:none; display:grid; place-items:center; color:var(--ink-3); transition:transform .18s}
+.dz-fpick-x svg{width:16px; height:16px}
+.dz-fpick[aria-expanded="true"] .dz-fpick-x{transform:rotate(-90deg)}
+
+.dz-flist{margin-top:9px; border:1px solid var(--line); border-radius:var(--r-md); background:var(--panel); padding:10px}
+.dz-fsearch{
+  width:100%; height:38px; padding:0 11px; margin-bottom:8px;
+  background:var(--surface); color:var(--ink);
+  border:1px solid var(--line); border-radius:var(--r-sm); font:inherit; font-size:13px;
+}
+.dz-fsearch::placeholder{color:var(--ink-3)}
+.dz-fopts{max-height:290px; overflow-y:auto; overscroll-behavior:contain}
+.dz-fgroup{margin:8px 2px 5px; font-size:10.5px; color:var(--ink-3); letter-spacing:.02em}
+.dz-fgroup:first-child{margin-top:0}
+.dz-frow{display:flex; flex-wrap:wrap; gap:7px}
+.dz-fopt{
+  appearance:none; cursor:pointer; text-align:center;
+  display:inline-flex; flex-direction:column; gap:1px; align-items:center;
+  min-width:96px; padding:6px 10px;
+  background:var(--surface); color:var(--ink);
+  border:1px solid var(--line); border-radius:var(--r-sm);
+}
+.dz-fopt:hover{border-color:var(--line-2)}
+.dz-fopt.is-on{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft)}
+.dz-fopt-n{font-size:10.5px; color:var(--ink-3); font-family:var(--font-b)}
+.dz-fopt-s{font-size:15px; line-height:1.5}
+.dz-fempty{font-size:12px; color:var(--ink-3); padding:6px 2px}

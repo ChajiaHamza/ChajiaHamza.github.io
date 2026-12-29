@@ -10,11 +10,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314120F'/%3E%3Cpath d='M37 8 21 36h10l-3 20 19-30H33z' fill='%23F7F5F0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261229d">
-<link rel="stylesheet" href="admin.css?v=20261229d">
-<link rel="stylesheet" href="theme.css?v=20261229d">
-<script src="themes.js?v=20261229d"></script>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@400;600;700&family=Inter:wght@400;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261229f">
+<link rel="stylesheet" href="admin.css?v=20261229f">
+<link rel="stylesheet" href="theme.css?v=20261229f">
+<script src="themes.js?v=20261229f"></script>
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -548,35 +548,72 @@
           </div>
         </div>
 
+        <div class="dz-ctl dz-ctl-col">
+          <span class="dz-ctl-l">ألوان جاهزة</span>
+          <div class="dz-pals" id="dzPals" role="group" aria-label="ألوان جاهزة"></div>
+        </div>
+
         <div class="dz-ctl">
-          <span class="dz-ctl-l">لون الأزرار</span>
-          <div class="dz-accent-grid" id="dzAccents"></div>
-          <input type="color" class="dz-color" id="dzColor" aria-label="لون مخصص">
+          <span class="dz-ctl-l">اللون الأساسي</span>
+          <input type="color" class="dz-color" id="dzCAccent" aria-label="اللون الأساسي">
+          <span class="dz-hex" id="dzHexAccent" dir="ltr"></span>
+        </div>
+
+        <div class="dz-ctl">
+          <span class="dz-ctl-l">لون البطاقات</span>
+          <input type="color" class="dz-color" id="dzCSurface" aria-label="لون البطاقات">
+          <span class="dz-hex" id="dzHexSurface" dir="ltr"></span>
+        </div>
+
+        <div class="dz-ctl">
+          <span class="dz-ctl-l">الخلفية</span>
+          <input type="color" class="dz-color" id="dzCBg" aria-label="لون الخلفية">
+          <span class="dz-hex" id="dzHexBg" dir="ltr"></span>
+        </div>
+
+        <div class="dz-ctl">
+          <span class="dz-ctl-l">وضع الخلفية</span>
+          <div class="dz-seg" id="dzBgs" role="group" aria-label="وضع الخلفية">
+            <button type="button" data-dzb="auto">كما في الديزاين</button>
+            <button type="button" data-dzb="light">فاتحة</button>
+            <button type="button" data-dzb="dark">غامقة</button>
+          </div>
+        </div>
+
+        <div class="dz-ctl dz-ctl-col">
+          <span class="dz-ctl-l">الخط العربي</span>
+          <button type="button" class="dz-fpick" id="dzPickAr" aria-expanded="false" aria-controls="dzListAr">
+            <span class="dz-fpick-txt">
+              <span class="dz-fpick-n" id="dzPickArName">كايرو</span>
+              <span class="dz-fpick-s" id="dzPickArSample">المتجر يبيع الهواتف والإكسسوارات</span>
+            </span>
+            <span class="dz-fpick-x" data-icon="chevron" aria-hidden="true"></span>
+          </button>
+          <div class="dz-flist" id="dzListAr" hidden>
+            <input type="search" class="dz-fsearch" id="dzSearchAr" placeholder="ابحث عن خط عربي…" aria-label="ابحث عن خط عربي">
+            <div class="dz-fopts" id="dzOptsAr"></div>
+          </div>
+        </div>
+
+        <div class="dz-ctl dz-ctl-col">
+          <span class="dz-ctl-l">الخط الإنجليزي</span>
+          <button type="button" class="dz-fpick" id="dzPickEn" aria-expanded="false" aria-controls="dzListEn">
+            <span class="dz-fpick-txt">
+              <span class="dz-fpick-n" id="dzPickEnName" dir="ltr">Cairo</span>
+              <span class="dz-fpick-s" id="dzPickEnSample" dir="ltr">Techno Store — 199 MAD</span>
+            </span>
+            <span class="dz-fpick-x" data-icon="chevron" aria-hidden="true"></span>
+          </button>
+          <div class="dz-flist" id="dzListEn" hidden>
+            <input type="search" class="dz-fsearch" id="dzSearchEn" placeholder="Search a Latin font…" aria-label="Search a Latin font">
+            <div class="dz-fopts" id="dzOptsEn"></div>
+          </div>
         </div>
 
         <div class="dz-ctl">
           <span class="dz-ctl-l">استدارة الزوايا</span>
           <input type="range" class="dz-range" id="dzRadius" min="0" max="24" step="1" aria-label="استدارة الزوايا">
           <span class="dz-ctl-v" id="dzRadiusV">16px</span>
-        </div>
-
-        <div class="dz-ctl">
-          <span class="dz-ctl-l">الخط</span>
-          <div class="dz-seg" id="dzFonts" role="group" aria-label="الخط">
-            <button type="button" data-dzf2="sans">كايرو</button>
-            <button type="button" data-dzf2="display">ريم كوفي</button>
-            <button type="button" data-dzf2="serif">أميري</button>
-            <button type="button" data-dzf2="tech">المراعي</button>
-          </div>
-        </div>
-
-        <div class="dz-ctl">
-          <span class="dz-ctl-l">الخلفية</span>
-          <div class="dz-seg" id="dzBgs" role="group" aria-label="الخلفية">
-            <button type="button" data-dzb="auto">كما في الديزاين</button>
-            <button type="button" data-dzb="light">فاتحة</button>
-            <button type="button" data-dzb="dark">غامقة</button>
-          </div>
           <span class="dz-spacer"></span>
           <button class="btn" type="button" id="dzReset">إرجاع الديزاين الأصلي</button>
         </div>
@@ -1121,17 +1158,17 @@
 </div>
 
 
-<script src="products.js?v=20261229d"></script>
-<script src="lens-tabs.js?v=20261229d"></script>
-<script src="admin.js?v=20261229d"></script>
-<script src="admin-plus.js?v=20261229d"></script>
-<script src="admin-picker.js?v=20261229d"></script>
-<script src="admin-inventory.js?v=20261229d"></script>
-<script src="admin-sales.js?v=20261229d"></script>
-<script src="admin-users.js?v=20261229d"></script>
-<script src="admin-log.js?v=20261229d"></script>
-<script src="admin-photo.js?v=20261229d"></script>
-<script src="admin-design.js?v=20261229d"></script>
+<script src="products.js?v=20261229f"></script>
+<script src="lens-tabs.js?v=20261229f"></script>
+<script src="admin.js?v=20261229f"></script>
+<script src="admin-plus.js?v=20261229f"></script>
+<script src="admin-picker.js?v=20261229f"></script>
+<script src="admin-inventory.js?v=20261229f"></script>
+<script src="admin-sales.js?v=20261229f"></script>
+<script src="admin-users.js?v=20261229f"></script>
+<script src="admin-log.js?v=20261229f"></script>
+<script src="admin-photo.js?v=20261229f"></script>
+<script src="admin-design.js?v=20261229f"></script>
 <script>
 /* offline shell: the same service worker as the store, now covering the
    admin too, so the panel opens with no connection once it has loaded. */

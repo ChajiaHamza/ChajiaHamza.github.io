@@ -1,15 +1,14 @@
 /* ============================================================
    تكنو ستور — design tab
-   The client picks a design from the gallery's own set (themes.js
-   holds the 25 entries from ../designs/assets/designs.json). Picking
-   one repaints the whole store at once, and the choice stays on this
-   device. Everything else on the tab is an override on top of it:
-   accent, corner radius, font, light or dark ground.
+   The client picks a design from the gallery's own set (themes.js holds
+   the 25 gallery entries plus Muse's four), then adjusts it: ready-made
+   palettes or the three colours one by one, an Arabic font and a Latin
+   font chosen independently, corner radius and the ground.
+   Everything applies at once and is kept on this device.
    ============================================================ */
 (function () {
   "use strict";
 
-  var ACCENTS = ["#C9F24D", "#3B82F6", "#22C55E", "#EF4444", "#F59E0B", "#8B5CF6", "#EC4899", "#14B8A6", "#0A0A0A", "#FFFFFF"];
   var filter = "all";
   var wired = false;
 
@@ -25,7 +24,7 @@
   }
   function fontName(k) { return (T().FONTS[k] || T().FONTS.sans).t; }
 
-  /* the preview is drawn with the design's own tokens */
+  /* ---------------- designs ---------------- */
   function shotStyle(d) {
     var x = d.t;
     var f = (T().FONTS[x.font] || T().FONTS.sans).d;
@@ -71,7 +70,7 @@
         '<i style="background:' + t.text + '"></i>' +
       '</span>' +
       'الديزاين الحالي: <b>' + esc(cur.name) + '</b>' +
-      '<span class="dz-cat"> · ' + esc(catName(cur.cat)) + ' · ' + esc(fontName(t.font)) + ' · ' + esc(t.radius) + '</span>';
+      '<span class="dz-cat"> · ' + esc(catName(cur.cat)) + ' · ' + esc(t.radius) + '</span>';
   }
 
   function paintFilters() {
@@ -82,32 +81,134 @@
     }).join("");
   }
 
+  /* ---------------- colours ---------------- */
+  function paintPalettes() {
+    var box = document.getElementById("dzPals");
+    if (!box) return;
+    var cur = T().current();
+    box.innerHTML = T().PALETTES.map(function (p) {
+      var on = (cur.tokens.accent || "").toLowerCase() === p.accent.toLowerCase() &&
+               (cur.tokens.bg || "").toLowerCase() === p.bg.toLowerCase();
+      return '<button type="button" class="dz-pal' + (on ? " is-on" : "") + '" data-pal="' + p.id + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span class="dz-pal-sw" aria-hidden="true">' +
+          '<i style="background:' + p.bg + '"></i>' +
+          '<i style="background:' + p.surface + '"></i>' +
+          '<i style="background:' + p.accent + '"></i>' +
+        '</span>' +
+        '<span class="dz-pal-n">' + esc(p.t) + '</span>' +
+      '</button>';
+    }).join("");
+  }
+
+  function hexOf(v) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(v || "").trim());
+    return m ? "#" + m[1].toLowerCase() : "#000000";
+  }
+
+  function paintColors() {
+    var cur = T().current();
+    var t = cur.tokens;
+    var a = document.getElementById("dzCAccent");
+    var s = document.getElementById("dzCSurface");
+    var b = document.getElementById("dzCBg");
+    if (a && document.activeElement !== a) a.value = hexOf(t.accent);
+    if (s && document.activeElement !== s) s.value = hexOf(t.surface);
+    if (b && document.activeElement !== b) b.value = hexOf(t.bg);
+    var ha = document.getElementById("dzHexAccent");
+    var hs = document.getElementById("dzHexSurface");
+    var hb = document.getElementById("dzHexBg");
+    if (ha) ha.textContent = hexOf(t.accent);
+    if (hs) hs.textContent = hexOf(t.surface);
+    if (hb) hb.textContent = hexOf(t.bg);
+  }
+
+  /* ---------------- fonts ---------------- */
+  function fontOptions(kind, query) {
+    var map = kind === "ar" ? T().AR_FONTS : T().EN_FONTS;
+    var q = (query || "").trim().toLowerCase();
+    var keys = Object.keys(map).filter(function (k) {
+      if (!q) return true;
+      return (map[k].t + " " + map[k].f).toLowerCase().indexOf(q) >= 0;
+    });
+    var groups = {};
+    var order = [];
+    keys.forEach(function (k) {
+      var g = map[k].g || "";
+      if (!groups[g]) { groups[g] = []; order.push(g); }
+      groups[g].push(k);
+    });
+    var cur = T().current();
+    var active = kind === "ar" ? cur.tokens.fontAr : cur.tokens.fontEn;
+    var attr = kind === "ar" ? "data-far" : "data-fen";
+    return order.map(function (g) {
+      var head = g ? '<p class="dz-fgroup">' + esc(g) + '</p>' : "";
+      var items = groups[g].map(function (k) {
+        var on = k === active;
+        return '<button type="button" class="dz-fopt' + (on ? " is-on" : "") + '" ' + attr + '="' + k + '"' +
+          ' aria-pressed="' + (on ? "true" : "false") + '" style="font-family:\'' + map[k].f + '\',sans-serif">' +
+          '<span class="dz-fopt-n">' + esc(map[k].t) + '</span>' +
+          '<span class="dz-fopt-s" dir="' + (kind === "ar" ? "rtl" : "ltr") + '">' +
+            (kind === "ar" ? "أبجد هوز حطي" : "Aa Bb 123") + '</span>' +
+        '</button>';
+      }).join("");
+      return head + '<div class="dz-frow">' + items + '</div>';
+    }).join("") || '<p class="dz-fempty">لا يوجد خط بهذا الاسم.</p>';
+  }
+
+  function paintFonts() {
+    var cur = T().current();
+    var ar = T().AR_FONTS[cur.tokens.fontAr] || T().AR_FONTS.cairo;
+    var en = T().EN_FONTS[cur.tokens.fontEn] || T().EN_FONTS.cairo;
+    var arName = document.getElementById("dzPickArName");
+    var arSample = document.getElementById("dzPickArSample");
+    var enName = document.getElementById("dzPickEnName");
+    var enSample = document.getElementById("dzPickEnSample");
+    if (arName) arName.textContent = ar.t;
+    if (enName) enName.textContent = en.t;
+    if (arSample) arSample.style.fontFamily = "'" + ar.f + "',sans-serif";
+    if (enSample) enSample.style.fontFamily = "'" + en.f + "',sans-serif";
+    T().ensureFonts([ar.f, en.f]);
+
+    var qa = (document.getElementById("dzSearchAr") || {}).value || "";
+    var qe = (document.getElementById("dzSearchEn") || {}).value || "";
+    var optsAr = document.getElementById("dzOptsAr");
+    var optsEn = document.getElementById("dzOptsEn");
+    if (optsAr) optsAr.innerHTML = fontOptions("ar", qa);
+    if (optsEn) optsEn.innerHTML = fontOptions("en", qe);
+  }
+
+  function openList(kind, open) {
+    var list = document.getElementById(kind === "ar" ? "dzListAr" : "dzListEn");
+    var btn = document.getElementById(kind === "ar" ? "dzPickAr" : "dzPickEn");
+    if (!list || !btn) return;
+    list.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      /* the list shows every family in its own face, so pull them in now */
+      var map = kind === "ar" ? T().AR_FONTS : T().EN_FONTS;
+      T().ensureFonts(Object.keys(map).map(function (k) { return map[k].f; }));
+      var search = document.getElementById(kind === "ar" ? "dzSearchAr" : "dzSearchEn");
+      if (search) { search.value = ""; search.focus(); }
+      paintFonts();
+    }
+  }
+
   function paintControls() {
     var st = T().get();
     var cur = T().current();
-    var grid = document.getElementById("dzAccents");
-    if (grid) {
-      var accent = (cur.tokens.accent || "").toLowerCase();
-      grid.innerHTML = ACCENTS.map(function (c) {
-        return '<button type="button" class="dz-accent" data-dza="' + c + '" aria-pressed="' + (c.toLowerCase() === accent ? "true" : "false") + '" aria-label="لون ' + c + '" style="background:' + c + '"></button>';
-      }).join("");
-    }
-    var color = document.getElementById("dzColor");
-    if (color && document.activeElement !== color) color.value = cur.tokens.accent;
+    paintPalettes();
+    paintColors();
+    paintFonts();
     var range = document.getElementById("dzRadius");
     var rv = document.getElementById("dzRadiusV");
     var r = parseInt(cur.tokens.radius, 10) || 14;
     if (range) range.value = String(r);
     if (rv) rv.textContent = r + "px";
-    document.querySelectorAll("#dzFonts [data-dzf2]").forEach(function (b) {
-      b.classList.toggle("is-on", b.getAttribute("data-dzf2") === (st.font || cur.tokens.font));
-      b.setAttribute("aria-pressed", b.getAttribute("data-dzf2") === (st.font || cur.tokens.font) ? "true" : "false");
-    });
     document.querySelectorAll("#dzBgs [data-dzb]").forEach(function (b) {
       b.classList.toggle("is-on", b.getAttribute("data-dzb") === st.bg);
       b.setAttribute("aria-pressed", b.getAttribute("data-dzb") === st.bg ? "true" : "false");
     });
-    var any = !!(st.accent || st.radius || st.font || st.bg !== "auto");
+    var any = !!(st.accent || st.surface || st.bgColor || st.radius || st.fontAr || st.fontEn || st.bg !== "auto");
     var reset = document.getElementById("dzReset");
     if (reset) reset.disabled = !any;
   }
@@ -140,12 +241,13 @@
   }
   window.renderDesign = renderDesign;
 
-  /* ---------------- picking ---------------- */
+  function buzz() { if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} } }
+
   function pick(id) {
     var out = T().set({ design: id });
     renderDesign();
     if (typeof toast === "function") toast("طُبِّق الديزاين: " + out.name);
-    if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+    buzz();
   }
 
   function wire() {
@@ -161,14 +263,29 @@
       var chip = e.target.closest("[data-dzf]");
       if (chip) { filter = chip.getAttribute("data-dzf"); paintFilters(); paintGrid(); return; }
 
-      var sw = e.target.closest("[data-dza]");
-      if (sw) { T().set({ accent: sw.getAttribute("data-dza") }); renderDesign(); if (typeof toast === "function") toast("تغيّر لون المتجر."); return; }
+      var pal = e.target.closest("[data-pal]");
+      if (pal) {
+        var p = T().PALETTES.filter(function (x) { return x.id === pal.getAttribute("data-pal"); })[0];
+        if (p) {
+          T().set({ accent: p.accent, surface: p.surface, bgColor: p.bg, bg: "auto" });
+          renderDesign();
+          if (typeof toast === "function") toast("طُبِّقت الألوان: " + p.t);
+          buzz();
+        }
+        return;
+      }
 
-      var fb = e.target.closest("[data-dzf2]");
-      if (fb) { T().set({ font: fb.getAttribute("data-dzf2") }); renderDesign(); return; }
+      var far = e.target.closest("[data-far]");
+      if (far) { T().set({ fontAr: far.getAttribute("data-far") }); openList("ar", false); renderDesign(); buzz(); return; }
+
+      var fen = e.target.closest("[data-fen]");
+      if (fen) { T().set({ fontEn: fen.getAttribute("data-fen") }); openList("en", false); renderDesign(); buzz(); return; }
+
+      if (e.target.closest("#dzPickAr")) { openList("ar", document.getElementById("dzListAr").hidden); return; }
+      if (e.target.closest("#dzPickEn")) { openList("en", document.getElementById("dzListEn").hidden); return; }
 
       var bb = e.target.closest("[data-dzb]");
-      if (bb) { T().set({ bg: bb.getAttribute("data-dzb") }); renderDesign(); return; }
+      if (bb) { T().set({ bg: bb.getAttribute("data-dzb"), bgColor: "" }); renderDesign(); return; }
 
       if (e.target.closest("#dzReset")) {
         T().reset();
@@ -194,6 +311,21 @@
       }
     });
 
+    /* colour pickers: live while dragging, saved on change */
+    [["dzCAccent", "accent"], ["dzCSurface", "surface"], ["dzCBg", "bgColor"]].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (!el) return;
+      var apply = function (live) {
+        var patch = {};
+        patch[pair[1]] = el.value;
+        if (pair[1] === "bgColor") patch.bg = "auto";
+        T().set(patch);
+        if (live) { paintNow(); } else { renderDesign(); }
+      };
+      el.addEventListener("input", function () { apply(true); });
+      el.addEventListener("change", function () { apply(false); });
+    });
+
     var range = document.getElementById("dzRadius");
     if (range) {
       range.addEventListener("input", function () {
@@ -205,17 +337,10 @@
       range.addEventListener("change", function () { paintControls(); });
     }
 
-    var color = document.getElementById("dzColor");
-    if (color) {
-      color.addEventListener("input", function () {
-        T().set({ accent: color.value });
-        paintNow();
-        var grid = document.getElementById("dzAccents");
-        if (grid) grid.querySelectorAll("[data-dza]").forEach(function (b) {
-          b.setAttribute("aria-pressed", b.getAttribute("data-dza").toLowerCase() === color.value.toLowerCase() ? "true" : "false");
-        });
-      });
-    }
+    ["ar", "en"].forEach(function (kind) {
+      var search = document.getElementById(kind === "ar" ? "dzSearchAr" : "dzSearchEn");
+      if (search) search.addEventListener("input", function () { paintFonts(); });
+    });
 
     /* the storefront may be open in another tab: follow the same choice */
     window.addEventListener("storage", function (e) {
