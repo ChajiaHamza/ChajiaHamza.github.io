@@ -200,6 +200,11 @@
           </div>
           <div class="field"><label for="iAddress">العنوان</label><input id="iAddress" name="address"></div>
           <div class="field"><label for="iMap">رابط الموقع على الخريطة</label><input id="iMap" name="mapUrl" dir="ltr" placeholder="https://maps.app.goo.gl/..."><span class="hint">هذا الرابط هو ما يفتحه زر «افتح في خرائط جوجل». اتركه فارغاً ليبني الموقع بحثاً من العنوان.</span></div>
+          <div class="field-row">
+            <div class="field"><label for="iLat">إحداثيات الخريطة — خط العرض</label><input id="iLat" name="mapLat" dir="ltr" inputmode="decimal" placeholder="32.3289512"></div>
+            <div class="field"><label for="iLng">خط الطول</label><input id="iLng" name="mapLng" dir="ltr" inputmode="decimal" placeholder="-6.3530208"></div>
+          </div>
+          <p class="hint" style="font-size:.76rem;color:#94A3B8;margin:-6px 0 2px">تُستعمل الإحداثيات في الخريطة المدمجة داخل الموقع. إذا تُركت فارغة تُبنى الخريطة من العنوان.</p>
           <div class="field-row-3">
             <div class="field"><label for="iYears">سنوات الخبرة</label><input id="iYears" name="years" type="number" min="0" max="80"></div>
             <div class="field"><label for="iSpecs">عدد التخصصات</label><input id="iSpecs" name="specialties" type="number" min="1" max="30"></div>

@@ -89,6 +89,8 @@
       phone: '0635070498',
       address: 'شارع الحسن الثاني، إقامة النور، الطابق الأول، قرب المستشفى الكبير — بني ملال',
       mapUrl: 'https://maps.app.goo.gl/2QyM7NTYUTgRcqfR6',
+      mapLat: '32.3289512',
+      mapLng: '-6.3530208',
       email: ''
     },
     stats: { years: 14, specialties: 3, days: 6 },
@@ -254,6 +256,20 @@
     if (!n) return '#';
     return 'https://wa.me/' + n + (text ? '?text=' + encodeURIComponent(text) : '');
   }
+  function mapEmbed(site) {
+    var c = site.clinic || {};
+    var lat = String(c.mapLat || '').trim(), lng = String(c.mapLng || '').trim();
+    var num = /^-?\d+(\.\d+)?$/;
+    if (num.test(lat) && num.test(lng)) {
+      return 'https://www.google.com/maps/embed?pb=!1m13!1m8!1m3!1d3371.36!2d' + lng + '!3d' + lat +
+        '!3m2!1i1024!2i768!4f13.1!3m2!1m1!2s' + encodeURIComponent(lat + ',' + lng) +
+        '!5e0!3m2!1sar!2sma!4v1798574933673!5m2!1sar!2sma';
+    }
+    var q = [c.address, c.name].filter(Boolean).join(' — ');
+    if (!q) return '';
+    return 'https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=15&hl=ar&output=embed';
+  }
+
   function mapHref(address, name) {
     var q = [name, address].filter(Boolean).join(' — ');
     return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
@@ -331,7 +347,7 @@
     loadAppts: loadAppts, saveAppts: saveAppts, addAppt: addAppt, updateAppt: updateAppt, deleteAppt: deleteAppt,
     getCode: getCode, setCode: setCode,
     getDesign: getDesign, applyTheme: applyTheme,
-    uid: uid, money: money, waNumber: waNumber, telHref: telHref, waHref: waHref, mapHref: mapHref,
+    uid: uid, money: money, mapEmbed: mapEmbed, waNumber: waNumber, telHref: telHref, waHref: waHref, mapHref: mapHref,
     hoursFor: hoursFor, dayName: dayName, openState: openState, nextOpening: nextOpening,
     slotsFor: slotsFor, isoLocal: isoLocal, toMin: toMin, fromMin: fromMin, arDate: arDate, digits: digits,
     clone: clone

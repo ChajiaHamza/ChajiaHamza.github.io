@@ -42,6 +42,26 @@
     if (hrefs[k]) el.setAttribute('href', hrefs[k]);
   });
 
+  var mapFrame = document.getElementById('mapFrame');
+  if (mapFrame) {
+    var embed = C.mapEmbed(site);
+    if (!embed) {
+      mapFrame.closest('.map-card').style.display = 'none';
+    } else if ('IntersectionObserver' in window) {
+      // نحمّل الخريطة فقط عندما تقترب من الشاشة، بعد أن يأخذ الإطار حجمه النهائي
+      var mapIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          mapFrame.src = embed;
+          mapIO.disconnect();
+        });
+      }, { rootMargin: '400px 0px' });
+      mapIO.observe(mapFrame.closest('.map-card'));
+    } else {
+      mapFrame.src = embed;
+    }
+  }
+
   document.title = site.clinic.name + ' — ' + site.clinic.taglineShort;
   $('#year').textContent = new Date().getFullYear();
   if (!site.showCredit) $('#credit').style.display = 'none';

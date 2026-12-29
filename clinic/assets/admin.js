@@ -455,6 +455,8 @@
     f.email.value = site.clinic.email || '';
     f.address.value = site.clinic.address;
     f.mapUrl.value = site.clinic.mapUrl || '';
+    f.mapLat.value = site.clinic.mapLat || '';
+    f.mapLng.value = site.clinic.mapLng || '';
     f.years.value = site.stats.years;
     f.specialties.value = site.stats.specialties;
     f.days.value = site.stats.days;
@@ -474,7 +476,9 @@
         phone: f.phone.value.trim(),
         email: f.email.value.trim(),
         address: f.address.value.trim(),
-        mapUrl: f.mapUrl.value.trim()
+        mapUrl: f.mapUrl.value.trim(),
+        mapLat: f.mapLat.value.trim(),
+        mapLng: f.mapLng.value.trim()
       };
       site.stats = { years: Number(f.years.value) || 0, specialties: Number(f.specialties.value) || 1, days: Number(f.days.value) || 6 };
       site.showCredit = $('#iCredit').checked;
