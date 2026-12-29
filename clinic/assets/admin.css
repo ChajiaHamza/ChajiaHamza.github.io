@@ -1,0 +1,274 @@
+/* ==========================================================================
+   لوحة إدارة مركز الشفاء الطبي
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  background: #F2F5FA; color: #0F1B2D; font-size: 15px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: "Alexandria", sans-serif; margin: 0; line-height: 1.3; }
+p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.ic { width: 20px; height: 20px; fill: currentColor; vertical-align: -3px; flex: none; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+:focus-visible { outline: 3px solid rgba(29,78,216,.35); outline-offset: 2px; border-radius: 8px; }
+
+/* ------------------------------ الدخول ------------------------------ */
+.login-wrap {
+  min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  background:
+    radial-gradient(60% 50% at 15% 0%, rgba(29,78,216,.16), transparent 70%),
+    radial-gradient(50% 45% at 90% 100%, rgba(29,78,216,.12), transparent 70%),
+    #F2F5FA;
+}
+.login-card {
+  width: 100%; max-width: 400px; background: #fff; border: 1px solid rgba(15,27,45,.09);
+  border-radius: 22px; padding: 30px; box-shadow: 0 30px 60px -40px rgba(15,27,45,.5);
+  display: grid; gap: 14px; text-align: center;
+}
+.login-mark {
+  width: 56px; height: 56px; border-radius: 18px; margin: 0 auto 4px;
+  display: grid; place-items: center; color: #fff;
+  background: linear-gradient(145deg, #1D4ED8, #12379E);
+  box-shadow: 0 14px 30px -14px rgba(29,78,216,.7);
+}
+.login-mark .ic { width: 28px; height: 28px; }
+.login-card h1 { font-size: 1.25rem; }
+.login-card p { color: #64748B; font-size: .88rem; }
+.login-hint { font-size: .78rem; color: #94A3B8; }
+
+/* ------------------------------ الهيكل ------------------------------ */
+.shell { display: grid; grid-template-columns: 262px 1fr; min-height: 100vh; }
+
+.side {
+  background: #0E1B2E; color: #DCE6F5; position: sticky; top: 0; height: 100vh;
+  padding: 20px 14px; display: flex; flex-direction: column; gap: 18px;
+}
+.side-brand { display: flex; align-items: center; gap: 10px; padding: 0 6px 14px; border-bottom: 1px solid rgba(255,255,255,.09); }
+.side-brand .mark {
+  width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  background: linear-gradient(145deg, #1D4ED8, #12379E); color: #fff;
+}
+.side-brand b { font-size: .95rem; display: block; }
+.side-brand span { font-size: .72rem; color: #8FA3BF; }
+
+.side-nav { display: grid; gap: 3px; }
+.side-nav button {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: transparent; border: 0; color: #B9C7DA; text-align: start;
+  padding: 11px 12px; border-radius: 11px; cursor: pointer; font-size: .9rem;
+  transition: background .16s, color .16s;
+}
+.side-nav button .ic { width: 18px; height: 18px; opacity: .85; }
+.side-nav button:hover { background: rgba(255,255,255,.06); color: #fff; }
+.side-nav button.is-active { background: #1D4ED8; color: #fff; }
+.side-nav button.is-active .ic { opacity: 1; }
+.side-nav .badge {
+  margin-inline-start: auto; background: rgba(255,255,255,.16); color: #fff;
+  font-size: .7rem; padding: 1px 7px; border-radius: 999px; min-width: 20px; text-align: center;
+}
+.side-nav button.is-active .badge { background: rgba(255,255,255,.28); }
+
+.side-foot { margin-top: auto; display: grid; gap: 8px; }
+.side-foot a, .side-foot button {
+  display: flex; align-items: center; gap: 8px; font-size: .84rem;
+  color: #9FB2C9; background: transparent; border: 1px solid rgba(255,255,255,.12);
+  padding: 9px 11px; border-radius: 10px; cursor: pointer; width: 100%; justify-content: flex-start;
+}
+.side-foot a:hover, .side-foot button:hover { color: #fff; border-color: rgba(255,255,255,.3); }
+
+.main { padding: 24px 26px 70px; max-width: 1120px; width: 100%; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+.topbar h1 { font-size: 1.35rem; }
+.topbar .sub { color: #64748B; font-size: .86rem; margin-top: 2px; }
+.topbar-act { display: flex; gap: 8px; align-items: center; }
+
+/* ------------------------------ عناصر ------------------------------ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 42px; padding: 9px 16px; border-radius: 11px; cursor: pointer;
+  border: 1px solid transparent; font-weight: 600; font-size: .9rem;
+  transition: background .16s, border-color .16s, color .16s, transform .16s;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: #1D4ED8; color: #fff; box-shadow: 0 10px 22px -14px rgba(29,78,216,.8); }
+.btn-primary:hover { background: #1a45c0; }
+.btn-ghost { background: #fff; border-color: rgba(15,27,45,.12); color: #0F1B2D; }
+.btn-ghost:hover { border-color: #1D4ED8; color: #1D4ED8; }
+.btn-danger { background: #FEF2F2; border-color: #FECACA; color: #B91C1C; }
+.btn-danger:hover { background: #FEE2E2; }
+.btn-sm { min-height: 34px; padding: 6px 11px; font-size: .8rem; border-radius: 9px; }
+.btn-block { width: 100%; }
+.btn-lg { min-height: 48px; font-size: .95rem; }
+
+.panel {
+  background: #fff; border: 1px solid rgba(15,27,45,.09); border-radius: 18px;
+  padding: 20px; box-shadow: 0 20px 44px -40px rgba(15,27,45,.5);
+}
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.panel-head h2 { font-size: 1.02rem; }
+.panel-head p { color: #64748B; font-size: .82rem; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.stat { background: #fff; border: 1px solid rgba(15,27,45,.09); border-radius: 16px; padding: 16px 18px; display: grid; gap: 6px; }
+.stat .lbl { font-size: .8rem; color: #64748B; display: flex; align-items: center; gap: 7px; }
+.stat .lbl .ic { width: 16px; height: 16px; color: #1D4ED8; }
+.stat b { font-family: "Alexandria", sans-serif; font-size: 1.6rem; line-height: 1; }
+.stat .hint { font-size: .76rem; color: #94A3B8; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* الحقول */
+.field { display: grid; gap: 6px; }
+.field label { font-size: .82rem; font-weight: 600; color: #334155; }
+.field .hint { font-size: .75rem; color: #94A3B8; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 10px 12px; border-radius: 10px; font-size: .9rem;
+  border: 1px solid rgba(15,27,45,.14); background: #fff; color: #0F1B2D;
+  transition: border-color .16s, box-shadow .16s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none; border-color: #1D4ED8; box-shadow: 0 0 0 3px rgba(29,78,216,.15);
+}
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.form-grid { display: grid; gap: 13px; }
+
+/* القوائم */
+.list { display: grid; gap: 10px; }
+.row {
+  display: flex; align-items: center; gap: 14px; padding: 13px 15px;
+  border: 1px solid rgba(15,27,45,.09); border-radius: 13px; background: #fff;
+}
+.row .lead-ic {
+  width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+  background: #EFF4FF; color: #1D4ED8; flex: none;
+}
+.row .lead-ic .ic { width: 20px; height: 20px; }
+.row .grow { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.row b { font-size: .93rem; }
+.row .meta { font-size: .78rem; color: #64748B; }
+.row .meta .dot { opacity: .5; margin: 0 5px; }
+.row .act { display: flex; gap: 6px; flex: none; }
+
+.empty {
+  padding: 34px 18px; text-align: center; color: #94A3B8; font-size: .88rem;
+  border: 1px dashed rgba(15,27,45,.16); border-radius: 14px; background: #FBFCFE;
+}
+.empty .ic { width: 26px; height: 26px; display: block; margin: 0 auto 8px; opacity: .5; }
+
+/* المواعيد */
+.appt { display: grid; grid-template-columns: 54px 1fr auto; gap: 14px; align-items: center; padding: 14px 15px; border: 1px solid rgba(15,27,45,.09); border-radius: 14px; background: #fff; }
+.appt-date { text-align: center; background: #F1F5FD; border-radius: 11px; padding: 7px 4px; }
+.appt-date b { display: block; font-family: "Alexandria", sans-serif; font-size: 1.05rem; line-height: 1.1; }
+.appt-date span { font-size: .68rem; color: #64748B; }
+.appt-main { display: grid; gap: 3px; min-width: 0; }
+.appt-main .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.appt-main b { font-size: .95rem; }
+.appt-main .line { font-size: .82rem; color: #64748B; }
+.appt-main .note { font-size: .8rem; color: #475569; background: #F8FAFC; border-radius: 8px; padding: 5px 9px; margin-top: 2px; }
+.appt-act { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+.pill { font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid transparent; }
+.pill-new { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+.pill-confirmed { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+.pill-done { background: #F1F5F9; color: #475569; border-color: #E2E8F0; }
+.pill-canceled { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.chip {
+  border: 1px solid rgba(15,27,45,.12); background: #fff; color: #475569;
+  padding: 6px 13px; border-radius: 999px; cursor: pointer; font-size: .82rem; font-weight: 600;
+}
+.chip.is-on { background: #0F1B2D; color: #fff; border-color: #0F1B2D; }
+
+/* أوقات العمل */
+.hours-edit { display: grid; gap: 8px; }
+.hrow { display: grid; grid-template-columns: 96px 1fr 1fr 116px; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid rgba(15,27,45,.09); border-radius: 12px; }
+.hrow .day { font-weight: 600; font-size: .88rem; }
+.hrow input[type="time"] { padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(15,27,45,.14); background: #fff; font-size: .88rem; }
+.hrow input[type="time"]:disabled { background: #F1F5F9; color: #94A3B8; }
+.hrow.is-off { background: #FBFCFE; }
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: .82rem; color: #475569; cursor: pointer; user-select: none; }
+.switch input { appearance: none; width: 38px; height: 22px; border-radius: 999px; background: #CBD5E1; position: relative; transition: background .18s; cursor: pointer; }
+.switch input::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .18s; }
+.switch input:checked { background: #16A34A; }
+.switch input:checked::after { transform: translateX(-16px); }
+html[dir="rtl"] .switch input:checked::after { transform: translateX(-16px); }
+
+/* التصميم */
+.design-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 14px; }
+.design-card {
+  border: 1px solid rgba(15,27,45,.1); border-radius: 15px; overflow: hidden; background: #fff;
+  cursor: pointer; text-align: start; padding: 0; transition: transform .18s, box-shadow .2s, border-color .18s;
+  display: grid;
+}
+.design-card:hover { transform: translateY(-3px); box-shadow: 0 18px 34px -26px rgba(15,27,45,.6); }
+.design-card.is-on { border-color: #1D4ED8; box-shadow: 0 0 0 3px rgba(29,78,216,.18); }
+.design-card .check {
+  position: absolute; inset-block-start: 10px; inset-inline-end: 10px;
+  background: #1D4ED8; color: #fff; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-size: .8rem;
+}
+.design-card { position: relative; }
+.design-card .info { padding: 12px 13px; display: grid; gap: 4px; }
+.design-card .info b { font-size: .9rem; }
+.design-card .info span { font-size: .75rem; color: #64748B; line-height: 1.5; }
+
+/* معاينة مصغّرة داخل بطاقة التصميم */
+.mini { padding: 12px; display: grid; gap: 7px; }
+.mini-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.mini-logo { width: 16px; height: 16px; border-radius: 5px; }
+.mini-line { height: 5px; border-radius: 3px; opacity: .9; }
+.mini-hero { border-radius: 8px; padding: 9px; display: grid; gap: 5px; }
+.mini-btn { height: 11px; width: 44px; border-radius: 4px; }
+.mini-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+.mini-card { height: 26px; border-radius: 6px; }
+
+/* نافذة */
+.modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 18px; }
+.modal[hidden] { display: none; }
+.modal-bg { position: absolute; inset: 0; background: rgba(8,15,28,.55); backdrop-filter: blur(3px); }
+.modal-card {
+  position: relative; width: 100%; max-width: 520px; max-height: 90vh; overflow: auto;
+  background: #fff; border-radius: 20px; padding: 22px; box-shadow: 0 40px 80px -40px rgba(8,15,28,.7);
+  display: grid; gap: 14px;
+}
+.modal-card h3 { font-size: 1.05rem; }
+.modal-act { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+
+/* إشعار */
+.toast {
+  position: fixed; inset-block-end: 20px; inset-inline-start: 50%; transform: translate(-50%, 20px);
+  background: #0F1B2D; color: #fff; padding: 11px 18px; border-radius: 12px;
+  font-size: .86rem; font-weight: 600; opacity: 0; pointer-events: none;
+  transition: opacity .22s, transform .22s; z-index: 200; box-shadow: 0 20px 40px -20px rgba(0,0,0,.6);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.err { background: #B91C1C; }
+
+/* تبويبات الأقسام */
+.tab { display: none; }
+.tab.is-on { display: block; }
+
+/* استجابة */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .side { position: static; height: auto; padding: 14px; }
+  .side-nav { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .side-nav button { white-space: nowrap; padding: 9px 12px; }
+  .side-foot { display: none; }
+  .side-brand { border-bottom: 0; padding-bottom: 8px; }
+  .main { padding: 16px 14px 70px; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .appt { grid-template-columns: 48px 1fr; }
+  .appt-act { grid-column: 1 / -1; justify-content: flex-start; }
+  .hrow { grid-template-columns: 80px 1fr 1fr; }
+  .hrow .switch { grid-column: 1 / -1; }
+  .field-row-3 { grid-template-columns: 1fr; }
+}

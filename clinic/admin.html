@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الإدارة — مركز الشفاء الطبي</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0E1B2E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/admin.css?v=1">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4M16 3v4M3.5 10h17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-steth" viewBox="0 0 24 24"><path d="M5 3v6a5 5 0 0 0 10 0V3M3 3h4M13 3h4M15 14v1a5 5 0 0 0 5 5 3 3 0 0 0 0-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5M12 8h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M4 20s1-4 4-4 3-2 3-2l7-7a2.8 2.8 0 0 0-4-4l-7 7s-2 0-2 3-1 7-1 7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-5 4 10 2.5-5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-child" viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 21v-4a7 7 0 0 1 14 0v4M9 14l-1 4M15 14l1 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.7 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tooth" viewBox="0 0 24 24"><path d="M12 3.2c-3.3 0-5.6 2.1-5.6 5.2 0 4 2.2 5.2 2.2 8.2 0 2 .9 3.2 2 3.2s1.2-1.9 1.2-4.2c0-1.5.2-2.1 1.2-2.1s1.2.6 1.2 2.1c0 2.3.1 4.2 1.2 4.2s2-1.2 2-3.2c0-3 2.2-4.2 2.2-8.2 0-3.1-2.3-5.2-5.6-5.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tube" viewBox="0 0 24 24"><path d="M9 3h6M10 3v13a2 2 0 0 0 4 0V3M10 10h4M7 21h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.2-3 7.6-7 9.5-4-1.9-7-5.3-7-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pill" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 8.2l5 5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-lungs" viewBox="0 0 24 24"><path d="M12 4v9M8 21c-2.5 0-4-1.6-4-4v-3a4 4 0 0 1 4-4M16 21c2.5 0 4-1.6 4-4v-3a4 4 0 0 0-4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6.5L9.5 17 4 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12.04 2C6.6 2 2.15 6.45 2.15 11.89c0 1.75.46 3.45 1.32 4.95L2 22l5.3-1.4c1.45.79 3.08 1.2 4.74 1.2 5.44 0 9.89-4.45 9.89-9.89S17.48 2 12.04 2zm5.75 13.99c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.02.24-3.44-.72-2.9-1.15-4.74-4.13-4.88-4.32-.14-.19-1.16-1.55-1.16-2.95s.74-2.1 1-2.39c.26-.29.57-.36.76-.36h.54c.17 0 .41-.07.63.48.24.58.8 1.97.87 2.11.07.14.12.31.02.5-.09.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.29-.12.57.17.29.75 1.23 1.6 1.99 1.1.98 2.02 1.28 2.31 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.64-.14.26.1 1.63.77 1.91.91.29.14.48.21.55.33.07.12.07.68-.17 1.36z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M21.5 16.9v2.6a2 2 0 0 1-2.2 2 19.6 19.6 0 0 1-8.5-3 19.3 19.3 0 0 1-6-6 19.6 19.6 0 0 1-3-8.6A2 2 0 0 1 3.8 2h2.6a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L7.4 9.9a15.8 15.8 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.9 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v4h4M9 13h6M9 17h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10.3 20a2 2 0 0 0 3.4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M8 8l4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M8 12l4 4 4-4M4 20h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- ============================ تسجيل الدخول ============================ -->
+<section class="login-wrap" id="loginView">
+  <form class="login-card" id="loginForm">
+    <span class="login-mark"><svg class="ic"><use href="#i-cross"/></svg></span>
+    <h1>لوحة إدارة العيادة</h1>
+    <p>أدخل رمز الدخول للتحكم في الموقع والمواعيد.</p>
+    <div class="field">
+      <label for="code">رمز الدخول</label>
+      <input id="code" type="password" inputmode="text" autocomplete="current-password" placeholder="••••••••" required>
+    </div>
+    <button class="btn btn-primary btn-lg btn-block" type="submit">دخول</button>
+    <span class="login-hint">الرمز التجريبي: <b>admin123</b> — يمكن تغييره من الإعدادات.</span>
+  </form>
+</section>
+
+<!-- ============================ اللوحة ============================ -->
+<div class="shell" id="appView" hidden>
+  <aside class="side">
+    <div class="side-brand">
+      <span class="mark"><svg class="ic"><use href="#i-cross"/></svg></span>
+      <div>
+        <b id="sideName">مركز الشفاء الطبي</b>
+        <span>لوحة الإدارة</span>
+      </div>
+    </div>
+
+    <nav class="side-nav" id="sideNav">
+      <button type="button" data-tab="overview" class="is-active"><svg class="ic"><use href="#i-dash"/></svg> نظرة عامة</button>
+      <button type="button" data-tab="appts"><svg class="ic"><use href="#i-cal"/></svg> المواعيد <span class="badge" id="badgeNew">0</span></button>
+      <button type="button" data-tab="services"><svg class="ic"><use href="#i-steth"/></svg> الخدمات</button>
+      <button type="button" data-tab="doctors"><svg class="ic"><use href="#i-user"/></svg> الأطباء</button>
+      <button type="button" data-tab="hours"><svg class="ic"><use href="#i-clock"/></svg> أوقات العمل</button>
+      <button type="button" data-tab="info"><svg class="ic"><use href="#i-info"/></svg> معلومات العيادة</button>
+      <button type="button" data-tab="design"><svg class="ic"><use href="#i-brush"/></svg> التصميم والألوان</button>
+      <button type="button" data-tab="settings"><svg class="ic"><use href="#i-cog"/></svg> الإعدادات</button>
+    </nav>
+
+    <div class="side-foot">
+      <a href="index.html" target="_blank" rel="noopener"><svg class="ic"><use href="#i-eye"/></svg> عرض الموقع</a>
+      <button type="button" id="logoutBtn"><svg class="ic"><use href="#i-out"/></svg> خروج</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="tabTitle">نظرة عامة</h1>
+        <p class="sub" id="tabSub">ملخص سريع لحالة العيادة اليوم.</p>
+      </div>
+      <div class="topbar-act">
+        <a class="btn btn-ghost" href="index.html" target="_blank" rel="noopener"><svg class="ic"><use href="#i-eye"/></svg> عرض الموقع</a>
+      </div>
+    </div>
+
+    <!-- نظرة عامة -->
+    <section class="tab is-on" id="tab-overview">
+      <div class="stats" id="stats"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>أحدث طلبات المواعيد</h2>
+            <button class="btn btn-ghost btn-sm" data-goto="appts">عرض الكل</button>
+          </div>
+          <div class="list" id="latestAppts"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>حالة العيادة اليوم</h2></div>
+          <div id="todayBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- المواعيد -->
+    <section class="tab" id="tab-appts">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>طلبات المواعيد</h2>
+          <button class="btn btn-ghost btn-sm" id="exportAppts"><svg class="ic"><use href="#i-download"/></svg> تصدير CSV</button>
+        </div>
+        <div class="chips" id="apptFilters">
+          <button class="chip is-on" data-status="all">الكل</button>
+          <button class="chip" data-status="new">جديد</button>
+          <button class="chip" data-status="confirmed">مؤكد</button>
+          <button class="chip" data-status="done">منجز</button>
+          <button class="chip" data-status="canceled">ملغى</button>
+        </div>
+        <div class="list" id="apptList"></div>
+      </div>
+    </section>
+
+    <!-- الخدمات -->
+    <section class="tab" id="tab-services">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>الخدمات والأسعار</h2>
+            <p>تظهر في الموقع وفي قائمة الحجز مباشرة.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="addService"><svg class="ic"><use href="#i-plus"/></svg> خدمة جديدة</button>
+        </div>
+        <div class="list" id="serviceList"></div>
+      </div>
+    </section>
+
+    <!-- الأطباء -->
+    <section class="tab" id="tab-doctors">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>الفريق الطبي</h2>
+            <p>الاسم، التخصص، سنوات الخبرة ونبذة قصيرة.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="addDoctor"><svg class="ic"><use href="#i-plus"/></svg> طبيب جديد</button>
+        </div>
+        <div class="list" id="doctorList"></div>
+      </div>
+    </section>
+
+    <!-- أوقات العمل -->
+    <section class="tab" id="tab-hours">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>أوقات العمل</h2>
+            <p>تُستعمل في الموقع، في حالة «مفتوح الآن»، وفي أوقات الحجز المتاحة.</p>
+          </div>
+        </div>
+        <div class="hours-edit" id="hoursEdit"></div>
+      </div>
+    </section>
+
+    <!-- معلومات العيادة -->
+    <section class="tab" id="tab-info">
+      <div class="panel">
+        <div class="panel-head"><div><h2>معلومات العيادة</h2><p>كل ما يظهر في الموقع من اسم وتواصل وعنوان.</p></div></div>
+        <form class="form-grid" id="infoForm" autocomplete="off">
+          <div class="field-row">
+            <div class="field"><label for="iName">اسم العيادة</label><input id="iName" name="name"></div>
+            <div class="field"><label for="iTag">سطر تحت الاسم</label><input id="iTag" name="taglineShort"></div>
+          </div>
+          <div class="field"><label for="iBadge">شريط الهيرو (Badge)</label><input id="iBadge" name="heroBadge"></div>
+          <div class="field"><label for="iAbout">نص التعريف</label><textarea id="iAbout" name="about" rows="3"></textarea></div>
+          <div class="field"><label for="iAboutShort">سطر قصير في الفوتر</label><input id="iAboutShort" name="aboutShort"></div>
+          <div class="field-row">
+            <div class="field"><label for="iPhone">هاتف العيادة</label><input id="iPhone" name="phone" dir="ltr" inputmode="tel"><span class="hint">يُستعمل للاتصال وواتساب معاً.</span></div>
+            <div class="field"><label for="iEmail">البريد الإلكتروني (اختياري)</label><input id="iEmail" name="email" dir="ltr" type="email"></div>
+          </div>
+          <div class="field"><label for="iAddress">العنوان</label><input id="iAddress" name="address"><span class="hint">يُستعمل أيضاً في زر «افتح في خرائط جوجل».</span></div>
+          <div class="field-row-3">
+            <div class="field"><label for="iYears">سنوات الخبرة</label><input id="iYears" name="years" type="number" min="0" max="80"></div>
+            <div class="field"><label for="iSpecs">عدد التخصصات</label><input id="iSpecs" name="specialties" type="number" min="1" max="30"></div>
+            <div class="field"><label for="iDays">أيام العمل في الأسبوع</label><input id="iDays" name="days" type="number" min="1" max="7"></div>
+          </div>
+          <label class="switch"><input type="checkbox" id="iCredit" name="showCredit"> إظهار سطر «نموذج من إعداد حمزة شجيع» في الفوتر</label>
+        </form>
+      </div>
+    </section>
+
+    <!-- التصميم -->
+    <section class="tab" id="tab-design">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>التصاميم المتوفرة</h2>
+            <p>اختر شكلاً، يُطبّق على الموقع فوراً ويُحفظ لهذا المتصفح.</p>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="index.html" target="_blank" rel="noopener"><svg class="ic"><use href="#i-eye"/></svg> معاينة مباشرة</a>
+        </div>
+        <div class="design-grid" id="designGrid"></div>
+      </div>
+    </section>
+
+    <!-- الإعدادات -->
+    <section class="tab" id="tab-settings">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>رمز الدخول</h2></div>
+          <form class="form-grid" id="codeForm">
+            <div class="field"><label for="newCode">رمز جديد</label><input id="newCode" type="text" minlength="4" placeholder="4 أحرف على الأقل"></div>
+            <div class="field"><label for="newCode2">تأكيد الرمز</label><input id="newCode2" type="text" minlength="4"></div>
+            <button class="btn btn-primary" type="submit">تغيير الرمز</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>النسخ الاحتياطي</h2></div>
+          <div class="form-grid">
+            <p class="hint" style="font-size:.83rem;color:#64748B">نزّل نسخة من إعدادات الموقع والمواعيد، أو استعدها في متصفح آخر.</p>
+            <button class="btn btn-ghost" id="exportAll"><svg class="ic"><use href="#i-download"/></svg> تنزيل نسخة (JSON)</button>
+            <label class="btn btn-ghost" for="importFile"><svg class="ic"><use href="#i-upload"/></svg> استيراد نسخة</label>
+            <input type="file" id="importFile" accept="application/json" hidden>
+            <button class="btn btn-danger" id="resetAll"><svg class="ic"><use href="#i-trash"/></svg> استعادة الإعدادات الافتراضية</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <div class="panel-head"><h2>ملاحظة تقنية</h2></div>
+        <p style="color:#64748B;font-size:.86rem;line-height:1.9">
+          التعديلات والمواعيد تُحفظ في متصفح هذا الجهاز. لكي يراها الزوار على كل الأجهزة، تُربط العيادة بقاعدة بيانات
+          (مثل Supabase) عند التسليم النهائي. لوحة الإدارة محمية برمز بسيط للعرض، ويمكن حمايتها بحساب حقيقي عند الطلب.
+        </p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- نافذة تعديل -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card">
+    <h3 id="modalTitle">تعديل</h3>
+    <form class="form-grid" id="modalForm"></form>
+    <div class="modal-act">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="submit" form="modalForm">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/store.js?v=1"></script>
+<script src="assets/admin.js?v=1"></script>
+</body>
+</html>
