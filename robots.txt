@@ -7,5 +7,6 @@ Disallow: /v4/
 Disallow: /style-test/
 Disallow: /shaders-test/
 Disallow: /shots/
+Disallow: /motion/
 
 Sitemap: https://chajiahamza.github.io/sitemap.xml
