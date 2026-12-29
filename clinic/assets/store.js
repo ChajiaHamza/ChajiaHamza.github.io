@@ -197,7 +197,7 @@
   function deleteAppt(id) { saveAppts(loadAppts().filter(function (a) { return a.id !== id; })); }
 
   /* ---------------- رمز الدخول ---------------- */
-  function getCode() { return localStorage.getItem(CODE_KEY) || 'admin123'; }
+  function getCode() { return localStorage.getItem(CODE_KEY) || '1234'; }
   function setCode(c) { localStorage.setItem(CODE_KEY, c); }
 
   /* ---------------- التصميم ---------------- */
