@@ -125,14 +125,15 @@
       var el = document.createElement('article');
       el.className = 'doc';
       el.style.setProperty('--i', i);
+      var named = /^\s*د\./.test(d.name || '');
       var avatar = d.photo
         ? '<span class="doc-av has-photo"><img alt="" loading="lazy"></span>'
-        : '<span class="doc-av"><b></b></span>';
+        : (named ? '<span class="doc-av"><b></b></span>' : '<span class="doc-av role"><svg class="ic"><use href="#i-user"/></svg></span>');
       el.innerHTML = avatar +
         '<div class="doc-body"><h3></h3><span class="doc-spec"></span><p class="doc-bio"></p>' +
         '<div class="doc-tags"></div><div class="doc-years"><svg class="ic"><use href="#i-check"/></svg> <span></span></div></div>';
       if (d.photo) { $('.doc-av img', el).src = d.photo; }
-      else { $('.doc-av b', el).textContent = initials(d.name); }
+      else if (named) { $('.doc-av b', el).textContent = initials(d.name); }
       $('h3', el).textContent = d.name;
       $('.doc-spec', el).textContent = d.spec;
       $('.doc-bio', el).textContent = d.bio || '';

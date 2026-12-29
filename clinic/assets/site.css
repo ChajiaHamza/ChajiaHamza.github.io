@@ -266,6 +266,7 @@ html.is-dark .status.is-open { color: #6EE7A8; }
   overflow: hidden;
 }
 .doc-av.has-photo { padding: 0; }
+.doc-av.role .ic { width: 26px; height: 26px; }
 .doc-av img { width: 100%; height: 100%; object-fit: cover; }
 .doc-body { display: grid; gap: 4px; }
 .doc h3 { font-size: 1.05rem; }
@@ -426,6 +427,7 @@ html.is-dark .err { color: #FCA5A5; }
 .ftr-col b { font-size: .9rem; margin-bottom: 4px; }
 .ftr-col a, .ftr-col span { color: var(--muted); font-size: .88rem; }
 .ftr-col a:hover { color: var(--accent); }
+.ftr-note { font-size: .76rem; color: var(--muted); opacity: .9; line-height: 1.9; max-width: 74ch; padding-bottom: 14px; }
 .ftr-bot {
   display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
   border-top: 1px solid var(--line); padding-block: 18px; font-size: .8rem; color: var(--muted);
