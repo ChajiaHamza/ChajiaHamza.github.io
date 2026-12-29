@@ -248,12 +248,22 @@ html[dir="rtl"] .switch input:checked::after { transform: translateX(-16px); }
 
 /* إشعار */
 .toast {
-  position: fixed; inset-block-end: 20px; inset-inline-start: 50%; transform: translate(-50%, 20px);
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: calc(18px + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  text-align: center;
   background: #0F1B2D; color: #fff; padding: 11px 18px; border-radius: 12px;
-  font-size: .86rem; font-weight: 600; opacity: 0; pointer-events: none;
+  font-size: .86rem; font-weight: 600; line-height: 1.5; opacity: 0; pointer-events: none;
+  transform: translateY(16px);
   transition: opacity .22s, transform .22s; z-index: 200; box-shadow: 0 20px 40px -20px rgba(0,0,0,.6);
 }
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.show { opacity: 1; transform: translateY(0); }
+@media (max-width: 620px) {
+  .toast { inset-block-end: calc(24px + env(safe-area-inset-bottom)); font-size: .84rem; padding: 10px 16px; }
+}
 .toast.err { background: #B91C1C; }
 
 /* تبويبات الأقسام */
