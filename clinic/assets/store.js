@@ -75,10 +75,114 @@
     }
   ];
 
+
+  /* ---------------- الخطوط (Google Fonts المجانية) ---------------- */
+  var FONTS_AR = [
+    { id: 'Alexandria', name: 'الإسكندرية', cat: 'حديث', w: '400;600;700' },
+    { id: 'Cairo', name: 'القاهرة', cat: 'حديث', w: '400;600;700' },
+    { id: 'Tajawal', name: 'تجوّل', cat: 'حديث', w: '400;500;700' },
+    { id: 'Almarai', name: 'المراعي', cat: 'حديث', w: '400;700' },
+    { id: 'IBM Plex Sans Arabic', name: 'IBM بلكس عربي', cat: 'حديث', w: '400;600;700' },
+    { id: 'Noto Sans Arabic', name: 'نوتو سانس عربي', cat: 'حديث', w: '400;600;700' },
+    { id: 'Readex Pro', name: 'ريدكس برو', cat: 'حديث', w: '400;600;700' },
+    { id: 'Rubik', name: 'روبيك', cat: 'حديث', w: '400;600;700' },
+    { id: 'Mada', name: 'مدى', cat: 'حديث', w: '400;600;700' },
+    { id: 'Changa', name: 'شنقا', cat: 'حديث', w: '400;600;700' },
+    { id: 'El Messiri', name: 'المسيري', cat: 'حديث', w: '400;600;700' },
+    { id: 'Kufam', name: 'كوفام', cat: 'حديث', w: '400;600;700' },
+    { id: 'Lemonada', name: 'ليموندا', cat: 'حديث', w: '400;600' },
+    { id: 'Marhey', name: 'مرحّي', cat: 'حديث', w: '400;600' },
+    { id: 'Baloo Bhaijaan 2', name: 'بالو بهيجان', cat: 'حديث', w: '400;600;700' },
+    { id: 'Noto Kufi Arabic', name: 'نوتو كوفي', cat: 'كوفي', w: '400;600;700' },
+    { id: 'Reem Kufi', name: 'ريم كوفي', cat: 'كوفي', w: '400;600;700' },
+    { id: 'Noto Naskh Arabic', name: 'نوتو نسخ', cat: 'نسخ', w: '400;600;700' },
+    { id: 'Amiri', name: 'أميري', cat: 'نسخ', w: '400;700' },
+    { id: 'Scheherazade New', name: 'شهرزاد', cat: 'نسخ', w: '400;700' },
+    { id: 'Lateef', name: 'لطيف', cat: 'نسخ', w: '400;700' },
+    { id: 'Harmattan', name: 'هرمتان', cat: 'نسخ', w: '400;700' },
+    { id: 'Markazi Text', name: 'مركزي', cat: 'نسخ', w: '400;600;700' },
+    { id: 'Mirza', name: 'ميرزا', cat: 'نسخ', w: '400;700' },
+    { id: 'Aref Ruqaa', name: 'عارف رقعة', cat: 'مزخرف', w: '400;700' },
+    { id: 'Lalezar', name: 'لاله زار', cat: 'مزخرف', w: '400' },
+    { id: 'Rakkas', name: 'رقّاص', cat: 'مزخرف', w: '400' },
+    { id: 'Katibeh', name: 'كاتبه', cat: 'مزخرف', w: '400' },
+    { id: 'Jomhuria', name: 'جمهورية', cat: 'مزخرف', w: '400' }
+  ];
+  var FONTS_LAT = [
+    { id: 'Inter', name: 'Inter', cat: 'Sans', w: '400;500;600;700' },
+    { id: 'Poppins', name: 'Poppins', cat: 'Sans', w: '400;500;600;700' },
+    { id: 'Montserrat', name: 'Montserrat', cat: 'Sans', w: '400;500;600;700' },
+    { id: 'Manrope', name: 'Manrope', cat: 'Sans', w: '400;500;600;700' },
+    { id: 'Roboto', name: 'Roboto', cat: 'Sans', w: '400;500;700' },
+    { id: 'Lato', name: 'Lato', cat: 'Sans', w: '400;700' },
+    { id: 'Open Sans', name: 'Open Sans', cat: 'Sans', w: '400;600;700' },
+    { id: 'Nunito Sans', name: 'Nunito Sans', cat: 'Sans', w: '400;600;700' },
+    { id: 'Work Sans', name: 'Work Sans', cat: 'Sans', w: '400;500;600;700' },
+    { id: 'DM Sans', name: 'DM Sans', cat: 'Sans', w: '400;500;700' },
+    { id: 'Raleway', name: 'Raleway', cat: 'Sans', w: '400;500;600;700' },
+    { id: 'Source Sans 3', name: 'Source Sans 3', cat: 'Sans', w: '400;600;700' },
+    { id: 'Fira Sans', name: 'Fira Sans', cat: 'Sans', w: '400;500;600;700' },
+    { id: 'Barlow', name: 'Barlow', cat: 'Sans', w: '400;500;600;700' },
+    { id: 'Karla', name: 'Karla', cat: 'Sans', w: '400;500;700' },
+    { id: 'Mulish', name: 'Mulish', cat: 'Sans', w: '400;600;700' },
+    { id: 'Outfit', name: 'Outfit', cat: 'Sans', w: '400;500;600;700' },
+    { id: 'Space Grotesk', name: 'Space Grotesk', cat: 'Sans', w: '400;500;700' },
+    { id: 'Plus Jakarta Sans', name: 'Plus Jakarta Sans', cat: 'Sans', w: '400;500;600;700' },
+    { id: 'Figtree', name: 'Figtree', cat: 'Sans', w: '400;600;700' },
+    { id: 'Sora', name: 'Sora', cat: 'Sans', w: '400;600;700' },
+    { id: 'Urbanist', name: 'Urbanist', cat: 'Sans', w: '400;600;700' },
+    { id: 'Quicksand', name: 'Quicksand', cat: 'Sans', w: '400;500;600;700' },
+    { id: 'Playfair Display', name: 'Playfair Display', cat: 'Serif', w: '400;600;700' },
+    { id: 'Lora', name: 'Lora', cat: 'Serif', w: '400;600;700' },
+    { id: 'Merriweather', name: 'Merriweather', cat: 'Serif', w: '400;700' },
+    { id: 'Bitter', name: 'Bitter', cat: 'Serif', w: '400;600;700' },
+    { id: 'Libre Baskerville', name: 'Libre Baskerville', cat: 'Serif', w: '400;700' },
+    { id: 'Cormorant Garamond', name: 'Cormorant Garamond', cat: 'Serif', w: '400;600;700' }
+  ];
+
+  /* لوحات ألوان جاهزة: أساسية، ثانوية، خلفية */
+  var PALETTES = [
+    { id: 'royal', name: 'أزرق ملكي', accent: '#1D4ED8', accent2: '#0E7490', bg: '#F6F8FC' },
+    { id: 'calm', name: 'أخضر هادئ', accent: '#0F766E', accent2: '#65A30D', bg: '#F5FAF8' },
+    { id: 'sage', name: 'مريمي', accent: '#4D7C5F', accent2: '#A16207', bg: '#F7F6F1' },
+    { id: 'sky', name: 'سماوي', accent: '#0284C7', accent2: '#4F46E5', bg: '#F3F9FE' },
+    { id: 'plum', name: 'عنابي', accent: '#9D174D', accent2: '#7C3AED', bg: '#FDF6F9' },
+    { id: 'sand', name: 'رملي', accent: '#A65A2E', accent2: '#0F766E', bg: '#FAF5EE' },
+    { id: 'night', name: 'ليلي', accent: '#60A5FA', accent2: '#34D399', bg: '#0E1A2B' },
+    { id: 'forest', name: 'غابة', accent: '#15803D', accent2: '#0E7490', bg: '#F4FAF5' },
+    { id: 'ink', name: 'حبر', accent: '#334155', accent2: '#0EA5E9', bg: '#F7F8FA' },
+    { id: 'gold', name: 'ذهبي', accent: '#B45309', accent2: '#1E3A8A', bg: '#FBF8F2' }
+  ];
+
+  /* يحمّل خطًّا واحدًا فقط عند اختياره */
+  function loadFont(family, key, weights) {
+    if (!family) return;
+    var id = 'gf-' + key;
+    var url = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(family).replace(/%20/g, '+') +
+      (weights ? ':wght@' + weights : '') + '&display=swap';
+    var el = document.getElementById(id);
+    if (!el) { el = document.createElement('link'); el.id = id; el.rel = 'stylesheet'; document.head.appendChild(el); }
+    if (el.getAttribute('href') !== url) el.setAttribute('href', url);
+  }
+
+  function applyFonts(fonts) {
+    var f = fonts || DEFAULTS.fonts;
+    var root = document.documentElement;
+    root.style.setProperty('--font-ar', '"' + f.ar + '"');
+    root.style.setProperty('--font-lat', '"' + f.lat + '"');
+    var ar = null, lat = null;
+    FONTS_AR.forEach(function (x) { if (x.id === f.ar) ar = x; });
+    FONTS_LAT.forEach(function (x) { if (x.id === f.lat) lat = x; });
+    loadFont(f.ar, 'ar', ar ? ar.w : '');
+    loadFont(f.lat, 'lat', lat ? lat.w : '');
+  }
+
   var DAY_NAMES = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
   var DEFAULTS = {
     design: 'clinic-royal',
+    fonts: { ar: 'Alexandria', lat: 'Inter' },
+    colors: { accent: '', accent2: '', bg: '', palette: '' },
     showCredit: true,
     clinic: {
       name: 'مركز الشفاء الطبي',
@@ -209,11 +313,13 @@
     return DESIGNS[0];
   }
 
-  function applyTheme(design) {
+  function applyTheme(design, site) {
     var t = design.t, root = document.documentElement;
-    var dark = luminance(t.bg) < 0.35;
+    var cols = (site && site.colors) || {};
+    var bg = cols.bg || t.bg;
+    var dark = luminance(bg) < 0.35;
     var v = {
-      '--bg': t.bg,
+      '--bg': bg,
       '--surface': t.surface,
       '--text': t.text,
       '--muted': t.muted,
@@ -223,7 +329,7 @@
       '--radius': t.radius,
       '--radius-sm': Math.max(6, parseInt(t.radius, 10) * 0.55) + 'px',
       '--radius-lg': (parseInt(t.radius, 10) * 1.5) + 'px',
-      '--bg-alt': mix(t.bg, t.text, dark ? 0.05 : 0.035),
+      '--bg-alt': mix(bg, t.text, dark ? 0.05 : 0.035),
       '--surface-2': mix(t.surface, t.text, dark ? 0.06 : 0.03),
       '--tint': mix(t.surface, t.accent, dark ? 0.14 : 0.07),
       '--tint-2': mix(t.surface, t.accent, dark ? 0.24 : 0.13),
@@ -232,13 +338,31 @@
       '--shadow-sm': dark ? '0 8px 20px -14px rgba(0,0,0,.8)' : '0 8px 20px -16px ' + rgba(t.text, 0.32),
       '--ring': rgba(t.accent, 0.32)
     };
+    if (cols.accent) {
+      v['--accent'] = cols.accent;
+      v['--accent-soft'] = rgba(cols.accent, dark ? 0.22 : 0.12);
+      v['--ring'] = rgba(cols.accent, 0.32);
+      v['--tint'] = mix(t.surface, cols.accent, dark ? 0.14 : 0.07);
+      v['--tint-2'] = mix(t.surface, cols.accent, dark ? 0.24 : 0.13);
+    }
+    if (cols.accent2) v['--accent-2'] = cols.accent2;
+    if (cols.bg) {
+      v['--surface'] = mix(bg, dark ? '#FFFFFF' : '#FFFFFF', dark ? 0.07 : 0.85);
+      v['--surface-2'] = mix(bg, dark ? '#FFFFFF' : '#000000', dark ? 0.12 : 0.04);
+      v['--text'] = dark ? '#F2F6FB' : '#1B2430';
+      v['--muted'] = dark ? '#9FB0C4' : '#5C6B7A';
+      v['--line'] = dark ? 'rgba(242,246,251,.16)' : 'rgba(27,36,48,.14)';
+      v['--shadow'] = dark ? '0 18px 40px -22px rgba(0,0,0,.85)' : '0 18px 40px -24px rgba(27,36,48,.35)';
+      v['--shadow-sm'] = dark ? '0 8px 20px -14px rgba(0,0,0,.8)' : '0 8px 20px -16px rgba(27,36,48,.32)';
+    }
     Object.keys(v).forEach(function (k) { root.style.setProperty(k, v[k]); });
     root.setAttribute('data-hero', design.hero || 'soft');
     root.setAttribute('data-font', t.font || 'sans');
     root.setAttribute('data-theme', design.id);
     root.classList.toggle('is-dark', dark);
+    applyFonts(site && site.fonts);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t.bg);
+    if (meta) meta.setAttribute('content', bg);
   }
 
   /* ---------------- أدوات العرض ---------------- */
@@ -343,6 +467,8 @@
   global.Clinic = {
     KEYS: { SITE: SITE_KEY, APPTS: APPTS_KEY, CODE: CODE_KEY },
     DESIGNS: DESIGNS, DEFAULTS: DEFAULTS, DAY_NAMES: DAY_NAMES,
+    FONTS_AR: FONTS_AR, FONTS_LAT: FONTS_LAT, PALETTES: PALETTES,
+    applyFonts: applyFonts, loadFont: loadFont,
     loadSite: loadSite, saveSite: saveSite, resetSite: resetSite,
     loadAppts: loadAppts, saveAppts: saveAppts, addAppt: addAppt, updateAppt: updateAppt, deleteAppt: deleteAppt,
     getCode: getCode, setCode: setCode,

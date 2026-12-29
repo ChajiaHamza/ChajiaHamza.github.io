@@ -528,7 +528,9 @@
         site.design = d.id;
         save('تم تطبيق تصميم «' + d.name + '»');
         renderDesigns();
-        C.applyTheme(d); // معاينة فورية لألوان اللوحة العلوية
+        C.applyTheme(d, site); // معاينة فورية
+        renderPalettes();
+        syncColorInputs();
         document.documentElement.style.setProperty('--x', '0');
       });
       grid.appendChild(card);
@@ -578,6 +580,134 @@
     toast('تمت استعادة الإعدادات');
   });
 
+
+  /* ------------------------------ الخطوط ------------------------------ */
+  var fontObs = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var f = e.target._font;
+      if (f) C.loadFont(f.id, f.key + '-' + f.slug, f.w);
+      fontObs.unobserve(e.target);
+    });
+  }, { rootMargin: '300px' }) : null;
+
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
+
+  function previewLine(key) {
+    return key === 'ar' ? 'عيادة الشفاء الطبي — 0123' : 'Clinic 0123 — Aa Bb';
+  }
+
+  function renderFontList(key, list, box, query) {
+    var sel = (site.fonts || {})[key] || C.DEFAULTS.fonts[key];
+    var q = String(query || '').trim().toLowerCase();
+    box.innerHTML = '';
+    var shown = list.filter(function (f) {
+      return !q || f.id.toLowerCase().indexOf(q) > -1 || f.name.toLowerCase().indexOf(q) > -1 || f.cat.toLowerCase().indexOf(q) > -1;
+    });
+    if (!shown.length) { box.appendChild(el('div', 'font-empty', 'لا يوجد خط بهذا الاسم')); return; }
+    var lastCat = null;
+    shown.forEach(function (f) {
+      if (f.cat !== lastCat) { box.appendChild(el('div', 'font-group', f.cat)); lastCat = f.cat; }
+      var on = f.id === sel;
+      var row = el('button', 'font-row' + (on ? ' is-on' : ''));
+      row.type = 'button';
+      row.setAttribute('aria-pressed', on ? 'true' : 'false');
+      row.innerHTML =
+        '<span class="fname" style="font-family:\'' + f.id + '\', sans-serif">' + esc(f.name) + '</span>' +
+        '<span class="fprev" style="font-family:\'' + f.id + '\', sans-serif">' + esc(previewLine(key)) + '</span>' +
+        (on ? '<span class="ftick">✓</span>' : '');
+      row.addEventListener('click', function () {
+        site.fonts = site.fonts || { ar: C.DEFAULTS.fonts.ar, lat: C.DEFAULTS.fonts.lat };
+        site.fonts[key] = f.id;
+        save('تم تطبيق خط «' + f.name + '»');
+        C.applyTheme(C.getDesign(site.design), site);
+        renderFonts();
+      });
+      box.appendChild(row);
+      row._font = { id: f.id, w: f.w, key: key, slug: slug(f.id) };
+      if (on) C.loadFont(f.id, key + '-' + slug(f.id), f.w);
+      if (fontObs) fontObs.observe(row); else C.loadFont(f.id, key + '-' + slug(f.id), f.w);
+    });
+  }
+
+  function renderFonts() {
+    renderFontList('ar', C.FONTS_AR, $('#fontListAr'), $('#fontSearchAr').value);
+    renderFontList('lat', C.FONTS_LAT, $('#fontListLat'), $('#fontSearchLat').value);
+  }
+
+  $('#fontSearchAr').addEventListener('input', renderFonts);
+  $('#fontSearchLat').addEventListener('input', renderFonts);
+
+  /* ------------------------------ الألوان ------------------------------ */
+  function designColors() {
+    var t = C.getDesign(site.design).t;
+    return { accent: t.accent, accent2: t.accent, bg: t.bg };
+  }
+  function currentColors() {
+    var d = designColors(), c = site.colors || {};
+    return {
+      accent: c.accent || d.accent,
+      accent2: c.accent2 || d.accent2,
+      bg: c.bg || d.bg
+    };
+  }
+  function applyColors() {
+    C.applyTheme(C.getDesign(site.design), site);
+  }
+  function syncColorInputs() {
+    var c = currentColors();
+    $('#colAccent').value = c.accent; $('#colAccentHex').textContent = c.accent.toUpperCase();
+    $('#colAccent2').value = c.accent2; $('#colAccent2Hex').textContent = c.accent2.toUpperCase();
+    $('#colBg').value = c.bg; $('#colBgHex').textContent = c.bg.toUpperCase();
+  }
+  function renderPalettes() {
+    var grid = $('#paletteGrid');
+    var cur = site.colors || {};
+    grid.innerHTML = '';
+    C.PALETTES.forEach(function (p) {
+      var on = cur.palette === p.id;
+      var card = el('button', 'pal-card' + (on ? ' is-on' : ''));
+      card.type = 'button';
+      card.setAttribute('aria-pressed', on ? 'true' : 'false');
+      card.innerHTML =
+        '<span class="pal-swatches">' +
+          '<span style="background:' + p.accent + '"></span>' +
+          '<span style="background:' + p.accent2 + '"></span>' +
+          '<span style="background:' + p.bg + '"></span>' +
+        '</span><b>' + esc(p.name) + '</b>';
+      card.addEventListener('click', function () {
+        site.colors = { accent: p.accent, accent2: p.accent2, bg: p.bg, palette: p.id };
+        save('تم تطبيق لوحة «' + p.name + '»');
+        applyColors();
+        renderPalettes();
+        syncColorInputs();
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  [['colAccent', 'accent', 'colAccentHex'], ['colAccent2', 'accent2', 'colAccent2Hex'], ['colBg', 'bg', 'colBgHex']].forEach(function (t) {
+    var input = $('#' + t[0]);
+    input.addEventListener('input', function () {
+      site.colors = site.colors || { accent: '', accent2: '', bg: '', palette: '' };
+      site.colors[t[1]] = input.value;
+      site.colors.palette = '';
+      $('#' + t[2]).textContent = input.value.toUpperCase();
+      C.saveSite(site);
+      applyColors();
+      renderPalettes();
+    });
+    input.addEventListener('change', function () { toast('تم حفظ الألوان'); });
+  });
+
+  $('#colorsReset').addEventListener('click', function () {
+    site.colors = { accent: '', accent2: '', bg: '', palette: '' };
+    save('رجعت ألوان التصميم الأصلية');
+    applyColors();
+    renderPalettes();
+    syncColorInputs();
+  });
+
   /* ------------------------------ التشغيل ------------------------------ */
   function renderAll() {
     fillInfo();
@@ -588,6 +718,9 @@
     renderDoctors();
     renderHours();
     renderDesigns();
-    C.applyTheme(C.getDesign(site.design));
+    renderFonts();
+    renderPalettes();
+    syncColorInputs();
+    C.applyTheme(C.getDesign(site.design), site);
   }
 })();

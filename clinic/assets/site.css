@@ -12,19 +12,15 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  font-family: var(--font-ar, "Alexandria"), var(--font-lat, "Inter"), system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
   font-size: 16px;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-html[data-font="serif"] body { font-family: "Amiri", "IBM Plex Sans Arabic", Georgia, serif; }
-html[data-font="serif"] h1, html[data-font="serif"] h2, html[data-font="serif"] h3,
-html[data-font="serif"] .brand b, html[data-font="serif"] .price { font-family: "Amiri", Georgia, serif; font-weight: 700; }
-
 h1, h2, h3, h4, .brand b {
-  font-family: "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  font-family: var(--font-ar, "Alexandria"), var(--font-lat, "Inter"), system-ui, sans-serif;
   font-weight: 700;
   line-height: 1.25;
   margin: 0;
@@ -35,6 +31,9 @@ p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
 button { font: inherit; }
+
+/* ما يُعرض بالحروف اللاتينية والأرقام يستعمل خط اللاتيني المختار */
+[dir="ltr"], .num, .price, .hc-hours b, .loc-rows a, .tel { font-family: var(--font-lat, "Inter"), var(--font-ar, "Alexandria"), system-ui, sans-serif; }
 
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .ic { width: 20px; height: 20px; flex: none; fill: currentColor; vertical-align: -3px; }
@@ -159,7 +158,7 @@ button { font: inherit; }
 
 .trust { display: flex; gap: 34px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
 .trust li { display: flex; flex-direction: column; gap: 2px; }
-.trust b { font-family: "Alexandria", sans-serif; font-size: 1.6rem; line-height: 1.1; }
+.trust b { font-family: var(--font-ar, "Alexandria"), sans-serif; font-size: 1.6rem; line-height: 1.1; }
 .trust span { color: var(--muted); font-size: .84rem; }
 
 /* بطاقة اليوم */
@@ -190,7 +189,7 @@ html.is-dark .status.is-open { color: #6EE7A8; }
 .hc-hours .ic { width: 22px; height: 22px; color: var(--accent); }
 .hc-hours div { display: flex; flex-direction: column; line-height: 1.4; }
 .hc-hours span { font-size: .76rem; color: var(--muted); }
-.hc-hours b { font-size: 1.05rem; font-family: "Alexandria", sans-serif; direction: ltr; text-align: start; }
+.hc-hours b { font-size: 1.05rem; font-family: var(--font-ar, "Alexandria"), sans-serif; direction: ltr; text-align: start; }
 
 .hc-next { min-height: 20px; }
 .hc-next-note, .hc-open-note { font-size: .82rem; color: var(--muted); }
@@ -236,7 +235,7 @@ html.is-dark .status.is-open { color: #6EE7A8; }
 .svc h3 { font-size: 1.06rem; }
 .svc-desc { color: var(--muted); font-size: .9rem; flex: 1; }
 .svc-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 4px; }
-.price { font-family: "Alexandria", sans-serif; font-weight: 700; color: var(--accent); font-size: 1.02rem; }
+.price { font-family: var(--font-ar, "Alexandria"), sans-serif; font-weight: 700; color: var(--accent); font-size: 1.02rem; }
 .dur { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; color: var(--muted); }
 .dur .ic { width: 15px; height: 15px; }
 .svc-btn {
@@ -262,7 +261,7 @@ html.is-dark .status.is-open { color: #6EE7A8; }
   display: grid; place-items: center;
   background: linear-gradient(150deg, var(--tint-2), var(--tint));
   color: var(--accent); border: 1px solid var(--line);
-  font-family: "Alexandria", sans-serif; font-weight: 700; font-size: 1.05rem;
+  font-family: var(--font-ar, "Alexandria"), sans-serif; font-weight: 700; font-size: 1.05rem;
   overflow: hidden;
 }
 .doc-av.has-photo { padding: 0; }

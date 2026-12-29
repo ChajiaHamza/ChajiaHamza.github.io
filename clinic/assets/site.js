@@ -6,7 +6,7 @@
   var C = window.Clinic;
   var site = C.loadSite();
   var design = C.getDesign(site.design);
-  C.applyTheme(design);
+  C.applyTheme(design, site);
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
