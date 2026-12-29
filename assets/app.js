@@ -73,6 +73,16 @@
     document.title = T.title;
     var meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute("content", T.desc);
+    var ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute("content", T.title);
+    var ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute("content", T.desc);
+    var ogLocale = document.querySelector('meta[property="og:locale"]');
+    if (ogLocale) ogLocale.setAttribute("content", L === "ar" ? "ar_MA" : "en_US");
+    var twTitle = document.querySelector('meta[name="twitter:title"]');
+    if (twTitle) twTitle.setAttribute("content", T.title);
+    var twDesc = document.querySelector('meta[name="twitter:description"]');
+    if (twDesc) twDesc.setAttribute("content", T.desc);
 
     // select options
     var sel = document.getElementById("f-need");
@@ -132,7 +142,10 @@
   try {
     saved = localStorage.getItem(STORE_KEY);
   } catch (e) {}
-  setLang(saved === "ar" ? "ar" : "en", false);
+  var browserLang = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+  var initialLang =
+    saved === "ar" || saved === "en" ? saved : /^en\b/i.test(browserLang) ? "en" : "ar";
+  setLang(initialLang, false);
 
   /* ---------- modal ---------- */
   function focusables() {

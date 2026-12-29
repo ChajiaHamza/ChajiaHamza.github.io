@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /new/
+Disallow: /v2/
+Disallow: /v3/
+Disallow: /v4/
+Disallow: /style-test/
+Disallow: /shaders-test/
+Disallow: /shots/
+
+Sitemap: https://chajiahamza.github.io/sitemap.xml

@@ -1,44 +1,86 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0C0C0C" />
-    <title>Hamza — Websites for shops and professionals</title>
+    <title>حمزة — مواقع للمتاجر والمهنيين في المغرب</title>
     <meta
       name="description"
-      content="Hamza builds websites for shops, clinics and professionals in Morocco: products and prices on one page, orders that land on WhatsApp, and a simple dashboard to change things yourself."
+      content="حمزة كيصاوب مواقع للمتاجر والعيادات والمهنيين في المغرب: المنتجات والأثمنة في صفحة وحدة، الطلب كيوصل مباشرة على واتساب، ولوحة تحكم بسيطة باش تبدل اللي بغيتي براسك."
     />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://chajiahamza.github.io/" />
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
     <link rel="apple-touch-icon" href="assets/favicon.svg" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Hamza" />
-    <meta property="og:title" content="Hamza — Websites for shops and professionals" />
+    <meta property="og:site_name" content="حمزة" />
+    <meta property="og:title" content="حمزة — مواقع للمتاجر والمهنيين في المغرب" />
     <meta
       property="og:description"
-      content="Hamza builds websites for shops, clinics and professionals in Morocco: products and prices on one page, orders that land on WhatsApp, and a simple dashboard to change things yourself."
+      content="حمزة كيصاوب مواقع للمتاجر والعيادات والمهنيين في المغرب: المنتجات والأثمنة في صفحة وحدة، الطلب كيوصل مباشرة على واتساب، ولوحة تحكم بسيطة باش تبدل اللي بغيتي براسك."
     />
-    <meta property="og:url" content="https://chajiahamza.github.io/new/" />
-    <meta property="og:image" content="https://chajiahamza.github.io/new/assets/og.png" />
+    <meta property="og:url" content="https://chajiahamza.github.io/" />
+    <meta property="og:image" content="https://chajiahamza.github.io/assets/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Hamza — websites for shops and professionals" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="ar_MA" />
+    <meta property="og:image:alt" content="حمزة — مواقع للمتاجر والمهنيين في المغرب" />
+    <meta property="og:locale" content="ar_MA" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="حمزة — مواقع للمتاجر والمهنيين في المغرب" />
+    <meta
+      name="twitter:description"
+      content="حمزة كيصاوب مواقع للمتاجر والعيادات والمهنيين في المغرب: المنتجات والأثمنة في صفحة وحدة، والطلب كيوصل مباشرة على واتساب."
+    />
+    <meta name="twitter:image" content="https://chajiahamza.github.io/assets/og.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://chajiahamza.github.io/#website",
+            "url": "https://chajiahamza.github.io/",
+            "name": "حمزة — مواقع للمتاجر والمهنيين",
+            "inLanguage": ["ar-MA", "en"],
+            "publisher": { "@id": "https://chajiahamza.github.io/#hamza" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://chajiahamza.github.io/#hamza",
+            "name": "حمزة",
+            "alternateName": "Hamza",
+            "url": "https://chajiahamza.github.io/",
+            "image": "https://chajiahamza.github.io/assets/og.png",
+            "jobTitle": "مصمم ومطور مواقع للمتاجر والمهنيين",
+            "sameAs": ["https://github.com/ChajiaHamza"],
+            "areaServed": { "@type": "Country", "name": "Morocco" },
+            "knowsLanguage": ["ar-MA", "en"]
+          }
+        ]
+      }
+    </script>
 
     <script>
       (function () {
+        var lang = "ar";
         try {
-          if (localStorage.getItem("hamza-portfolio-lang") === "ar") {
-            document.documentElement.setAttribute("lang", "ar");
-            document.documentElement.setAttribute("dir", "rtl");
+          var saved = localStorage.getItem("hamza-portfolio-lang");
+          if (saved === "ar" || saved === "en") {
+            lang = saved;
+          } else {
+            var browser = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+            if (/^en\b/i.test(browser)) lang = "en";
           }
         } catch (e) {}
+        document.documentElement.setAttribute("lang", lang);
+        document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
       })();
     </script>
-    <link rel="preload" href="assets/fonts/kanit-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/tajawal-800-arabic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/cairo-400-arabic.woff2" as="font" type="font/woff2" crossorigin />
     <style>
       /* The fonts are served from this site now: the same woff2 files Google Fonts
          was serving, so the lettering does not change. Inlined so no third-party
@@ -83,8 +125,8 @@
       </nav>
 
       <div class="lang" role="group" aria-label="Language">
-        <button class="lang-btn" type="button" data-set-lang="ar" aria-pressed="false" lang="ar">عربي</button>
-        <button class="lang-btn" type="button" data-set-lang="en" aria-pressed="true" lang="en">EN</button>
+        <button class="lang-btn" type="button" data-set-lang="ar" aria-pressed="true" lang="ar">عربي</button>
+        <button class="lang-btn" type="button" data-set-lang="en" aria-pressed="false" lang="en">EN</button>
       </div>
     </header>
 
