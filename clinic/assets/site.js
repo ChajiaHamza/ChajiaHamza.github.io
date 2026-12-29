@@ -30,7 +30,7 @@
   var hrefs = {
     'clinic.tel': C.telHref(phone),
     'clinic.wa': C.waHref(phone, greet),
-    'clinic.map': C.mapHref(site.clinic.address, site.clinic.name)
+    'clinic.map': site.clinic.mapUrl || C.mapHref(site.clinic.address, site.clinic.name)
   };
 
   $$('[data-bind]').forEach(function (el) {

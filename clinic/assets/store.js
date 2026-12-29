@@ -88,6 +88,7 @@
       aboutShort: 'رعاية طبية شاملة لكل أفراد العائلة.',
       phone: '0635070498',
       address: 'شارع الحسن الثاني، إقامة النور، الطابق الأول، قرب المستشفى الكبير — بني ملال',
+      mapUrl: 'https://maps.app.goo.gl/2QyM7NTYUTgRcqfR6',
       email: ''
     },
     stats: { years: 14, specialties: 3, days: 6 },
