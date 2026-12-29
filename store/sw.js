@@ -3,7 +3,7 @@
    fallback that keeps the store and the admin panel working offline.
    The admin is cached too: the owner opens it on a phone with no signal.
    */
-const CACHE = "ts-shell-20261229b";
+const CACHE = "ts-shell-20261229c";
 const CORE = [
   "./",
   "index.html", "app.js", "lens-tabs.js", "products.js", "styles.css", "theme.css", "themes.js", "manifest.webmanifest", "icon.svg",
