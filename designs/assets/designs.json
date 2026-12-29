@@ -1,36 +1,2055 @@
 {
-  "updated": "2026-12-29",
-  "note": "كل تصميم: الشكل (layout) + الألوان + الخط + ملاحظة قصيرة.",
-  "designs": [
-    {"id":"store-lime-dark","name":"داكن وليموني","cat":"store","layout":"editorial","brand":"ELECTRO TISSA","title":"هواتف وإكسسوارات","tags":["داكن","جرافيك","متجر"],"note":"خلفية شبه سوداء، عنوان كبير، ولمسة ليمونية حادة. مناسب لمتجر إلكتروني جريء يبيع بالجملة.","t":{"bg":"#0B0C0A","surface":"#14160F","text":"#F2F5E9","muted":"#9AA38C","accent":"#C9F24D","accentText":"#0B0C0A","line":"rgba(242,245,233,.14)","radius":"16px","font":"sans"}},
-    {"id":"store-glass-blue","name":"زجاج أزرق","cat":"store","layout":"glass","brand":"نور ستور","title":"إلكترونيات","tags":["زجاج","أزرق","عصري"],"note":"بطاقات شفافة فوق خلفية ملونة، إحساس زجاجي ناعم. مناسب لمتجر تقني أو تطبيق.","t":{"bg":"#0E1A2B","surface":"#16263C","text":"#EAF2FF","muted":"#9DB1C9","accent":"#3B82F6","accentText":"#061020","line":"rgba(234,242,255,.18)","radius":"18px","font":"sans"}},
-    {"id":"store-warm","name":"دافئ وبسيط","cat":"store","layout":"grid","brand":"متجر الأصالة","title":"منتجات منزلية","tags":["فاتح","دافئ","شبكة"],"note":"أبيض كريمي مع طيني، شبكة منتوجات واضحة. مناسب للمنتجات المنزلية والحرف.","t":{"bg":"#FBF7F1","surface":"#FFFFFF","text":"#2A211B","muted":"#8A7A6C","accent":"#C2410C","accentText":"#FFFFFF","line":"rgba(42,33,27,.12)","radius":"14px","font":"sans"}},
-    {"id":"store-brutal","name":"بروتال","cat":"store","layout":"brutal","brand":"OUTLET 24","title":"تصفية المخزون","tags":["جريء","حدود","أحمر"],"note":"حدود سميكة وظل ملون، أسلوب بروتال صارخ. مناسب للعروض والتصفية.","t":{"bg":"#F4F3EE","surface":"#FFFFFF","text":"#111110","muted":"#6B6B66","accent":"#FF4D2E","accentText":"#111110","line":"#111110","radius":"6px","font":"tech"}},
-    {"id":"store-lux","name":"فخم","cat":"store","layout":"lux","brand":"MAISON NOIR","title":"عطور ومجوهرات","tags":["ذهبي","فخم","سيريف"],"note":"أسود مع ذهبي، خط سيريف، مساحات واسعة. مناسب للعطور والمجوهرات.","t":{"bg":"#0E0E10","surface":"#16161A","text":"#F3EDE2","muted":"#A79C88","accent":"#C9A227","accentText":"#0E0E10","line":"rgba(201,162,39,.30)","radius":"4px","font":"serif"}},
-    {"id":"store-pastel","name":"باستيل ناعم","cat":"store","layout":"grid","brand":"بيبي شوب","title":"مستلزمات الأطفال","tags":["فاتح","بنفسجي","ناعم"],"note":"بنفسجي فاتح وزوايا مدورة، هادئ ومريح. مناسب لمتاجر الأطفال والتجميل.","t":{"bg":"#F7F2FC","surface":"#FFFFFF","text":"#2A1B3D","muted":"#8B7BA0","accent":"#7C3AED","accentText":"#FFFFFF","line":"rgba(42,27,61,.10)","radius":"18px","font":"sans"}},
-    {"id":"store-mono","name":"أبيض وأسود","cat":"store","layout":"editorial","brand":"MONO","title":"أثاث بسيط","tags":["أبيض","أحادي","بسيط"],"note":"أبيض نظيف، أسود فقط للتباين، زوايا شبه حادة. مناسب للأثاث والتصميم.","t":{"bg":"#FFFFFF","surface":"#F4F4F4","text":"#0A0A0A","muted":"#6E6E6E","accent":"#0A0A0A","accentText":"#FFFFFF","line":"rgba(10,10,10,.14)","radius":"4px","font":"tech"}},
-
-    {"id":"clinic-royal","name":"ملكي هادئ","cat":"clinic","layout":"clinic","brand":"عيادة النخيل","title":"طب الأسنان","tags":["أزرق ملكي","طبي","مرتب"],"note":"أزرق ملكي على أبيض، بطاقات ناعمة وأزرار كبيرة. مناسب لعيادات الأسنان.","t":{"bg":"#F7F9FC","surface":"#FFFFFF","text":"#0F1B2D","muted":"#6B7A90","accent":"#1D4ED8","accentText":"#FFFFFF","line":"rgba(15,27,45,.10)","radius":"20px","font":"sans"}},
-    {"id":"clinic-green","name":"أخضر طبي","cat":"clinic","layout":"clinic","brand":"مركز الشفاء","title":"علاج طبيعي","tags":["أخضر","هادئ","طبي"],"note":"أخضر طبي عميق، هدوء وثقة. مناسب للعلاج الطبيعي والتغذية.","t":{"bg":"#F4FAF6","surface":"#FFFFFF","text":"#10231B","muted":"#5F7D6E","accent":"#0F766E","accentText":"#FFFFFF","line":"rgba(16,35,27,.10)","radius":"18px","font":"sans"}},
-    {"id":"clinic-dark","name":"داكن راقي","cat":"clinic","layout":"clinic","brand":"عيادة الرياض","title":"جلدية وتجميل","tags":["داكن","سماوي","راقي"],"note":"داكن مع سماوي فاتح، يبان غالي ومختلف على العيادات البيضاء.","t":{"bg":"#0E1418","surface":"#161E24","text":"#E8F1F6","muted":"#8FA3AE","accent":"#7DD3FC","accentText":"#06222E","line":"rgba(232,241,246,.14)","radius":"16px","font":"sans"}},
-    {"id":"clinic-gold","name":"ذهبي للمختبرات","cat":"clinic","layout":"lux","brand":"OULMANE","title":"مختبر تركيبات الأسنان","tags":["ذهبي","سيريف","مختبر"],"note":"ذهبي هادئ وخط سيريف، مناسب للمختبرات والخدمات الدقيقة.","t":{"bg":"#FBF8F2","surface":"#FFFDF9","text":"#2B241A","muted":"#8A7B62","accent":"#B08442","accentText":"#FFFFFF","line":"rgba(176,132,66,.30)","radius":"3px","font":"serif"}},
-
-    {"id":"food-dark","name":"مطعم داكن","cat":"food","layout":"menu","brand":"دار القهوة","title":"قهوة مختصة","tags":["داكن","ذهبي","منيو"],"note":"داكن مع ذهبي، صورة كبيرة فوق وقائمة أسعار واضحة. مناسب للمقاهي والمطاعم.","t":{"bg":"#12100E","surface":"#1B1815","text":"#F5EFE6","muted":"#A2968A","accent":"#E8B04B","accentText":"#1A1206","line":"rgba(245,239,230,.14)","radius":"14px","font":"display"}},
-    {"id":"food-warm","name":"مقهى دافئ","cat":"food","layout":"menu","brand":"مقهى الأصيل","title":"فطور ومشروبات","tags":["فاتح","برتقالي","منيو"],"note":"كريمي مع برتقالي محروق، دافئ ومريح. مناسب للفطور والحلويات.","t":{"bg":"#FFF8F0","surface":"#FFFDFA","text":"#2E2118","muted":"#8C7A69","accent":"#B45309","accentText":"#FFFFFF","line":"rgba(46,33,24,.12)","radius":"16px","font":"sans"}},
-    {"id":"food-fresh","name":"طازج","cat":"food","layout":"split","brand":"بيو فريش","title":"خضر وفواكه","tags":["أخضر","فاتح","طازج"],"note":"أخضر فاتح وصور جانبية، إحساس طازج. مناسب للخضر والتغذية.","t":{"bg":"#F2F7EE","surface":"#FFFFFF","text":"#1D2A17","muted":"#6C8064","accent":"#3F7D20","accentText":"#FFFFFF","line":"rgba(29,42,23,.12)","radius":"18px","font":"sans"}},
-    {"id":"food-bold","name":"جريء","cat":"food","layout":"poster","brand":"BOLD BURGER","title":"برغر","tags":["أصفر","جريء","بوستر"],"note":"أصفر قوي مع أحمر، عنوان ضخم. مناسب لبرغر أو مطعم شبابي.","t":{"bg":"#FFE24B","surface":"#FFF3A8","text":"#14120A","muted":"#6B6410","accent":"#E11D48","accentText":"#FFFFFF","line":"rgba(20,18,10,.18)","radius":"10px","font":"display"}},
-
-    {"id":"service-barber","name":"حلاقة كلاسيك","cat":"service","layout":"poster","brand":"BARBER","title":"حلاقة وعناية","tags":["داكن","جلد","بوستر"],"note":"بني جلدي داكن وخط عريض. مناسب للحلاقة والرجل.","t":{"bg":"#14110F","surface":"#1D1815","text":"#F0E6DA","muted":"#A3937F","accent":"#D4A373","accentText":"#14110F","line":"rgba(240,230,218,.14)","radius":"6px","font":"display"}},
-    {"id":"service-gym","name":"جيم قوي","cat":"service","layout":"brutal","brand":"IRON GYM","title":"تدريب شخصي","tags":["أسود","أصفر","قوي"],"note":"أسود وأصفر نيون، حدود سميكة. مناسب للجيم والرياضة.","t":{"bg":"#0A0A0A","surface":"#131313","text":"#F2F2F2","muted":"#8C8C8C","accent":"#E8FF00","accentText":"#0A0A0A","line":"#F2F2F2","radius":"4px","font":"tech"}},
-    {"id":"service-salon","name":"صالون أنيق","cat":"service","layout":"lux","brand":"LAMAR","title":"صالون نسائي","tags":["وردي","سيريف","أنيق"],"note":"وردي باهت مع عنابي، خط رفيع أنيق. مناسب للصالونات والتجميل.","t":{"bg":"#FBF4F6","surface":"#FFFDFE","text":"#2B1820","muted":"#8E7480","accent":"#9D174D","accentText":"#FFFFFF","line":"rgba(157,23,77,.26)","radius":"2px","font":"serif"}},
-    {"id":"service-craft","name":"حرفي بسيط","cat":"service","layout":"minimal","brand":"ورشة النجار","title":"أثاث على المقاس","tags":["فاتح","أخضر","بسيط"],"note":"مساحات بيضاء وأخضر داكن، قائمة خدمات مرتبة. مناسب للحرفيين والمقاولين.","t":{"bg":"#F7F5F0","surface":"#FFFFFF","text":"#1E2620","muted":"#6F7A72","accent":"#1F6F5C","accentText":"#FFFFFF","line":"rgba(30,38,32,.14)","radius":"10px","font":"sans"}},
-
-    {"id":"folio-mono","name":"بورتفوليو أحادي","cat":"portfolio","layout":"poster","brand":"HAMZA","title":"أصمم وأبرمج مواقع","tags":["أسود","كبير","بوستر"],"note":"أسود كامل مع خط ضخم، كل التركيز على الاسم. مناسب لصفحة شخصية.","t":{"bg":"#0A0A0A","surface":"#151515","text":"#FFFFFF","muted":"#9A9A9A","accent":"#FFFFFF","accentText":"#0A0A0A","line":"rgba(255,255,255,.16)","radius":"2px","font":"display"}},
-    {"id":"folio-sand","name":"رملي","cat":"portfolio","layout":"minimal","brand":"حمزة","title":"مواقع للمهنيين","tags":["رملي","سيريف","هادئ"],"note":"رملي دافئ وخط سيريف، هادئ وواثق. مناسب للبورتفوليو والمهنيين.","t":{"bg":"#F3EEE7","surface":"#FFFDFA","text":"#2A2320","muted":"#857A70","accent":"#A65A2E","accentText":"#FFFFFF","line":"rgba(42,35,32,.14)","radius":"12px","font":"serif"}},
-    {"id":"folio-violet","name":"بنفسجي زجاجي","cat":"portfolio","layout":"glass","brand":"STUDIO","title":"تصميم وتطوير","tags":["زجاج","بنفسجي","عصري"],"note":"بنفسجي داكن مع بطاقات زجاجية. مناسب للاستوديوهات والأعمال الإبداعية.","t":{"bg":"#150F26","surface":"#241A3D","text":"#F3EEFF","muted":"#B0A2CC","accent":"#A78BFA","accentText":"#140E24","line":"rgba(243,238,255,.18)","radius":"22px","font":"sans"}},
-
-    {"id":"landing-cyan","name":"صفحة تقنية","cat":"landing","layout":"split","brand":"CloudDesk","title":"إدارة الطلبات","tags":["داكن","سماوي","تقني"],"note":"كحلي داكن مع سماوي، عنوان ومربع جانبي. مناسب لتطبيق أو خدمة رقمية.","t":{"bg":"#060B18","surface":"#0E1730","text":"#E8F4FF","muted":"#8FA6C4","accent":"#22D3EE","accentText":"#04222B","line":"rgba(232,244,255,.14)","radius":"16px","font":"tech"}},
-    {"id":"landing-app","name":"تطبيق","cat":"landing","layout":"glass","brand":"Nova","title":"نظّم يومك","tags":["زجاج","بنفسجي","تطبيق"],"note":"بطاقات زجاجية على خلفية بنفسجية. مناسب لتطبيق موبايل أو اشتراك.","t":{"bg":"#0B0F1A","surface":"#16203A","text":"#EEF2FF","muted":"#A0AECB","accent":"#8B5CF6","accentText":"#FFFFFF","line":"rgba(238,242,255,.18)","radius":"20px","font":"sans"}},
-    {"id":"landing-local","name":"محلي بسيط","cat":"landing","layout":"minimal","brand":"خدمة محلية","title":"توصيل داخل المدينة","tags":["أبيض","أخضر","بسيط"],"note":"أبيض وأخضر، بلا زحام، واضح على الموبايل. مناسب لأي خدمة محلية.","t":{"bg":"#FFFFFF","surface":"#F6F8F7","text":"#14201B","muted":"#6B7A73","accent":"#059669","accentText":"#FFFFFF","line":"rgba(20,32,27,.12)","radius":"12px","font":"sans"}}
-  ]
+ "updated": "2026-12-29",
+ "version": 2,
+ "note": "كل تصميم: أربع قطع (هيدر، هيرو، كروت، تذييل) + الألوان + الخط. القطع قابلة للتبديل.",
+ "designs": [
+  {
+   "id": "store-lime-dark",
+   "name": "داكن وليموني",
+   "cat": "store",
+   "trade": "electronics",
+   "tags": [
+    "داكن",
+    "جرافيك"
+   ],
+   "note": "خلفية شبه سوداء، عنوان كبير، ولمسة ليمونية حادة. لمتجر إلكتروني جريء.",
+   "brand": "إلكترو تيسة",
+   "title": "هواتف وإكسسوارات",
+   "parts": {
+    "hd": "plain",
+    "hr": "big",
+    "bd": "cards3",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#0B0C0A",
+    "surface": "#14160F",
+    "text": "#F2F5E9",
+    "muted": "#9AA38C",
+    "accent": "#C9F24D",
+    "accentText": "#0B0C0A",
+    "line": "rgba(242,245,233,.14)",
+    "radius": "16px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-glass-blue",
+   "name": "زجاج أزرق",
+   "cat": "store",
+   "trade": "electronics",
+   "tags": [
+    "زجاج",
+    "أزرق"
+   ],
+   "note": "بطاقات شفافة فوق خلفية ملونة. لمتجر تقني أو تطبيق.",
+   "brand": "نور ستور",
+   "title": "إلكترونيات",
+   "parts": {
+    "hd": "glass",
+    "hr": "card",
+    "bd": "tiles2",
+    "ft": "none"
+   },
+   "t": {
+    "bg": "#0E1A2B",
+    "surface": "#16263C",
+    "text": "#EAF2FF",
+    "muted": "#9DB1C9",
+    "accent": "#3B82F6",
+    "accentText": "#061020",
+    "line": "rgba(234,242,255,.18)",
+    "radius": "18px",
+    "font": "sans",
+    "glow": true,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-warm",
+   "name": "دافئ وبسيط",
+   "cat": "store",
+   "trade": "grocery",
+   "tags": [
+    "فاتح",
+    "دافئ"
+   ],
+   "note": "أبيض كريمي مع طيني وشبكة منتوجات واضحة. للبقالة والمنتجات اليومية.",
+   "brand": "بقالة الحي",
+   "title": "مواد غذائية",
+   "parts": {
+    "hd": "search",
+    "hr": "big",
+    "bd": "grid6",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#FBF7F1",
+    "surface": "#FFFFFF",
+    "text": "#2A211B",
+    "muted": "#8A7A6C",
+    "accent": "#C2410C",
+    "accentText": "#FFFFFF",
+    "line": "rgba(42,33,27,.12)",
+    "radius": "14px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-brutal",
+   "name": "بروتال",
+   "cat": "store",
+   "trade": "electronics",
+   "tags": [
+    "جريء",
+    "حدود"
+   ],
+   "note": "حدود سميكة وظل ملون، أسلوب صارخ. للعروض والتصفية.",
+   "brand": "OUTLET 24",
+   "title": "تصفية المخزون",
+   "parts": {
+    "hd": "cta",
+    "hr": "big",
+    "bd": "tiles2",
+    "ft": "strip"
+   },
+   "t": {
+    "bg": "#F4F3EE",
+    "surface": "#FFFFFF",
+    "text": "#111110",
+    "muted": "#6B6B66",
+    "accent": "#FF4D2E",
+    "accentText": "#111110",
+    "line": "#111110",
+    "radius": "6px",
+    "font": "tech",
+    "glow": false,
+    "hard": true
+   }
+  },
+  {
+   "id": "store-lux",
+   "name": "فخم",
+   "cat": "store",
+   "trade": "perfume",
+   "tags": [
+    "ذهبي",
+    "سيريف"
+   ],
+   "note": "أسود مع ذهبي وخط سيريف. للعطور والمجوهرات.",
+   "brand": "MAISON NOIR",
+   "title": "عطور ومستحضرات",
+   "parts": {
+    "hd": "frame",
+    "hr": "mark",
+    "bd": "list3",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#0E0E10",
+    "surface": "#16161A",
+    "text": "#F3EDE2",
+    "muted": "#A79C88",
+    "accent": "#C9A227",
+    "accentText": "#0E0E10",
+    "line": "rgba(201,162,39,.30)",
+    "radius": "4px",
+    "font": "serif",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-pastel",
+   "name": "باستيل ناعم",
+   "cat": "store",
+   "trade": "clothing",
+   "tags": [
+    "فاتح",
+    "بنفسجي"
+   ],
+   "note": "بنفسجي فاتح وزوايا مدورة. لملابس الأطفال والتجميل.",
+   "brand": "دار الأناقة",
+   "title": "ملابس نسائية",
+   "parts": {
+    "hd": "search",
+    "hr": "big",
+    "bd": "grid6",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#F7F2FC",
+    "surface": "#FFFFFF",
+    "text": "#2A1B3D",
+    "muted": "#8B7BA0",
+    "accent": "#7C3AED",
+    "accentText": "#FFFFFF",
+    "line": "rgba(42,27,61,.10)",
+    "radius": "18px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-mono",
+   "name": "أبيض وأسود",
+   "cat": "store",
+   "trade": "furniture",
+   "tags": [
+    "أبيض",
+    "أحادي"
+   ],
+   "note": "أبيض نظيف وأسود للتباين فقط. للأثاث والتصميم.",
+   "brand": "MONO",
+   "title": "أثاث بسيط",
+   "parts": {
+    "hd": "plain",
+    "hr": "big",
+    "bd": "cards3",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#FFFFFF",
+    "surface": "#F4F4F4",
+    "text": "#0A0A0A",
+    "muted": "#6E6E6E",
+    "accent": "#0A0A0A",
+    "accentText": "#FFFFFF",
+    "line": "rgba(10,10,10,.14)",
+    "radius": "4px",
+    "font": "tech",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-droguerie",
+   "name": "دروغيري فاتح",
+   "cat": "store",
+   "trade": "droguerie",
+   "tags": [
+    "فاتح",
+    "سماوي"
+   ],
+   "note": "أبيض وسماوي مع إحصائيات فوق. للدروغيري ومواد التنظيف.",
+   "brand": "دروغيري النور",
+   "title": "مواد التنظيف",
+   "parts": {
+    "hd": "search",
+    "hr": "stat",
+    "bd": "grid6",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#F8FBFF",
+    "surface": "#FFFFFF",
+    "text": "#0E1B2B",
+    "muted": "#6A7B8F",
+    "accent": "#0EA5E9",
+    "accentText": "#FFFFFF",
+    "line": "rgba(14,27,43,.10)",
+    "radius": "16px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-quincaillerie",
+   "name": "حديد وأدوات",
+   "cat": "store",
+   "trade": "quincaillerie",
+   "tags": [
+    "داكن",
+    "نحاسي"
+   ],
+   "note": "داكن مع نحاسي، صورة جانبية وشبكة منتوجات. للحديد والأدوات.",
+   "brand": "أدوات البناء",
+   "title": "حديد وأدوات",
+   "parts": {
+    "hd": "plain",
+    "hr": "split",
+    "bd": "grid6",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#1B1A18",
+    "surface": "#252320",
+    "text": "#F2EDE6",
+    "muted": "#A69B8C",
+    "accent": "#C97B4A",
+    "accentText": "#1B1A18",
+    "line": "rgba(242,237,230,.16)",
+    "radius": "8px",
+    "font": "tech",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-clothing-rose",
+   "name": "ملابس وردية",
+   "cat": "store",
+   "trade": "clothing",
+   "tags": [
+    "وردي",
+    "ناعم"
+   ],
+   "note": "وردي هادئ مع معرض صور كبير. لملابس النساء.",
+   "brand": "دار الأناقة",
+   "title": "ملابس نسائية",
+   "parts": {
+    "hd": "logo",
+    "hr": "center",
+    "bd": "gallery",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#FFF7F9",
+    "surface": "#FFFFFF",
+    "text": "#2B1620",
+    "muted": "#8E7681",
+    "accent": "#BE185D",
+    "accentText": "#FFFFFF",
+    "line": "rgba(43,22,32,.10)",
+    "radius": "18px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-perfume-plum",
+   "name": "عطر بنفسجي",
+   "cat": "store",
+   "trade": "perfume",
+   "tags": [
+    "داكن",
+    "بنفسجي"
+   ],
+   "note": "داكن بلمسة وردية ولائحة أسعار أنيقة. للعطور والمستحضرات.",
+   "brand": "MAISON NOIR",
+   "title": "عطور ومستحضرات",
+   "parts": {
+    "hd": "duo",
+    "hr": "banner",
+    "bd": "list3",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#1A1017",
+    "surface": "#241820",
+    "text": "#F6EBF1",
+    "muted": "#B79AAB",
+    "accent": "#D9699B",
+    "accentText": "#1A1017",
+    "line": "rgba(246,235,241,.16)",
+    "radius": "18px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-furniture-olive",
+   "name": "أثاث زيتوني",
+   "cat": "store",
+   "trade": "furniture",
+   "tags": [
+    "فاتح",
+    "زيتوني"
+   ],
+   "note": "زيتوني هادئ مع بانر عريض. للأثاث والمفروشات.",
+   "brand": "أثاث الأصالة",
+   "title": "أثاث منزلي",
+   "parts": {
+    "hd": "plain",
+    "hr": "banner",
+    "bd": "cards3",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#F7F6EF",
+    "surface": "#FFFFFF",
+    "text": "#242B1C",
+    "muted": "#7B8368",
+    "accent": "#6B7F2A",
+    "accentText": "#FFFFFF",
+    "line": "rgba(36,43,28,.12)",
+    "radius": "14px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-phones-navy",
+   "name": "هواتف كحلي",
+   "cat": "store",
+   "trade": "phones",
+   "tags": [
+    "داكن",
+    "أحمر"
+   ],
+   "note": "كحلي داكن مع شارات تصنيف وشبكة منتوجات. لمحلات الهواتف.",
+   "brand": "فون زون",
+   "title": "هواتف جديدة ومستعملة",
+   "parts": {
+    "hd": "chips",
+    "hr": "big",
+    "bd": "grid6",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#0C1220",
+    "surface": "#151F33",
+    "text": "#EDF2FA",
+    "muted": "#93A3BC",
+    "accent": "#E23A3A",
+    "accentText": "#FFFFFF",
+    "line": "rgba(237,242,250,.14)",
+    "radius": "14px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-jewelry-gold",
+   "name": "مجوهرات ذهبية",
+   "cat": "store",
+   "trade": "jewelry",
+   "tags": [
+    "ذهبي",
+    "فخم"
+   ],
+   "note": "ذهبي على أبيض عاجي، عنوان مركزي. للمجوهرات.",
+   "brand": "ذهب وألماس",
+   "title": "مجوهرات",
+   "parts": {
+    "hd": "frame",
+    "hr": "mark",
+    "bd": "cards3",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#0E0E10",
+    "surface": "#16161A",
+    "text": "#F3EDE2",
+    "muted": "#A79C88",
+    "accent": "#C9A227",
+    "accentText": "#0E0E10",
+    "line": "rgba(201,162,39,.30)",
+    "radius": "4px",
+    "font": "serif",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-grocery-teal",
+   "name": "بقالة فيروزية",
+   "cat": "store",
+   "trade": "grocery",
+   "tags": [
+    "فاتح",
+    "فيروزي"
+   ],
+   "note": "فاتح مع فيروزي ولائحة أسعار بنقاط. للبقالة والمواد الغذائية.",
+   "brand": "بقالة الحي",
+   "title": "مواد غذائية",
+   "parts": {
+    "hd": "search",
+    "hr": "split",
+    "bd": "list3",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#F6F7F4",
+    "surface": "#FFFFFF",
+    "text": "#132523",
+    "muted": "#6D7F7B",
+    "accent": "#0E7490",
+    "accentText": "#FFFFFF",
+    "line": "rgba(19,37,35,.12)",
+    "radius": "16px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-electronics-ink",
+   "name": "إلكترونيات سوداء",
+   "cat": "store",
+   "trade": "electronics",
+   "tags": [
+    "أسود",
+    "كبير"
+   ],
+   "note": "أسود كامل وخط ضخم، كل التركيز على الاسم. لمتجر إلكتروني.",
+   "brand": "ELECTRO",
+   "title": "هواتف وإكسسوارات",
+   "parts": {
+    "hd": "duo",
+    "hr": "poster",
+    "bd": "cards3",
+    "ft": "strip"
+   },
+   "t": {
+    "bg": "#0A0A0A",
+    "surface": "#151515",
+    "text": "#FFFFFF",
+    "muted": "#9A9A9A",
+    "accent": "#FFFFFF",
+    "accentText": "#0A0A0A",
+    "line": "rgba(255,255,255,.16)",
+    "radius": "2px",
+    "font": "display",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-clothing-sand",
+   "name": "ملابس رملية",
+   "cat": "store",
+   "trade": "clothing",
+   "tags": [
+    "رملي",
+    "دافئ"
+   ],
+   "note": "رملي دافئ مع بانر وبطاقتين كبيرتين. للملابس والأزياء.",
+   "brand": "دار الأناقة",
+   "title": "ملابس نسائية",
+   "parts": {
+    "hd": "logo",
+    "hr": "banner",
+    "bd": "tiles2",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#F3EEE7",
+    "surface": "#FFFDFA",
+    "text": "#2A2320",
+    "muted": "#857A70",
+    "accent": "#A65A2E",
+    "accentText": "#FFFFFF",
+    "line": "rgba(42,35,32,.14)",
+    "radius": "12px",
+    "font": "serif",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "store-quincaillerie-blue",
+   "name": "أدوات زرقاء",
+   "cat": "store",
+   "trade": "quincaillerie",
+   "tags": [
+    "فاتح",
+    "أزرق"
+   ],
+   "note": "أزرق ملكي مرتب مع لائحة خدمات. للأدوات والورشات.",
+   "brand": "أدوات البناء",
+   "title": "حديد وأدوات",
+   "parts": {
+    "hd": "tel",
+    "hr": "big",
+    "bd": "rows",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#F7F9FC",
+    "surface": "#FFFFFF",
+    "text": "#0F1B2D",
+    "muted": "#6B7A90",
+    "accent": "#1D4ED8",
+    "accentText": "#FFFFFF",
+    "line": "rgba(15,27,45,.10)",
+    "radius": "20px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "clinic-royal",
+   "name": "ملكي هادئ",
+   "cat": "clinic",
+   "trade": "clinic",
+   "tags": [
+    "أزرق ملكي",
+    "طبي"
+   ],
+   "note": "أزرق ملكي على أبيض، بطاقات ناعمة وأزرار كبيرة. لعيادات الأسنان.",
+   "brand": "عيادة النخيل",
+   "title": "طب الأسنان",
+   "parts": {
+    "hd": "tel",
+    "hr": "split",
+    "bd": "rows",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#F7F9FC",
+    "surface": "#FFFFFF",
+    "text": "#0F1B2D",
+    "muted": "#6B7A90",
+    "accent": "#1D4ED8",
+    "accentText": "#FFFFFF",
+    "line": "rgba(15,27,45,.10)",
+    "radius": "20px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "clinic-green",
+   "name": "أخضر طبي",
+   "cat": "clinic",
+   "trade": "doctor",
+   "tags": [
+    "أخضر",
+    "هادئ"
+   ],
+   "note": "أخضر طبي عميق مع إحصائيات. للعلاج الطبيعي والتغذية.",
+   "brand": "مركز الشفاء",
+   "title": "علاج طبيعي",
+   "parts": {
+    "hd": "tel",
+    "hr": "stat",
+    "bd": "rows",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#F4FAF6",
+    "surface": "#FFFFFF",
+    "text": "#10231B",
+    "muted": "#5F7D6E",
+    "accent": "#0F766E",
+    "accentText": "#FFFFFF",
+    "line": "rgba(16,35,27,.10)",
+    "radius": "18px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "clinic-dark",
+   "name": "داكن راقي",
+   "cat": "clinic",
+   "trade": "clinic",
+   "tags": [
+    "داكن",
+    "سماوي"
+   ],
+   "note": "داكن مع سماوي فاتح، يبان غالي ومختلف. للعيادات التجميلية.",
+   "brand": "عيادة الرياض",
+   "title": "جلدية وتجميل",
+   "parts": {
+    "hd": "duo",
+    "hr": "split",
+    "bd": "rows",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#0E1418",
+    "surface": "#161E24",
+    "text": "#E8F1F6",
+    "muted": "#8FA3AE",
+    "accent": "#7DD3FC",
+    "accentText": "#06222E",
+    "line": "rgba(232,241,246,.14)",
+    "radius": "16px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "clinic-gold",
+   "name": "ذهبي للمختبرات",
+   "cat": "clinic",
+   "trade": "lab",
+   "tags": [
+    "ذهبي",
+    "سيريف"
+   ],
+   "note": "ذهبي هادئ وخط سيريف. للمختبرات والخدمات الدقيقة.",
+   "brand": "OULMANE",
+   "title": "مختبر تركيبات الأسنان",
+   "parts": {
+    "hd": "frame",
+    "hr": "mark",
+    "bd": "list3",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#FBF8F2",
+    "surface": "#FFFDF9",
+    "text": "#2B241A",
+    "muted": "#8A7B62",
+    "accent": "#B08442",
+    "accentText": "#FFFFFF",
+    "line": "rgba(176,132,66,.30)",
+    "radius": "3px",
+    "font": "serif",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "clinic-doctor-warm",
+   "name": "عيادة دافئة",
+   "cat": "clinic",
+   "trade": "doctor",
+   "tags": [
+    "رملي",
+    "دافئ"
+   ],
+   "note": "رملي هادئ مع ساعات العمل والعنوان. لعيادة فردية.",
+   "brand": "د. أمين العلوي",
+   "title": "طب عام",
+   "parts": {
+    "hd": "tel",
+    "hr": "banner",
+    "bd": "hours",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#F3EEE7",
+    "surface": "#FFFDFA",
+    "text": "#2A2320",
+    "muted": "#857A70",
+    "accent": "#A65A2E",
+    "accentText": "#FFFFFF",
+    "line": "rgba(42,35,32,.14)",
+    "radius": "12px",
+    "font": "serif",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "clinic-derma-rose",
+   "name": "جلدية وردية",
+   "cat": "clinic",
+   "trade": "clinic",
+   "tags": [
+    "وردي",
+    "ناعم"
+   ],
+   "note": "وردي ناعم وبطاقتان كبيرتان. للجلدية والتجميل.",
+   "brand": "عيادة الرياض",
+   "title": "جلدية وتجميل",
+   "parts": {
+    "hd": "logo",
+    "hr": "center",
+    "bd": "tiles2",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#FFF7F9",
+    "surface": "#FFFFFF",
+    "text": "#2B1620",
+    "muted": "#8E7681",
+    "accent": "#BE185D",
+    "accentText": "#FFFFFF",
+    "line": "rgba(43,22,32,.10)",
+    "radius": "18px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "clinic-lab-blue",
+   "name": "مختبر مرتب",
+   "cat": "clinic",
+   "trade": "lab",
+   "tags": [
+    "فاتح",
+    "أزرق"
+   ],
+   "note": "أزرق فاتح مع خطوات واضحة. للمختبرات ومراكز التحاليل.",
+   "brand": "OULMANE",
+   "title": "مختبر تركيبات الأسنان",
+   "parts": {
+    "hd": "duo",
+    "hr": "stat",
+    "bd": "steps",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#F7F9FC",
+    "surface": "#FFFFFF",
+    "text": "#0F1B2D",
+    "muted": "#6B7A90",
+    "accent": "#1D4ED8",
+    "accentText": "#FFFFFF",
+    "line": "rgba(15,27,45,.10)",
+    "radius": "20px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "clinic-physio-green",
+   "name": "علاج طبيعي",
+   "cat": "clinic",
+   "trade": "doctor",
+   "tags": [
+    "أخضر",
+    "بسيط"
+   ],
+   "note": "أخضر فاتح مع صورة جانبية وخطوات الحجز. للعلاج الطبيعي.",
+   "brand": "مركز الشفاء",
+   "title": "علاج طبيعي",
+   "parts": {
+    "hd": "plain",
+    "hr": "split",
+    "bd": "steps",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#F4FAF6",
+    "surface": "#FFFFFF",
+    "text": "#10231B",
+    "muted": "#5F7D6E",
+    "accent": "#0F766E",
+    "accentText": "#FFFFFF",
+    "line": "rgba(16,35,27,.10)",
+    "radius": "18px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "clinic-quote",
+   "name": "عيادة بثقة",
+   "cat": "clinic",
+   "trade": "clinic",
+   "tags": [
+    "فاتح",
+    "سماوي"
+   ],
+   "note": "أبيض وسماوي مع رأي زبون بارز. لبناء الثقة بسرعة.",
+   "brand": "عيادة النخيل",
+   "title": "طب الأسنان",
+   "parts": {
+    "hd": "tel",
+    "hr": "big",
+    "bd": "quote",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#F8FBFF",
+    "surface": "#FFFFFF",
+    "text": "#0E1B2B",
+    "muted": "#6A7B8F",
+    "accent": "#0EA5E9",
+    "accentText": "#FFFFFF",
+    "line": "rgba(14,27,43,.10)",
+    "radius": "16px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "clinic-hours",
+   "name": "عيادة بساعات",
+   "cat": "clinic",
+   "trade": "doctor",
+   "tags": [
+    "فاتح",
+    "فيروزي"
+   ],
+   "note": "فاتح مع ساعات العمل والعنوان واضحين. للعيادات القريبة.",
+   "brand": "د. أمين العلوي",
+   "title": "طب عام",
+   "parts": {
+    "hd": "plain",
+    "hr": "big",
+    "bd": "hours",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#F6F7F4",
+    "surface": "#FFFFFF",
+    "text": "#132523",
+    "muted": "#6D7F7B",
+    "accent": "#0E7490",
+    "accentText": "#FFFFFF",
+    "line": "rgba(19,37,35,.12)",
+    "radius": "16px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "food-dark",
+   "name": "مطعم داكن",
+   "cat": "food",
+   "trade": "cafe",
+   "tags": [
+    "داكن",
+    "ذهبي"
+   ],
+   "note": "داكن مع ذهبي وبانر كبير. للمقاهي والمطاعم.",
+   "brand": "دار القهوة",
+   "title": "قهوة مختصة",
+   "parts": {
+    "hd": "plain",
+    "hr": "banner",
+    "bd": "list3",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#12100E",
+    "surface": "#1B1815",
+    "text": "#F5EFE6",
+    "muted": "#A2968A",
+    "accent": "#E8B04B",
+    "accentText": "#1A1206",
+    "line": "rgba(245,239,230,.14)",
+    "radius": "14px",
+    "font": "display",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "food-warm",
+   "name": "مقهى دافئ",
+   "cat": "food",
+   "trade": "cafe",
+   "tags": [
+    "فاتح",
+    "برتقالي"
+   ],
+   "note": "كريمي مع برتقالي محروق. للفطور والحلويات.",
+   "brand": "مقهى الأصيل",
+   "title": "فطور ومشروبات",
+   "parts": {
+    "hd": "logo",
+    "hr": "center",
+    "bd": "list3",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#FFF8F0",
+    "surface": "#FFFDFA",
+    "text": "#2E2118",
+    "muted": "#8C7A69",
+    "accent": "#B45309",
+    "accentText": "#FFFFFF",
+    "line": "rgba(46,33,24,.12)",
+    "radius": "16px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "food-fresh",
+   "name": "طازج",
+   "cat": "food",
+   "trade": "restaurant",
+   "tags": [
+    "أخضر",
+    "فاتح"
+   ],
+   "note": "أخضر فاتح وصورة جانبية. للمطاعم الصحية والعصائر.",
+   "brand": "بيو فريش",
+   "title": "خضر وفواكه",
+   "parts": {
+    "hd": "search",
+    "hr": "split",
+    "bd": "grid6",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#F2F7EE",
+    "surface": "#FFFFFF",
+    "text": "#1D2A17",
+    "muted": "#6C8064",
+    "accent": "#3F7D20",
+    "accentText": "#FFFFFF",
+    "line": "rgba(29,42,23,.12)",
+    "radius": "18px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "food-bold",
+   "name": "جريء",
+   "cat": "food",
+   "trade": "fastfood",
+   "tags": [
+    "أصفر",
+    "جريء"
+   ],
+   "note": "أصفر قوي مع أحمر وعنوان ضخم. للبرغر والساندويتش.",
+   "brand": "BOLD BURGER",
+   "title": "برغر وساندويتش",
+   "parts": {
+    "hd": "cta",
+    "hr": "poster",
+    "bd": "tiles2",
+    "ft": "strip"
+   },
+   "t": {
+    "bg": "#FFE24B",
+    "surface": "#FFF3A8",
+    "text": "#14120A",
+    "muted": "#6B6410",
+    "accent": "#E11D48",
+    "accentText": "#FFFFFF",
+    "line": "rgba(20,18,10,.18)",
+    "radius": "10px",
+    "font": "display",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "food-restaurant-ink",
+   "name": "مطعم أسود",
+   "cat": "food",
+   "trade": "restaurant",
+   "tags": [
+    "أسود",
+    "كبير"
+   ],
+   "note": "أسود كامل مع بانر ولائحة أسعار. للمطاعم الراقية.",
+   "brand": "دار الطاجين",
+   "title": "مطبخ مغربي",
+   "parts": {
+    "hd": "duo",
+    "hr": "banner",
+    "bd": "list3",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#0A0A0A",
+    "surface": "#151515",
+    "text": "#FFFFFF",
+    "muted": "#9A9A9A",
+    "accent": "#FFFFFF",
+    "accentText": "#0A0A0A",
+    "line": "rgba(255,255,255,.16)",
+    "radius": "2px",
+    "font": "display",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "food-bakery-sand",
+   "name": "مخبزة",
+   "cat": "food",
+   "trade": "cafe",
+   "tags": [
+    "رملي",
+    "سيريف"
+   ],
+   "note": "رملي دافئ وخط سيريف. للمخابز والحلويات التقليدية.",
+   "brand": "مقهى الأصيل",
+   "title": "فطور ومشروبات",
+   "parts": {
+    "hd": "logo",
+    "hr": "center",
+    "bd": "cards3",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#F3EEE7",
+    "surface": "#FFFDFA",
+    "text": "#2A2320",
+    "muted": "#857A70",
+    "accent": "#A65A2E",
+    "accentText": "#FFFFFF",
+    "line": "rgba(42,35,32,.14)",
+    "radius": "12px",
+    "font": "serif",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "food-fast-red",
+   "name": "سريع وأحمر",
+   "cat": "food",
+   "trade": "fastfood",
+   "tags": [
+    "داكن",
+    "أحمر"
+   ],
+   "note": "كحلي داكن مع أحمر، شبكة منتوجات وأزرار سفلية. للوجبات السريعة.",
+   "brand": "BOLD BURGER",
+   "title": "برغر وساندويتش",
+   "parts": {
+    "hd": "cta",
+    "hr": "split",
+    "bd": "grid6",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#0C1220",
+    "surface": "#151F33",
+    "text": "#EDF2FA",
+    "muted": "#93A3BC",
+    "accent": "#E23A3A",
+    "accentText": "#FFFFFF",
+    "line": "rgba(237,242,250,.14)",
+    "radius": "14px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "food-cafe-olive",
+   "name": "مقهى زيتوني",
+   "cat": "food",
+   "trade": "cafe",
+   "tags": [
+    "فاتح",
+    "زيتوني"
+   ],
+   "note": "زيتوني هادئ مع ساعات العمل. للمقاهي الهادئة.",
+   "brand": "مقهى الأصيل",
+   "title": "قهوة مختصة",
+   "parts": {
+    "hd": "plain",
+    "hr": "stat",
+    "bd": "hours",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#F7F6EF",
+    "surface": "#FFFFFF",
+    "text": "#242B1C",
+    "muted": "#7B8368",
+    "accent": "#6B7F2A",
+    "accentText": "#FFFFFF",
+    "line": "rgba(36,43,28,.12)",
+    "radius": "14px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "service-barber",
+   "name": "حلاقة كلاسيك",
+   "cat": "service",
+   "trade": "barber",
+   "tags": [
+    "داكن",
+    "جلد"
+   ],
+   "note": "بني جلدي داكن وخط عريض. للحلاقة والرجل.",
+   "brand": "BARBER",
+   "title": "حلاقة وعناية",
+   "parts": {
+    "hd": "plain",
+    "hr": "poster",
+    "bd": "rows",
+    "ft": "strip"
+   },
+   "t": {
+    "bg": "#14110F",
+    "surface": "#1D1815",
+    "text": "#F0E6DA",
+    "muted": "#A3937F",
+    "accent": "#D4A373",
+    "accentText": "#14110F",
+    "line": "rgba(240,230,218,.14)",
+    "radius": "6px",
+    "font": "display",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "service-gym",
+   "name": "جيم قوي",
+   "cat": "service",
+   "trade": "gym",
+   "tags": [
+    "أسود",
+    "أصفر"
+   ],
+   "note": "أسود وأصفر نيون وحدود سميكة. للجيم والرياضة.",
+   "brand": "IRON GYM",
+   "title": "تدريب شخصي",
+   "parts": {
+    "hd": "cta",
+    "hr": "poster",
+    "bd": "price",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#0A0A0A",
+    "surface": "#131313",
+    "text": "#F2F2F2",
+    "muted": "#8C8C8C",
+    "accent": "#E8FF00",
+    "accentText": "#0A0A0A",
+    "line": "#F2F2F2",
+    "radius": "4px",
+    "font": "tech",
+    "glow": false,
+    "hard": true
+   }
+  },
+  {
+   "id": "service-salon",
+   "name": "صالون أنيق",
+   "cat": "service",
+   "trade": "salon",
+   "tags": [
+    "وردي",
+    "سيريف"
+   ],
+   "note": "وردي باهت مع عنابي وخط رفيع. للصالونات والتجميل.",
+   "brand": "LAMAR",
+   "title": "صالون نسائي",
+   "parts": {
+    "hd": "frame",
+    "hr": "center",
+    "bd": "list3",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#FBF4F6",
+    "surface": "#FFFDFE",
+    "text": "#2B1820",
+    "muted": "#8E7480",
+    "accent": "#9D174D",
+    "accentText": "#FFFFFF",
+    "line": "rgba(157,23,77,.26)",
+    "radius": "2px",
+    "font": "serif",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "service-craft",
+   "name": "حرفي بسيط",
+   "cat": "service",
+   "trade": "architect",
+   "tags": [
+    "فاتح",
+    "أخضر"
+   ],
+   "note": "مساحات بيضاء وأخضر داكن مع لائحة خدمات. للحرفيين والمكاتب.",
+   "brand": "ورشة النجار",
+   "title": "أثاث على المقاس",
+   "parts": {
+    "hd": "plain",
+    "hr": "big",
+    "bd": "rows",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#F7F5F0",
+    "surface": "#FFFFFF",
+    "text": "#1E2620",
+    "muted": "#6F7A72",
+    "accent": "#1F6F5C",
+    "accentText": "#FFFFFF",
+    "line": "rgba(30,38,32,.14)",
+    "radius": "10px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "service-barber-warm",
+   "name": "حلاقة دافئة",
+   "cat": "service",
+   "trade": "barber",
+   "tags": [
+    "فاتح",
+    "برتقالي"
+   ],
+   "note": "فاتح مع بانر وساعات العمل. للحلاقة في الأحياء.",
+   "brand": "BARBER",
+   "title": "حلاقة وعناية",
+   "parts": {
+    "hd": "logo",
+    "hr": "banner",
+    "bd": "hours",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#FFF8F0",
+    "surface": "#FFFDFA",
+    "text": "#2E2118",
+    "muted": "#8C7A69",
+    "accent": "#B45309",
+    "accentText": "#FFFFFF",
+    "line": "rgba(46,33,24,.12)",
+    "radius": "16px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "service-salon-plum",
+   "name": "صالون داكن",
+   "cat": "service",
+   "trade": "salon",
+   "tags": [
+    "داكن",
+    "وردي"
+   ],
+   "note": "داكن مع وردي وصورة جانبية. لصالونات راقية.",
+   "brand": "LAMAR",
+   "title": "صالون نسائي",
+   "parts": {
+    "hd": "duo",
+    "hr": "split",
+    "bd": "tiles2",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#1A1017",
+    "surface": "#241820",
+    "text": "#F6EBF1",
+    "muted": "#B79AAB",
+    "accent": "#D9699B",
+    "accentText": "#1A1017",
+    "line": "rgba(246,235,241,.16)",
+    "radius": "18px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "service-gym-dark",
+   "name": "جيم داكن",
+   "cat": "service",
+   "trade": "gym",
+   "tags": [
+    "داكن",
+    "سماوي"
+   ],
+   "note": "داكن مع إحصائيات وأسعار واضحة. للجيم والاشتراكات.",
+   "brand": "IRON GYM",
+   "title": "تدريب شخصي",
+   "parts": {
+    "hd": "duo",
+    "hr": "stat",
+    "bd": "price",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#0E1418",
+    "surface": "#161E24",
+    "text": "#E8F1F6",
+    "muted": "#8FA3AE",
+    "accent": "#7DD3FC",
+    "accentText": "#06222E",
+    "line": "rgba(232,241,246,.14)",
+    "radius": "16px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "service-delivery",
+   "name": "توصيل",
+   "cat": "service",
+   "trade": "delivery",
+   "tags": [
+    "داكن",
+    "سماوي"
+   ],
+   "note": "كحلي مع سماوي وخطوات الطلب. لخدمات التوصيل.",
+   "brand": "توصيل سريع",
+   "title": "توصيل داخل المدينة",
+   "parts": {
+    "hd": "cta",
+    "hr": "split",
+    "bd": "steps",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#060B18",
+    "surface": "#0E1730",
+    "text": "#E8F4FF",
+    "muted": "#8FA6C4",
+    "accent": "#22D3EE",
+    "accentText": "#04222B",
+    "line": "rgba(232,244,255,.14)",
+    "radius": "16px",
+    "font": "tech",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "service-cleaning",
+   "name": "تنظيف",
+   "cat": "service",
+   "trade": "delivery",
+   "tags": [
+    "فاتح",
+    "أخضر"
+   ],
+   "note": "فاتح مع إحصائيات وبطاقتين. لخدمات التنظيف والصيانة.",
+   "brand": "توصيل سريع",
+   "title": "توصيل داخل المدينة",
+   "parts": {
+    "hd": "plain",
+    "hr": "stat",
+    "bd": "tiles2",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#F4FAF6",
+    "surface": "#FFFFFF",
+    "text": "#10231B",
+    "muted": "#5F7D6E",
+    "accent": "#0F766E",
+    "accentText": "#FFFFFF",
+    "line": "rgba(16,35,27,.10)",
+    "radius": "18px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "service-workshop",
+   "name": "ورشة",
+   "cat": "service",
+   "trade": "quincaillerie",
+   "tags": [
+    "داكن",
+    "نحاسي"
+   ],
+   "note": "داكن نحاسي مع بانر ولائحة خدمات. للورشات والميكانيك.",
+   "brand": "ورشة النجار",
+   "title": "أثاث على المقاس",
+   "parts": {
+    "hd": "tel",
+    "hr": "banner",
+    "bd": "rows",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#1B1A18",
+    "surface": "#252320",
+    "text": "#F2EDE6",
+    "muted": "#A69B8C",
+    "accent": "#C97B4A",
+    "accentText": "#1B1A18",
+    "line": "rgba(242,237,230,.16)",
+    "radius": "8px",
+    "font": "tech",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "property-realestate",
+   "name": "عقار فاتح",
+   "cat": "property",
+   "trade": "realestate",
+   "tags": [
+    "فاتح",
+    "رملي"
+   ],
+   "note": "رملي فاتح مع بحث وشبكة عروض. للوكالات العقارية.",
+   "brand": "عقار المدينة",
+   "title": "شقق للبيع والكراء",
+   "parts": {
+    "hd": "search",
+    "hr": "split",
+    "bd": "grid6",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#F3EEE7",
+    "surface": "#FFFDFA",
+    "text": "#2A2320",
+    "muted": "#857A70",
+    "accent": "#A65A2E",
+    "accentText": "#FFFFFF",
+    "line": "rgba(42,35,32,.14)",
+    "radius": "12px",
+    "font": "serif",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "property-realestate-dark",
+   "name": "عقار داكن",
+   "cat": "property",
+   "trade": "realestate",
+   "tags": [
+    "أسود",
+    "كبير"
+   ],
+   "note": "أسود كامل مع معرض صور. للعقارات الراقية.",
+   "brand": "عقار المدينة",
+   "title": "شقق للبيع والكراء",
+   "parts": {
+    "hd": "duo",
+    "hr": "banner",
+    "bd": "gallery",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#0A0A0A",
+    "surface": "#151515",
+    "text": "#FFFFFF",
+    "muted": "#9A9A9A",
+    "accent": "#FFFFFF",
+    "accentText": "#0A0A0A",
+    "line": "rgba(255,255,255,.16)",
+    "radius": "2px",
+    "font": "display",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "property-cars",
+   "name": "سيارات",
+   "cat": "property",
+   "trade": "cars",
+   "tags": [
+    "داكن",
+    "أحمر"
+   ],
+   "note": "كحلي مع أحمر وشبكة سيارات. لمعارض السيارات.",
+   "brand": "AUTO PLUS",
+   "title": "سيارات مستعملة",
+   "parts": {
+    "hd": "search",
+    "hr": "big",
+    "bd": "grid6",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#0C1220",
+    "surface": "#151F33",
+    "text": "#EDF2FA",
+    "muted": "#93A3BC",
+    "accent": "#E23A3A",
+    "accentText": "#FFFFFF",
+    "line": "rgba(237,242,250,.14)",
+    "radius": "14px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "property-cars-mono",
+   "name": "سيارات بيضاء",
+   "cat": "property",
+   "trade": "cars",
+   "tags": [
+    "أبيض",
+    "أحادي"
+   ],
+   "note": "أبيض نظيف مع صورة جانبية. لمعارض السيارات المرتبة.",
+   "brand": "AUTO PLUS",
+   "title": "سيارات مستعملة",
+   "parts": {
+    "hd": "plain",
+    "hr": "split",
+    "bd": "cards3",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#FFFFFF",
+    "surface": "#F4F4F4",
+    "text": "#0A0A0A",
+    "muted": "#6E6E6E",
+    "accent": "#0A0A0A",
+    "accentText": "#FFFFFF",
+    "line": "rgba(10,10,10,.14)",
+    "radius": "4px",
+    "font": "tech",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "property-rent",
+   "name": "كراء سيارات",
+   "cat": "property",
+   "trade": "rentcar",
+   "tags": [
+    "داكن",
+    "سماوي"
+   ],
+   "note": "كحلي مع سماوي وأسعار واضحة. لكراء السيارات.",
+   "brand": "كراء السيارات",
+   "title": "كراء يومي",
+   "parts": {
+    "hd": "cta",
+    "hr": "stat",
+    "bd": "price",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#060B18",
+    "surface": "#0E1730",
+    "text": "#E8F4FF",
+    "muted": "#8FA6C4",
+    "accent": "#22D3EE",
+    "accentText": "#04222B",
+    "line": "rgba(232,244,255,.14)",
+    "radius": "16px",
+    "font": "tech",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "property-architect",
+   "name": "معماري رملي",
+   "cat": "property",
+   "trade": "architect",
+   "tags": [
+    "رملي",
+    "سيريف"
+   ],
+   "note": "رملي هادئ مع معرض أعمال. للمكاتب المعمارية.",
+   "brand": "مكتب العمران",
+   "title": "تصميم معماري",
+   "parts": {
+    "hd": "frame",
+    "hr": "center",
+    "bd": "gallery",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#F3EEE7",
+    "surface": "#FFFDFA",
+    "text": "#2A2320",
+    "muted": "#857A70",
+    "accent": "#A65A2E",
+    "accentText": "#FFFFFF",
+    "line": "rgba(42,35,32,.14)",
+    "radius": "12px",
+    "font": "serif",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "property-architect-dark",
+   "name": "معماري داكن",
+   "cat": "property",
+   "trade": "architect",
+   "tags": [
+    "داكن",
+    "نحاسي"
+   ],
+   "note": "داكن نحاسي مع عنوان ضخم. للاستوديوهات المعمارية.",
+   "brand": "مكتب العمران",
+   "title": "تصميم معماري",
+   "parts": {
+    "hd": "plain",
+    "hr": "poster",
+    "bd": "gallery",
+    "ft": "strip"
+   },
+   "t": {
+    "bg": "#1B1A18",
+    "surface": "#252320",
+    "text": "#F2EDE6",
+    "muted": "#A69B8C",
+    "accent": "#C97B4A",
+    "accentText": "#1B1A18",
+    "line": "rgba(242,237,230,.16)",
+    "radius": "8px",
+    "font": "tech",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "property-realestate-lux",
+   "name": "عقار فخم",
+   "cat": "property",
+   "trade": "realestate",
+   "tags": [
+    "ذهبي",
+    "فخم"
+   ],
+   "note": "ذهبي على عاجي مع لائحة عروض. للعقارات الفاخرة.",
+   "brand": "عقار المدينة",
+   "title": "شقق للبيع والكراء",
+   "parts": {
+    "hd": "frame",
+    "hr": "mark",
+    "bd": "list3",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#0E0E10",
+    "surface": "#16161A",
+    "text": "#F3EDE2",
+    "muted": "#A79C88",
+    "accent": "#C9A227",
+    "accentText": "#0E0E10",
+    "line": "rgba(201,162,39,.30)",
+    "radius": "4px",
+    "font": "serif",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "folio-mono",
+   "name": "بورتفوليو أحادي",
+   "cat": "portfolio",
+   "trade": "portfolio",
+   "tags": [
+    "أسود",
+    "كبير"
+   ],
+   "note": "أسود كامل وخط ضخم، التركيز على الاسم. لصفحة شخصية.",
+   "brand": "HAMZA",
+   "title": "أصمم وأبرمج مواقع",
+   "parts": {
+    "hd": "plain",
+    "hr": "poster",
+    "bd": "cards3",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#0A0A0A",
+    "surface": "#151515",
+    "text": "#FFFFFF",
+    "muted": "#9A9A9A",
+    "accent": "#FFFFFF",
+    "accentText": "#0A0A0A",
+    "line": "rgba(255,255,255,.16)",
+    "radius": "2px",
+    "font": "display",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "folio-sand",
+   "name": "رملي",
+   "cat": "portfolio",
+   "trade": "portfolio",
+   "tags": [
+    "رملي",
+    "سيريف"
+   ],
+   "note": "رملي دافئ وخط سيريف. للبورتفوليو الهادئ.",
+   "brand": "حمزة",
+   "title": "مواقع للمهنيين",
+   "parts": {
+    "hd": "frame",
+    "hr": "mark",
+    "bd": "rows",
+    "ft": "line"
+   },
+   "t": {
+    "bg": "#F3EEE7",
+    "surface": "#FFFDFA",
+    "text": "#2A2320",
+    "muted": "#857A70",
+    "accent": "#A65A2E",
+    "accentText": "#FFFFFF",
+    "line": "rgba(42,35,32,.14)",
+    "radius": "12px",
+    "font": "serif",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "folio-violet",
+   "name": "بنفسجي زجاجي",
+   "cat": "portfolio",
+   "trade": "portfolio",
+   "tags": [
+    "زجاج",
+    "بنفسجي"
+   ],
+   "note": "بنفسجي داكن مع بطاقات زجاجية. للاستوديوهات الإبداعية.",
+   "brand": "STUDIO",
+   "title": "تصميم وتطوير",
+   "parts": {
+    "hd": "glass",
+    "hr": "card",
+    "bd": "tiles2",
+    "ft": "none"
+   },
+   "t": {
+    "bg": "#150F26",
+    "surface": "#241A3D",
+    "text": "#F3EEFF",
+    "muted": "#B0A2CC",
+    "accent": "#A78BFA",
+    "accentText": "#140E24",
+    "line": "rgba(243,238,255,.18)",
+    "radius": "22px",
+    "font": "sans",
+    "glow": true,
+    "hard": false
+   }
+  },
+  {
+   "id": "folio-split",
+   "name": "بورتفوليو مقسوم",
+   "cat": "portfolio",
+   "trade": "portfolio",
+   "tags": [
+    "فاتح",
+    "فيروزي"
+   ],
+   "note": "فاتح مع صورة جانبية ومعرض أعمال. للمصممين.",
+   "brand": "حمزة",
+   "title": "كنصايب مواقع",
+   "parts": {
+    "hd": "duo",
+    "hr": "split",
+    "bd": "gallery",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#F6F7F4",
+    "surface": "#FFFFFF",
+    "text": "#132523",
+    "muted": "#6D7F7B",
+    "accent": "#0E7490",
+    "accentText": "#FFFFFF",
+    "line": "rgba(19,37,35,.12)",
+    "radius": "16px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "folio-steps",
+   "name": "بورتفوليو بخطوات",
+   "cat": "portfolio",
+   "trade": "portfolio",
+   "tags": [
+    "فاتح",
+    "أخضر"
+   ],
+   "note": "فاتح مع خطوات العمل. يوضح للزبون كيف تشتغل.",
+   "brand": "حمزة",
+   "title": "كنصايب مواقع",
+   "parts": {
+    "hd": "logo",
+    "hr": "big",
+    "bd": "steps",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#F7F5F0",
+    "surface": "#FFFFFF",
+    "text": "#1E2620",
+    "muted": "#6F7A72",
+    "accent": "#1F6F5C",
+    "accentText": "#FFFFFF",
+    "line": "rgba(30,38,32,.14)",
+    "radius": "10px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "landing-cyan",
+   "name": "صفحة تقنية",
+   "cat": "landing",
+   "trade": "landing",
+   "tags": [
+    "داكن",
+    "سماوي"
+   ],
+   "note": "كحلي داكن مع سماوي وخطوات. لتطبيق أو خدمة رقمية.",
+   "brand": "CloudDesk",
+   "title": "إدارة الطلبات",
+   "parts": {
+    "hd": "plain",
+    "hr": "split",
+    "bd": "steps",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#060B18",
+    "surface": "#0E1730",
+    "text": "#E8F4FF",
+    "muted": "#8FA6C4",
+    "accent": "#22D3EE",
+    "accentText": "#04222B",
+    "line": "rgba(232,244,255,.14)",
+    "radius": "16px",
+    "font": "tech",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "landing-app",
+   "name": "تطبيق",
+   "cat": "landing",
+   "trade": "landing",
+   "tags": [
+    "زجاج",
+    "بنفسجي"
+   ],
+   "note": "بطاقات زجاجية على خلفية بنفسجية. لتطبيق موبايل.",
+   "brand": "Nova",
+   "title": "نظّم يومك",
+   "parts": {
+    "hd": "glass",
+    "hr": "card",
+    "bd": "tiles2",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#0B0F1A",
+    "surface": "#16203A",
+    "text": "#EEF2FF",
+    "muted": "#A0AECB",
+    "accent": "#8B5CF6",
+    "accentText": "#FFFFFF",
+    "line": "rgba(238,242,255,.18)",
+    "radius": "20px",
+    "font": "sans",
+    "glow": true,
+    "hard": false
+   }
+  },
+  {
+   "id": "landing-local",
+   "name": "محلي بسيط",
+   "cat": "landing",
+   "trade": "landing",
+   "tags": [
+    "أبيض",
+    "أخضر"
+   ],
+   "note": "أبيض وأخضر مع أسعار واضحة. لأي خدمة محلية.",
+   "brand": "خدمة محلية",
+   "title": "توصيل داخل المدينة",
+   "parts": {
+    "hd": "logo",
+    "hr": "big",
+    "bd": "price",
+    "ft": "cta"
+   },
+   "t": {
+    "bg": "#FFFFFF",
+    "surface": "#F6F8F7",
+    "text": "#14201B",
+    "muted": "#6B7A73",
+    "accent": "#059669",
+    "accentText": "#FFFFFF",
+    "line": "rgba(20,32,27,.12)",
+    "radius": "12px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "landing-quote",
+   "name": "صفحة بثقة",
+   "cat": "landing",
+   "trade": "landing",
+   "tags": [
+    "داكن",
+    "أحمر"
+   ],
+   "note": "كحلي مع رأي زبون وإحصائيات. لبناء الثقة قبل الطلب.",
+   "brand": "CloudDesk",
+   "title": "إدارة الطلبات",
+   "parts": {
+    "hd": "plain",
+    "hr": "stat",
+    "bd": "quote",
+    "ft": "bar"
+   },
+   "t": {
+    "bg": "#0C1220",
+    "surface": "#151F33",
+    "text": "#EDF2FA",
+    "muted": "#93A3BC",
+    "accent": "#E23A3A",
+    "accentText": "#FFFFFF",
+    "line": "rgba(237,242,250,.14)",
+    "radius": "14px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  },
+  {
+   "id": "landing-dark-steps",
+   "name": "صفحة داكنة",
+   "cat": "landing",
+   "trade": "landing",
+   "tags": [
+    "داكن",
+    "سماوي"
+   ],
+   "note": "داكن مع خطوات واضحة وشريط سفلي. لصفحة هبوط بسيطة.",
+   "brand": "Nova",
+   "title": "نظّم يومك",
+   "parts": {
+    "hd": "duo",
+    "hr": "big",
+    "bd": "steps",
+    "ft": "strip"
+   },
+   "t": {
+    "bg": "#0E1418",
+    "surface": "#161E24",
+    "text": "#E8F1F6",
+    "muted": "#8FA3AE",
+    "accent": "#7DD3FC",
+    "accentText": "#06222E",
+    "line": "rgba(232,241,246,.14)",
+    "radius": "16px",
+    "font": "sans",
+    "glow": false,
+    "hard": false
+   }
+  }
+ ]
 }

@@ -275,3 +275,27 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px))}
   padding:0 18px; font-size:11.5px; color:#6F757B; line-height:1.8;
 }
 .foot a{color:#B9BEC3; text-decoration:none; border-bottom:1px solid rgba(255,255,255,.18)}
+
+/* ---------- combine picker + second action row ---------- */
+.actions2{display:flex; gap:9px}
+.actions2 .btn{flex:1; font-size:13px}
+.picklist{display:flex; flex-direction:column; gap:8px; padding-bottom:6px}
+.pickrow{
+  display:flex; align-items:center; gap:10px; text-align:start;
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09);
+  border-radius:14px; padding:8px; cursor:pointer; color:inherit;
+  transition:background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.pickrow:active{transform:scale(.99)}
+.pickrow .thumb{flex:0 0 auto; width:52px; border-radius:9px; overflow:hidden; display:block}
+.pickrow .thumb .shot{aspect-ratio:3/4; container-type:inline-size}
+.picktxt{display:flex; flex-direction:column; gap:2px; min-width:0}
+.picktxt b{font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.picktxt span{font-size:11px; color:#8B9197; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+/* one-line explainer under the chips */
+.hint{
+  margin:12px calc(14px + env(safe-area-inset-left,0px)) 0 calc(14px + env(safe-area-inset-right,0px));
+  font-size:11.5px; line-height:1.7; color:#7E848A; max-width:60ch;
+}
+@media (min-width:1000px){ .hint{margin-inline:auto; max-width:1280px; padding-inline:14px} }
