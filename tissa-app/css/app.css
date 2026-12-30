@@ -661,3 +661,47 @@ dialog.sheet { padding: 16px 14px calc(14px + env(safe-area-inset-bottom)); }
 .profit-line, .due-line { font-size: 14px; margin-top: 2px; }
 .sheet-actions { margin-top: 8px; padding-top: 8px; }
 .sheet-actions .btn { min-height: 48px; }
+
+/* ---------- قفل الفلوس والفريق ---------- */
+.lock-panel {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  text-align: center;
+  padding: 22px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+.lock-panel h3 { font-size: 18px; }
+.lock-panel p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.lock-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-dark); }
+.lock-panel input {
+  width: 160px;
+  min-height: 52px;
+  text-align: center;
+  font-size: 22px;
+  letter-spacing: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfcfb;
+}
+.lock-panel .btn { width: 160px; }
+
+.team-list { display: grid; gap: 8px; margin-bottom: 10px; }
+.team-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfb; }
+.team-name { font-weight: 600; }
+.team-role { font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #eef1ef; color: var(--muted); }
+.team-role.is-owner { background: var(--accent-soft); color: var(--accent-dark); }
+.team-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 6px; }
+.team-form input, .team-form select {
+  min-height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfb; font-size: 16px;
+}
+.team-form .btn { min-height: 48px; }
+.mini-h { font-size: 14px; font-weight: 700; color: var(--muted); margin: 16px 0 8px; }
+.log-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 260px; overflow: auto; }
+.log-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; background: #fbfcfb; }
+.log-who { font-weight: 600; }
+.log-when { color: var(--muted); font-size: 12px; grid-column: 1 / -1; }

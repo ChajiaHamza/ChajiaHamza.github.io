@@ -16,7 +16,7 @@
   'use strict';
 
   var DB_NAME = 'tissa-stock';
-  var DB_VERSION = 4;
+  var DB_VERSION = 5;
   var dbPromise = null;
 
   var CODE_PREFIX = 'TSA-';
@@ -43,6 +43,17 @@
           var customers = db.createObjectStore('customers', { keyPath: 'id' });
           customers.createIndex('name', 'name');
           customers.createIndex('createdAt', 'createdAt');
+        }
+        if (!db.objectStoreNames.contains('team')) {
+          var team = db.createObjectStore('team', { keyPath: 'id' });
+          team.createIndex('createdAt', 'createdAt');
+        }
+        if (!db.objectStoreNames.contains('log')) {
+          var log = db.createObjectStore('log', { keyPath: 'id' });
+          log.createIndex('at', 'at');
+        }
+        if (!db.objectStoreNames.contains('settings')) {
+          db.createObjectStore('settings', { keyPath: 'key' });
         }
         if (!db.objectStoreNames.contains('payments')) {
           var payments = db.createObjectStore('payments', { keyPath: 'id' });
@@ -272,6 +283,8 @@
       source: row.source === 'scan' ? 'scan' : 'manual',
       customerId: row.customerId || null,
       customerName: row.customerName || null,
+      sellerId: row.sellerId || null,
+      sellerName: row.sellerName || null,
       paidAmount: row.paidAmount !== undefined && row.paidAmount !== null
         ? Number(row.paidAmount)
         : (row.paid === false ? 0 : Number(row.total) || 0),
@@ -349,6 +362,8 @@
         source: input.source === 'scan' ? 'scan' : 'manual',
         customerId: input.customerId || null,
         customerName: input.customerName || null,
+        sellerId: input.sellerId || null,
+        sellerName: input.sellerName || null,
         paidAmount: Math.max(0, Math.min(product.price * qty, Number(input.paidAmount !== undefined ? input.paidAmount : product.price * qty))),
         deviceId: deviceId(),
         paidAt: null
@@ -379,6 +394,65 @@
     });
   }
 
+
+  /* ---------- الفريق والسجل ---------- */
+
+  function listTeam() {
+    return getAll('team').then(function (rows) {
+      return rows.sort(function (a, b) { return String(a.createdAt) < String(b.createdAt) ? -1 : 1; });
+    });
+  }
+
+  function addMember(data) {
+    var member = {
+      id: uid(),
+      name: normalizeName(data.name),
+      role: data.role === 'owner' ? 'owner' : 'seller',
+      createdAt: new Date().toISOString()
+    };
+    return run('team', 'readwrite', function (store) { store.add(member); return member; });
+  }
+
+  function removeMember(id) {
+    return run('team', 'readwrite', function (store) { store.delete(id); return true; });
+  }
+
+  function getSetting(key) {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('settings', 'readonly');
+        var req = tx.objectStore('settings').get(key);
+        req.onsuccess = function () { resolve(req.result ? req.result.value : null); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+
+  function setSetting(key, value) {
+    return run('settings', 'readwrite', function (store) {
+      store.put({ key: key, value: value });
+      return value;
+    });
+  }
+
+  function addLog(entry) {
+    var row = {
+      id: uid(),
+      at: new Date().toISOString(),
+      memberId: entry.memberId || null,
+      memberName: entry.memberName || '',
+      action: entry.action || '',
+      detail: entry.detail || ''
+    };
+    return run('log', 'readwrite', function (store) { store.add(row); return row; });
+  }
+
+  function listLog(limit) {
+    return getAll('log').then(function (rows) {
+      rows.sort(function (a, b) { return String(a.at) < String(b.at) ? 1 : -1; });
+      return limit ? rows.slice(0, limit) : rows;
+    });
+  }
 
   /* ---------- الزبناء ---------- */
 
@@ -460,6 +534,13 @@
     setSalePaid: setSalePaid,
     markLabelsPrinted: markLabelsPrinted,
     deviceId: deviceId,
+    listTeam: listTeam,
+    addMember: addMember,
+    removeMember: removeMember,
+    getSetting: getSetting,
+    setSetting: setSetting,
+    addLog: addLog,
+    listLog: listLog,
     updateCustomer: updateCustomer
   };
 })(window);

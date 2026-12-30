@@ -16,7 +16,12 @@
     photoData: null,
     openCustomerId: null,
     openSaleId: null,
-    period: 'month'
+    period: 'month',
+    team: [],
+    member: null,
+    unlocked: false,
+    ownerCode: '1234',
+    log: []
   };
 
   var el = {};
@@ -135,6 +140,57 @@
     return qr.createSvgTag({ cellSize: cellSize || 4, margin: 3, scalable: true });
   }
 
+  /* ---------- الفريق ---------- */
+
+  var MEMBER_KEY = 'tissa-member';
+
+  function canSeeMoney() {
+    return !!(state.member && state.member.role === 'owner') || state.unlocked;
+  }
+
+  function currentMemberId() {
+    try { return localStorage.getItem(MEMBER_KEY); } catch (e) { return null; }
+  }
+
+  function setCurrentMember(id) {
+    try { localStorage.setItem(MEMBER_KEY, id); } catch (e) {}
+    state.member = state.team.filter(function (m) { return m.id === id; })[0] || null;
+    state.unlocked = false;
+  }
+
+  function logAction(action, detail) {
+    if (!state.member) return;
+    db.addLog({
+      memberId: state.member.id,
+      memberName: state.member.name,
+      action: action,
+      detail: detail || ''
+    }).catch(function () {});
+  }
+
+  function loadTeam() {
+    return Promise.all([db.listTeam(), db.getSetting('ownerCode')]).then(function (res) {
+      state.team = res[0];
+      state.ownerCode = res[1] || '1234';
+      var chain = Promise.resolve();
+      if (!state.team.length) {
+        chain = db.addMember({ name: 'صاحب المحل', role: 'owner' }).then(function (m) {
+          state.team = [m];
+          return db.setSetting('ownerCode', state.ownerCode);
+        });
+      }
+      return chain.then(function () {
+        var saved = currentMemberId();
+        var pick = state.team.filter(function (m) { return m.id === saved; })[0]
+          || state.team.filter(function (m) { return m.role === 'owner'; })[0]
+          || state.team[0];
+        state.member = pick || null;
+        if (pick) { try { localStorage.setItem(MEMBER_KEY, pick.id); } catch (e) {} }
+        return db.listLog(40).then(function (rows) { state.log = rows; });
+      });
+    }).catch(function () {});
+  }
+
   /* ---------- تحميل البيانات ---------- */
 
   function refresh() {
@@ -248,7 +304,7 @@
     main.appendChild(node('div', 'product-name', p.name));
     var meta = node('div', 'product-meta');
     meta.appendChild(node('span', 'price', 'بيع ' + money(p.price)));
-    meta.appendChild(node('span', 'price is-cost', 'شراء ' + money(p.cost)));
+    if (canSeeMoney()) meta.appendChild(node('span', 'price is-cost', 'شراء ' + money(p.cost)));
     meta.appendChild(node('span', 'code', p.code));
     main.appendChild(meta);
     li.appendChild(main);
@@ -318,6 +374,7 @@
       li.appendChild(node('div', 'sale-name', s.name));
       li.appendChild(node('div', 'sale-amount', money(s.total)));
       var sub = fmtNum(s.qty) + ' × ' + money(s.unitPrice) + (s.source === 'scan' ? ' · بالمسح' : ' · يدوياً');
+      if (s.sellerName) sub += ' · ' + s.sellerName;
       if (s.customerName) sub += ' · ' + s.customerName;
       if (!s.paid) sub += s.paidAmount > 0 ? ' · باقي ' + fmtNum(s.remaining) + ' د.م.' : ' · غير مدفوع';
       li.appendChild(node('div', 'sale-sub' + (s.paid ? '' : ' is-unpaid'), sub));
@@ -351,7 +408,7 @@
     });
   }
 
-  /* ---------- الفلوس ---------- */
+  /* ---------- الإحصائيات ---------- */
 
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليو', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'];
 
@@ -384,6 +441,18 @@
   }
 
   function renderMoney() {
+    var locked = !canSeeMoney();
+    el.moneyLock.hidden = !locked;
+    el.moneyPeriod.hidden = locked;
+    if (locked) {
+      el.moneyTiles.textContent = '';
+      el.moneyChartWrap.hidden = true;
+      el.moneyChartTitle.hidden = true;
+      el.moneyItems.textContent = '';
+      el.moneySales.textContent = '';
+      el.moneyEmpty.hidden = true;
+      return;
+    }
     var range = periodRange(state.period);
     var sales = salesInPeriod(range);
 
@@ -648,6 +717,7 @@
     if (!sale.paid) el.purRows.appendChild(infoRow('الباقي', money(sale.remaining)));
     el.purRows.appendChild(infoRow('الحالة', sale.paid ? 'مدفوع' : (sale.paidAmount > 0 ? 'مدفوع جزئياً' : 'غير مدفوع')));
     el.purRows.appendChild(infoRow('الجهاز', sale.deviceId || '—'));
+    if (sale.sellerName) el.purRows.appendChild(infoRow('باعها', sale.sellerName));
     el.purToggle.textContent = sale.paid ? 'إرجاع إلى غير مدفوع' : 'تسجيل خلاص';
     el.purToggle.classList.toggle('btn-danger', !!sale.paid);
     el.purToggle.classList.toggle('btn-primary', !sale.paid);
@@ -670,6 +740,103 @@
     }).then(function () {
       el.purToggle.disabled = false;
     });
+  }
+
+  function renderSettings() {
+    var box = el.settingsBody;
+    if (!box) return;
+    box.textContent = '';
+
+    box.appendChild(node('div', 'mini-h', 'من يستعمل التطبيق على هذا الهاتف'));
+    var current = node('div', 'team-list');
+    state.team.forEach(function (m) {
+      var row = node('div', 'team-row');
+      row.appendChild(node('span', 'team-name', m.name));
+      row.appendChild(node('span', 'team-role' + (m.role === 'owner' ? ' is-owner' : ''), m.role === 'owner' ? 'صاحب المحل' : 'بائع'));
+      var pick = node('button', 'btn btn-sm' + (state.member && state.member.id === m.id ? ' btn-primary' : ''), state.member && state.member.id === m.id ? 'الحالي' : 'اختار');
+      pick.type = 'button';
+      pick.addEventListener('click', function () {
+        setCurrentMember(m.id);
+        renderSettings();
+        renderAll();
+        toast('الآن: ' + m.name);
+      });
+      row.appendChild(pick);
+      current.appendChild(row);
+    });
+    box.appendChild(current);
+
+    var form = node('div', 'team-form');
+    var nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.placeholder = 'اسم الشخص';
+    nameInput.maxLength = 40;
+    var roleSel = document.createElement('select');
+    var o1 = document.createElement('option'); o1.value = 'seller'; o1.textContent = 'بائع';
+    var o2 = document.createElement('option'); o2.value = 'owner'; o2.textContent = 'صاحب المحل';
+    roleSel.appendChild(o1); roleSel.appendChild(o2);
+    var addBtn = node('button', 'btn btn-primary', 'زيد');
+    addBtn.type = 'button';
+    addBtn.addEventListener('click', function () {
+      var name = nameInput.value.trim();
+      if (!name) { nameInput.focus(); return; }
+      db.addMember({ name: name, role: roleSel.value }).then(function (m) {
+        logAction('إضافة عضو', name + ' · ' + (roleSel.value === 'owner' ? 'صاحب المحل' : 'بائع'));
+        return loadTeam();
+      }).then(function () {
+        renderSettings();
+        toast('تزاد ' + name + ' للفريق');
+      });
+    });
+    form.appendChild(nameInput);
+    form.appendChild(roleSel);
+    box.appendChild(form);
+    box.appendChild(addBtn);
+
+    if (canSeeMoney()) {
+      box.appendChild(node('div', 'mini-h', 'رمز صاحب المحل'));
+      var codeForm = node('div', 'team-form');
+      var codeInput = document.createElement('input');
+      codeInput.type = 'text';
+      codeInput.inputMode = 'numeric';
+      codeInput.maxLength = 8;
+      codeInput.value = state.ownerCode;
+      var saveCode = node('button', 'btn', 'حفظ');
+      saveCode.type = 'button';
+      saveCode.addEventListener('click', function () {
+        var v = codeInput.value.trim();
+        if (!v) return;
+        state.ownerCode = v;
+        db.setSetting('ownerCode', v).then(function () {
+          logAction('تغيير الرمز', '');
+          toast('تبدل الرمز');
+        });
+      });
+      codeForm.appendChild(codeInput);
+      codeForm.appendChild(saveCode);
+      box.appendChild(codeForm);
+
+      box.appendChild(node('div', 'mini-h', 'سجل النشاط'));
+      var list = node('ul', 'log-list');
+      if (!state.log.length) list.appendChild(node('li', 'mini-empty', 'لا يوجد نشاط بعد.'));
+      state.log.forEach(function (row) {
+        var li = document.createElement('li');
+        li.appendChild(node('span', 'log-who', (row.memberName || '—') + ' · ' + row.action));
+        li.appendChild(node('span', 'log-detail', row.detail || ''));
+        li.appendChild(node('span', 'log-when', fmtTime(row.at)));
+        list.appendChild(li);
+      });
+      box.appendChild(list);
+    } else {
+      box.appendChild(node('p', 'hint', 'المبيعات والربح وسجل النشاط كتبان لصاحب المحل فقط.'));
+    }
+
+    var info = node('div', 'info-box');
+    info.appendChild(infoRow('التطبيق', 'حانوتي'));
+    info.appendChild(infoRow('النسخة', 'تجريبية'));
+    info.appendChild(infoRow('العملة', 'الدرهم المغربي'));
+    info.appendChild(infoRow('البيانات', 'محفوظة في هذا الهاتف'));
+    box.appendChild(info);
   }
 
   function openCustomerEdit() {
@@ -759,8 +926,10 @@
       el.dlgProduct.close();
       return refresh().then(function () {
         if (wasEditing) {
+          logAction('تعديل سلعة', product.name + ' · ' + money(product.price) + ' · الكمية ' + fmtNum(product.qty));
           toast('تم حفظ التعديل: ' + product.name);
         } else {
+          logAction('إضافة سلعة', product.name + ' · ' + money(product.price) + ' · الكمية ' + fmtNum(product.qty));
           toast('تمت إضافة «' + product.name + '» ورمزها ' + product.code);
           openLabelDialog(product);
         }
@@ -897,7 +1066,8 @@
     var qty = currentSaleQty();
     var p = state.sale.product;
     el.saleTotal.textContent = money(p.price * qty);
-    el.saleProfit.textContent = 'الربح: ' + money((p.price - p.cost) * qty);
+    el.saleProfit.textContent = canSeeMoney() ? 'الربح: ' + money((p.price - p.cost) * qty) : '';
+    el.saleProfit.hidden = !canSeeMoney();
     updateDueLine();
   }
 
@@ -963,12 +1133,15 @@
         source: state.sale.source,
         paidAmount: paidNow,
         customerId: customer ? customer.id : null,
-        customerName: customer ? customer.name : null
+        customerName: customer ? customer.name : null,
+        sellerId: state.member ? state.member.id : null,
+        sellerName: state.member ? state.member.name : null
       });
     }).then(function (res) {
       el.dlgSale.close();
       state.sale = null;
       return refresh().then(function () {
+        logAction('بيعة', res.sale.name + ' × ' + fmtNum(res.sale.qty) + ' · ' + money(res.sale.total) + (res.sale.customerName ? ' · ' + res.sale.customerName : ''));
         var message = 'تم البيع: ' + res.sale.name + ' × ' + fmtNum(res.sale.qty) + ' — المتبقي ' + fmtNum(res.product.qty);
         if (res.sale.customerName) message += ' · ' + res.sale.customerName;
         if (!res.sale.paid) message += ' · غير مدفوع';
@@ -1055,7 +1228,24 @@
       tab.addEventListener('click', function () { setView(tab.dataset.view); });
     });
 
-    el.btnSettings.addEventListener('click', function () { el.dlgSettings.showModal(); });
+    el.btnSettings.addEventListener('click', function () {
+      db.listLog(40).then(function (rows) { state.log = rows; }).catch(function () {}).then(function () {
+        renderSettings();
+        el.dlgSettings.showModal();
+      });
+    });
+    el.ownerUnlock.addEventListener('click', function () {
+      var code = (el.ownerCodeInput.value || '').trim();
+      if (code && code === state.ownerCode) {
+        state.unlocked = true;
+        el.ownerCodeError.hidden = true;
+        el.ownerCodeInput.value = '';
+        renderMoney();
+        toast('مرحبا ' + (state.member ? state.member.name : ''));
+      } else {
+        el.ownerCodeError.hidden = false;
+      }
+    });
     Array.prototype.forEach.call(document.querySelectorAll('.period-btn'), function (btn) {
       btn.addEventListener('click', function () {
         state.period = btn.dataset.period;
@@ -1255,6 +1445,12 @@
       labelCopies: $('label-copies'),
       moneyChartWrap: $('money-chart-wrap'),
       moneyChartTitle: $('money-chart-title'),
+      moneyLock: $('money-lock'),
+      moneyPeriod: $('money-period'),
+      ownerCodeInput: $('owner-code'),
+      ownerUnlock: $('owner-unlock'),
+      ownerCodeError: $('owner-code-error'),
+      settingsBody: $('settings-body'),
       fPhoto: $('f-photo'),
       photoPreview: $('photo-preview'),
       photoPickLabel: $('photo-pick-label'),
@@ -1306,8 +1502,10 @@
     wire();
     routeFromHash();
     seedIfEmpty().then(function (didSeed) {
-      return refresh().then(function () {
-        if (didSeed) toast('ست سلع تجريبية جاهزة للتجربة');
+      return loadTeam().then(function () {
+        return refresh().then(function () {
+          if (didSeed) toast('ست سلع تجريبية جاهزة للتجربة');
+        });
       });
     });
     registerServiceWorker();

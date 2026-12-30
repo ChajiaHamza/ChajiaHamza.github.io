@@ -1,5 +1,5 @@
 /* عامل الخدمة: يخزّن التطبيق على الجهاز ليفتح بلا إنترنت */
-const CACHE = 'tissa-app-v13';
+const CACHE = 'tissa-app-v15';
 const ASSETS = [
   './',
   './index.html',
