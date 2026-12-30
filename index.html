@@ -131,8 +131,16 @@
       }
       .demo-card .btn-live {
         height: 42px;
-        padding: 10px 22px;
+        padding: 10px 12px;
         font-size: 12px;
+      }
+      .demo-card .demo-actions {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+      }
+      .demo-card .demo-actions .btn-live {
+        flex: 1 1 0;
       }
       .demo-card .proj-media {
         margin-top: 16px;
@@ -155,8 +163,14 @@
         }
         .demo-card .btn-live {
           height: 48px;
-          padding: 12px 28px;
+          padding: 12px 20px;
           font-size: 13px;
+        }
+        .demo-card .demo-actions {
+          width: auto;
+        }
+        .demo-card .demo-actions .btn-live {
+          min-width: 150px;
         }
       }
     </style>
@@ -510,14 +524,24 @@
                     <h3 class="proj-name">TECHNO STORE — PHONE SHOP</h3>
                   </div>
                 </div>
-                <a
-                  class="btn-live"
-                  href="https://chajiahamza.github.io/store/"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="Demo: Techno Store, phone and accessories shop (opens in a new tab)"
-                  ><span data-lang="ar">شوف النموذج</span><span data-lang="en">Open demo</span></a
-                >
+                <div class="demo-actions">
+                  <a
+                    class="btn-live"
+                    href="https://chajiahamza.github.io/store/"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Demo: Techno Store, phone and accessories shop (opens in a new tab)"
+                    ><span data-lang="ar">مشاهدة النموذج</span><span data-lang="en">View demo</span></a
+                  >
+                  <a
+                    class="btn-live"
+                    href="https://chajiahamza.github.io/store/admin.html"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Admin panel of the Techno Store demo (opens in a new tab)"
+                    ><span data-lang="ar">لوحة التحكم</span><span data-lang="en">Admin panel</span></a
+                  >
+                </div>
               </header>
               <div class="proj-media">
                 <img
@@ -545,14 +569,24 @@
                     <h3 class="proj-name">AL SHIFA — MEDICAL CENTER</h3>
                   </div>
                 </div>
-                <a
-                  class="btn-live"
-                  href="https://chajiahamza.github.io/clinic/"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="Demo: Al Shifa medical center clinic site (opens in a new tab)"
-                  ><span data-lang="ar">شوف النموذج</span><span data-lang="en">Open demo</span></a
-                >
+                <div class="demo-actions">
+                  <a
+                    class="btn-live"
+                    href="https://chajiahamza.github.io/clinic/"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Demo: Al Shifa medical center clinic site (opens in a new tab)"
+                    ><span data-lang="ar">مشاهدة النموذج</span><span data-lang="en">View demo</span></a
+                  >
+                  <a
+                    class="btn-live"
+                    href="https://chajiahamza.github.io/clinic/admin.html"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Admin panel of the Al Shifa medical center demo (opens in a new tab)"
+                    ><span data-lang="ar">لوحة التحكم</span><span data-lang="en">Admin panel</span></a
+                  >
+                </div>
               </header>
               <div class="proj-media">
                 <img
