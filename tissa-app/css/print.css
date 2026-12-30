@@ -1,0 +1,104 @@
+/* ورقة الملصقات — A4، 8 ملصقات في الصفحة */
+:root {
+  --ink: #101614;
+  --muted: #5c6b66;
+  --line: #c9d3cd;
+  --accent: #0f7b4f;
+  --accent-dark: #0b5c3b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #e9ede9;
+  color: var(--ink);
+  font-family: system-ui, "Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Kufi Arabic", Arial, sans-serif;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--accent);
+  color: #fff;
+}
+.bar-info { display: grid; }
+.bar-info strong { font-size: 17px; }
+.bar-info span { font-size: 14px; opacity: .9; }
+.bar-actions { display: flex; gap: 8px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-primary { background: #fff; color: var(--accent-dark); }
+.btn-ghost { background: rgba(255, 255, 255, .18); color: #fff; }
+
+.sheet {
+  width: 210mm;
+  max-width: 100%;
+  margin: 16px auto;
+  padding: 8mm;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 8px 30px rgba(16, 22, 20, .12);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4mm;
+}
+
+.label {
+  height: 62mm;
+  padding: 3.5mm;
+  border: 1px dashed var(--line);
+  border-radius: 3mm;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3.5mm;
+  align-items: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.label-qr { width: 33mm; height: 33mm; }
+.label-qr svg { width: 100%; height: 100%; display: block; }
+.label-body { min-width: 0; display: grid; gap: 1mm; }
+.label-name {
+  font-size: 12.5pt;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.label-price { font-size: 14pt; font-weight: 700; color: var(--accent-dark); }
+.label-code {
+  font-size: 8pt;
+  color: var(--muted);
+  direction: ltr;
+  text-align: right;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: .3px;
+}
+
+.empty, .tip { margin: 12px auto; max-width: 210mm; padding: 0 16px; color: var(--muted); font-size: 15px; text-align: center; }
+
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  .sheet { margin: 0; padding: 0; box-shadow: none; border-radius: 0; width: auto; gap: 3mm; }
+  .label { border-color: #d7ded9; }
+  @page { size: A4; margin: 8mm; }
+}

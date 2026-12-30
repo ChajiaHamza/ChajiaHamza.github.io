@@ -1,0 +1,259 @@
+/* طبقة التخزين — كل شيء يمر من هنا.
+ *
+ * اليوم: IndexedDB على هذا الجهاز فقط (بدون حساب، ويعمل بلا إنترنت).
+ * لاحقاً (قاعدة بيانات مشتركة بين عدة هواتف): نفس الدوال الست تُكتب مرة أخرى
+ * فوق REST، ويُبدَّل السطر الأخير فقط. الشكل المقترح للخادم:
+ *   GET  /products            -> Product[]
+ *   POST /products            -> Product
+ *   PATCH /products/:id       -> Product
+ *   GET  /sales               -> Sale[]
+ *   POST /sales {productId, qty} -> {sale, product}   (الخادم ينقص المخزون)
+ *   GET  /products?code=...   -> Product | 404
+ * بذلك يبقى المخزون واحداً لكل الهواتف، ويمكن للتطبيق أن يحفظ البيع محلياً
+ * ويصيفطه عند رجوع الاتصال.
+ */
+(function (global) {
+  'use strict';
+
+  var DB_NAME = 'tissa-stock';
+  var DB_VERSION = 1;
+  var dbPromise = null;
+
+  var CODE_PREFIX = 'TSA-';
+  var CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // بلا 0/O/1/I لتجنب الالتباس
+
+  function openDb() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (resolve, reject) {
+      var req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains('products')) {
+          var products = db.createObjectStore('products', { keyPath: 'id' });
+          products.createIndex('code', 'code', { unique: true });
+          products.createIndex('createdAt', 'createdAt');
+        }
+        if (!db.objectStoreNames.contains('sales')) {
+          var sales = db.createObjectStore('sales', { keyPath: 'id' });
+          sales.createIndex('at', 'at');
+          sales.createIndex('productId', 'productId');
+        }
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+      req.onblocked = function () { reject(new Error('قاعدة البيانات مشغولة في نافذة أخرى.')); };
+    });
+    return dbPromise;
+  }
+
+  function run(storeName, mode, work) {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(storeName, mode);
+        var store = tx.objectStore(storeName);
+        var out;
+        try {
+          out = work(store);
+        } catch (err) {
+          reject(err);
+          return;
+        }
+        tx.oncomplete = function () { resolve(out && out.result !== undefined ? out.result : out); };
+        tx.onerror = function () { reject(tx.error); };
+        tx.onabort = function () { reject(tx.error || new Error('أُلغيت العملية.')); };
+      });
+    });
+  }
+
+  function getAll(storeName) {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(storeName, 'readonly');
+        var req = tx.objectStore(storeName).getAll();
+        req.onsuccess = function () { resolve(req.result || []); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+
+  function uid() {
+    if (global.crypto && typeof global.crypto.randomUUID === 'function') return global.crypto.randomUUID();
+    return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function randomCode() {
+    var bytes = new Uint8Array(6);
+    if (global.crypto && global.crypto.getRandomValues) {
+      global.crypto.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    var code = '';
+    for (var j = 0; j < bytes.length; j++) code += CODE_ALPHABET[bytes[j] % CODE_ALPHABET.length];
+    return CODE_PREFIX + code;
+  }
+
+  function uniqueCode() {
+    return listProducts().then(function (products) {
+      var used = {};
+      products.forEach(function (p) { used[p.code] = true; });
+      var code = randomCode();
+      var guard = 0;
+      while (used[code] && guard++ < 50) code = randomCode();
+      return code;
+    });
+  }
+
+  function normalizeProduct(row) {
+    return {
+      id: row.id,
+      code: row.code,
+      name: row.name,
+      price: Number(row.price) || 0,
+      qty: Math.max(0, Math.round(Number(row.qty) || 0)),
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt
+    };
+  }
+
+  /* ---------- المنتجات ---------- */
+
+  function listProducts() {
+    return getAll('products').then(function (rows) {
+      return rows.map(normalizeProduct).sort(function (a, b) {
+        return String(a.createdAt) < String(b.createdAt) ? 1 : -1;
+      });
+    });
+  }
+
+  function getProduct(id) {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('products', 'readonly');
+        var req = tx.objectStore('products').get(id);
+        req.onsuccess = function () { resolve(req.result ? normalizeProduct(req.result) : null); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+
+  function findByCode(code) {
+    var wanted = String(code || '').trim().toUpperCase();
+    if (!wanted) return Promise.resolve(null);
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('products', 'readonly');
+        var req = tx.objectStore('products').index('code').get(wanted);
+        req.onsuccess = function () { resolve(req.result ? normalizeProduct(req.result) : null); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+
+  function addProduct(data) {
+    var now = new Date().toISOString();
+    return uniqueCode().then(function (code) {
+      var product = normalizeProduct({
+        id: uid(),
+        code: code,
+        name: String(data.name || '').trim(),
+        price: data.price,
+        qty: data.qty,
+        createdAt: now,
+        updatedAt: now
+      });
+      return run('products', 'readwrite', function (store) {
+        store.add(product);
+        return product;
+      });
+    });
+  }
+
+  function updateProduct(id, patch) {
+    return getProduct(id).then(function (current) {
+      if (!current) throw new Error('السلعة غير موجودة.');
+      var next = normalizeProduct({
+        id: current.id,
+        code: current.code,
+        name: patch.name !== undefined ? patch.name : current.name,
+        price: patch.price !== undefined ? patch.price : current.price,
+        qty: patch.qty !== undefined ? patch.qty : current.qty,
+        createdAt: current.createdAt,
+        updatedAt: new Date().toISOString()
+      });
+      return run('products', 'readwrite', function (store) {
+        store.put(next);
+        return next;
+      });
+    });
+  }
+
+  function deleteProduct(id) {
+    return run('products', 'readwrite', function (store) {
+      store.delete(id);
+      return true;
+    });
+  }
+
+  /* ---------- المبيعات ---------- */
+
+  function listSales() {
+    return getAll('sales').then(function (rows) {
+      return rows.sort(function (a, b) {
+        return String(a.at) < String(b.at) ? 1 : -1;
+      });
+    });
+  }
+
+  function addSale(input) {
+    return getProduct(input.productId).then(function (product) {
+      if (!product) throw new Error('السلعة غير موجودة.');
+      var qty = Math.max(1, Math.round(Number(input.qty) || 1));
+      if (product.qty < qty) {
+        throw new Error('الكمية المتوفرة ' + product.qty + ' فقط.');
+      }
+      var at = new Date().toISOString();
+      var sale = {
+        id: uid(),
+        productId: product.id,
+        code: product.code,
+        name: product.name,
+        unitPrice: product.price,
+        qty: qty,
+        total: Math.round(product.price * qty * 100) / 100,
+        at: at,
+        source: input.source === 'scan' ? 'scan' : 'manual'
+      };
+      var updated = normalizeProduct({
+        id: product.id,
+        code: product.code,
+        name: product.name,
+        price: product.price,
+        qty: product.qty - qty,
+        createdAt: product.createdAt,
+        updatedAt: at
+      });
+      return openDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(['products', 'sales'], 'readwrite');
+          tx.objectStore('sales').add(sale);
+          tx.objectStore('products').put(updated);
+          tx.oncomplete = function () { resolve({ sale: sale, product: updated }); };
+          tx.onerror = function () { reject(tx.error); };
+          tx.onabort = function () { reject(tx.error || new Error('أُلغيت العملية.')); };
+        });
+      });
+    });
+  }
+
+  global.TissaDb = {
+    listProducts: listProducts,
+    getProduct: getProduct,
+    findByCode: findByCode,
+    addProduct: addProduct,
+    updateProduct: updateProduct,
+    deleteProduct: deleteProduct,
+    listSales: listSales,
+    addSale: addSale
+  };
+})(window);

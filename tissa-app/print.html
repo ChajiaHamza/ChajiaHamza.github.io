@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ملصقات السلع — مخزون تيسا</title>
+  <meta name="theme-color" content="#0f7b4f">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+  <div class="bar no-print">
+    <div class="bar-info">
+      <strong id="sheet-title">ملصقات السلع</strong>
+      <span id="sheet-count"></span>
+    </div>
+    <div class="bar-actions">
+      <a class="btn btn-ghost" href="index.html#stock">رجوع</a>
+      <button class="btn btn-primary" id="btn-print" type="button">طباعة / PDF</button>
+    </div>
+  </div>
+
+  <main id="sheet" class="sheet"></main>
+  <p class="empty no-print" id="empty" hidden>لا توجد سلع لطباعتها. أضف سلعة أولاً من التطبيق.</p>
+  <p class="tip no-print">في نافذة الطباعة اختر «حفظ كـ PDF» أو أرسل إلى الطابعة. الورق A4، وكل ملصق ٨ في الصفحة.</p>
+
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/print.js"></script>
+</body>
+</html>
