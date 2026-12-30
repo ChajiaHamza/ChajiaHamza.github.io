@@ -366,7 +366,7 @@
       '</div>' +
       '<div class="field"><label>نبذة</label><textarea name="bio" rows="2">' + esc(d.bio) + '</textarea></div>' +
       '<div class="field"><label>وسوم (مفصولة بفاصلة)</label><input name="tags" value="' + esc((d.tags || []).join(', ')) + '"></div>' +
-      '<div class="field"><label>رابط الصورة (اختياري)</label><input name="photo" dir="ltr" value="' + esc(d.photo || '') + '" placeholder="https://..."></div>';
+      '<div class="field"><label>رابط الصورة (اختياري)</label><input name="photo" dir="ltr" value="' + esc(d.photo || '') + '" placeholder="https://..."><small class="hint">يمكنك تحويل صورتك إلى رابط <a href="https://imageurlconverter.com/" target="_blank" rel="noopener noreferrer">من هنا</a></small></div>';
     $('#modalTitle').textContent = isNew ? 'طبيب جديد' : 'تعديل بيانات الطبيب';
     openModal(function (data) {
       var item = {
