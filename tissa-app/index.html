@@ -61,12 +61,19 @@
       <h2 class="section-title">حسب السلعة</h2>
       <ul class="list" id="per-item-list"></ul>
     </section>
+    <section class="view" id="view-customers" hidden>
+      <div class="stats" id="customers-stats"></div>
+      <p class="hint">كل زبون شرا منه، شحال خلص، وشحال باقي عليه.</p>
+      <ul class="list" id="customers-list"></ul>
+      <p class="empty" id="customers-empty" hidden>لا يوجد زبناء بعد. يُسجَّل الزبون عند ربطه ببيعة من صفحة البيع.</p>
+    </section>
   </main>
 
   <nav class="tabbar">
     <button class="tab is-active" data-view="stock" type="button" aria-current="page">البضاعة</button>
     <button class="tab" data-view="sell" type="button">البيع</button>
     <button class="tab" data-view="archive" type="button">الأرشيف</button>
+    <button class="tab" data-view="customers" type="button">الزبناء</button>
   </nav>
 
   <dialog id="dlg-product" class="sheet">
@@ -99,6 +106,18 @@
         <div class="sale-name" id="sale-name"></div>
         <div class="sale-meta" id="sale-meta"></div>
       </div>
+      <div class="customer-field">
+        <label class="field-inline">
+          <span>الزبون (اختياري)</span>
+          <input id="sale-customer" list="customer-names" type="text" autocomplete="off" placeholder="بدون زبون" maxlength="60">
+          <datalist id="customer-names"></datalist>
+        </label>
+        <label class="field-inline" id="sale-phone-wrap" hidden>
+          <span>هاتف الزبون (اختياري)</span>
+          <input id="sale-customer-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="06XXXXXXXX" maxlength="20">
+        </label>
+        <p class="customer-hint" id="sale-customer-hint" hidden></p>
+      </div>
       <div class="qty-row">
         <button type="button" class="btn btn-step" id="qty-minus" aria-label="تقليل الكمية">−</button>
         <input id="sale-qty" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="الكمية المباعة">
@@ -119,6 +138,29 @@
     <div class="sheet-actions">
       <button type="button" class="btn btn-ghost" data-close>إغلاق</button>
       <button type="button" class="btn btn-primary" id="label-print-one">طباعة الملصق</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-customer" class="sheet">
+    <h2 class="sheet-title" id="customer-title">الزبون</h2>
+    <div class="customer-head">
+      <div class="customer-sub" id="customer-phone"></div>
+      <div class="customer-stats" id="customer-stats"></div>
+    </div>
+    <div class="pay-box">
+      <label class="field-inline">
+        <span>تسجيل خلاص</span>
+        <input id="payment-amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="المبلغ">
+      </label>
+      <button class="btn btn-primary" id="payment-submit" type="button">تسجيل</button>
+    </div>
+    <p class="form-error" id="payment-error" hidden></p>
+    <h3 class="mini-title">مشتريات الزبون</h3>
+    <ul class="mini-list" id="customer-sales"></ul>
+    <h3 class="mini-title">الخلاصات</h3>
+    <ul class="mini-list" id="customer-payments"></ul>
+    <div class="sheet-actions single">
+      <button type="button" class="btn btn-secondary" data-close>إغلاق</button>
     </div>
   </dialog>
 

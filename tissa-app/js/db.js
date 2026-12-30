@@ -16,7 +16,7 @@
   'use strict';
 
   var DB_NAME = 'tissa-stock';
-  var DB_VERSION = 1;
+  var DB_VERSION = 2;
   var dbPromise = null;
 
   var CODE_PREFIX = 'TSA-';
@@ -37,6 +37,17 @@
           var sales = db.createObjectStore('sales', { keyPath: 'id' });
           sales.createIndex('at', 'at');
           sales.createIndex('productId', 'productId');
+          sales.createIndex('customerId', 'customerId');
+        }
+        if (!db.objectStoreNames.contains('customers')) {
+          var customers = db.createObjectStore('customers', { keyPath: 'id' });
+          customers.createIndex('name', 'name');
+          customers.createIndex('createdAt', 'createdAt');
+        }
+        if (!db.objectStoreNames.contains('payments')) {
+          var payments = db.createObjectStore('payments', { keyPath: 'id' });
+          payments.createIndex('customerId', 'customerId');
+          payments.createIndex('at', 'at');
         }
       };
       req.onsuccess = function () { resolve(req.result); };
@@ -222,7 +233,9 @@
         qty: qty,
         total: Math.round(product.price * qty * 100) / 100,
         at: at,
-        source: input.source === 'scan' ? 'scan' : 'manual'
+        source: input.source === 'scan' ? 'scan' : 'manual',
+        customerId: input.customerId || null,
+        customerName: input.customerName || null
       };
       var updated = normalizeProduct({
         id: product.id,
@@ -246,6 +259,70 @@
     });
   }
 
+
+  /* ---------- الزبناء ---------- */
+
+  function normalizeName(value) {
+    return String(value || '').trim().replace(/\s+/g, ' ');
+  }
+
+  function listCustomers() {
+    return getAll('customers').then(function (rows) {
+      return rows.map(function (c) {
+        return { id: c.id, name: c.name, phone: c.phone || '', createdAt: c.createdAt };
+      }).sort(function (a, b) {
+        return String(a.createdAt) < String(b.createdAt) ? 1 : -1;
+      });
+    });
+  }
+
+  function findCustomerByName(name) {
+    var wanted = normalizeName(name).toLowerCase();
+    if (!wanted) return Promise.resolve(null);
+    return listCustomers().then(function (customers) {
+      for (var i = 0; i < customers.length; i++) {
+        if (customers[i].name.toLowerCase() === wanted) return customers[i];
+      }
+      return null;
+    });
+  }
+
+  function addCustomer(data) {
+    var customer = {
+      id: uid(),
+      name: normalizeName(data.name),
+      phone: String(data.phone || '').trim(),
+      createdAt: new Date().toISOString()
+    };
+    return run('customers', 'readwrite', function (store) {
+      store.add(customer);
+      return customer;
+    });
+  }
+
+  function listPayments() {
+    return getAll('payments').then(function (rows) {
+      return rows.sort(function (a, b) { return String(a.at) < String(b.at) ? 1 : -1; });
+    });
+  }
+
+  function addPayment(input) {
+    var amount = Math.round(Number(input.amount) * 100) / 100;
+    if (!isFinite(amount) || amount <= 0) {
+      return Promise.reject(new Error('اكتب المبلغ المدفوع.'));
+    }
+    var payment = {
+      id: uid(),
+      customerId: input.customerId,
+      amount: amount,
+      at: new Date().toISOString()
+    };
+    return run('payments', 'readwrite', function (store) {
+      store.add(payment);
+      return payment;
+    });
+  }
+
   global.TissaDb = {
     listProducts: listProducts,
     getProduct: getProduct,
@@ -254,6 +331,11 @@
     updateProduct: updateProduct,
     deleteProduct: deleteProduct,
     listSales: listSales,
-    addSale: addSale
+    addSale: addSale,
+    listCustomers: listCustomers,
+    findCustomerByName: findCustomerByName,
+    addCustomer: addCustomer,
+    listPayments: listPayments,
+    addPayment: addPayment
   };
 })(window);
