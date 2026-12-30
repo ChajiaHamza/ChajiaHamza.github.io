@@ -15,7 +15,8 @@
     labelProduct: null,
     photoData: null,
     openCustomerId: null,
-    openSaleId: null
+    openSaleId: null,
+    period: 'month'
   };
 
   var el = {};
@@ -160,71 +161,6 @@
     renderArchive();
     renderMoney();
     renderCustomers();
-  }
-
-  /* ---------- الفلوس ---------- */
-
-  function renderMoney() {
-    var revenue = state.sales.reduce(function (s, x) { return s + x.total; }, 0);
-    var paid = state.sales.reduce(function (s, x) { return s + (x.paid ? x.total : 0); }, 0);
-    var due = revenue - paid;
-    var profit = state.sales.reduce(function (s, x) { return s + x.profit; }, 0);
-    var cost = state.sales.reduce(function (s, x) { return s + x.unitCost * x.qty; }, 0);
-
-    el.moneyTiles.textContent = '';
-    el.moneyTiles.appendChild(tile('المبيعات (دخل)', money(revenue)));
-    el.moneyTiles.appendChild(tile('مدفوع', money(paid)));
-    el.moneyTiles.appendChild(tile('غير مدفوع', money(due), due > 0 ? 'is-warn' : ''));
-    el.moneyTiles.appendChild(tile('الربح', money(profit), profit >= 0 ? 'is-good' : 'is-warn'));
-
-    el.moneyItems.textContent = '';
-    var byProduct = {};
-    state.sales.forEach(function (s) {
-      var row = byProduct[s.productId];
-      if (!row) row = byProduct[s.productId] = { name: s.name, qty: 0, total: 0, profit: 0 };
-      row.qty += s.qty;
-      row.total += s.total;
-      row.profit += s.profit;
-    });
-    var rows = Object.keys(byProduct).map(function (k) { return byProduct[k]; })
-      .sort(function (a, b) { return b.profit - a.profit; });
-    rows.forEach(function (r) {
-      var li = node('li', 'card per-item');
-      li.appendChild(node('div', 'sell-name', r.name));
-      li.appendChild(node('div', 'pill out', 'خرج ' + fmtNum(r.qty)));
-      li.appendChild(node('div', 'pill left' + (r.profit >= 0 ? '' : ' zero'), 'ربح ' + fmtNum(r.profit)));
-      el.moneyItems.appendChild(li);
-    });
-    el.moneyEmpty.hidden = state.sales.length > 0;
-
-    el.moneySales.textContent = '';
-    state.sales.slice(0, 12).forEach(function (s) {
-      var li = node('li', 'card sale');
-      li.appendChild(node('div', 'sale-name', s.name));
-      li.appendChild(node('div', 'sale-amount', money(s.total)));
-      var sub = fmtNum(s.qty) + ' × ' + money(s.unitPrice) + ' · ربح ' + money(s.profit);
-      if (!s.paid) sub += ' · غير مدفوع';
-      li.appendChild(node('div', 'sale-sub' + (s.paid ? '' : ' is-unpaid'), sub));
-      li.appendChild(node('div', 'sale-time', fmtTime(s.at)));
-      el.moneySales.appendChild(li);
-    });
-  }
-
-  function customerTotals() {
-    var map = {};
-    state.customers.forEach(function (c) {
-      map[c.id] = { total: 0, count: 0, paid: 0, unpaid: 0, last: null };
-    });
-    state.sales.forEach(function (s) {
-      var t = s.customerId ? map[s.customerId] : null;
-      if (!t) return;
-      t.total += s.total;
-      t.count += 1;
-      if (s.paid) t.paid += s.total;
-      else t.unpaid += s.total;
-      if (!t.last || String(s.at) > String(t.last)) t.last = s.at;
-    });
-    return map;
   }
 
   /* ---------- البضاعة ---------- */
@@ -389,6 +325,146 @@
       li.appendChild(node('div', 'pill left' + (r.left <= 0 ? ' zero' : ''), 'باقي ' + fmtNum(r.left)));
       el.perItemList.appendChild(li);
     });
+  }
+
+  /* ---------- الفلوس ---------- */
+
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليو', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'];
+
+  function periodRange(period) {
+    var now = new Date();
+    var start;
+    var end;
+    var days;
+    if (period === 'prev') {
+      start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      end = new Date(now.getFullYear(), now.getMonth(), 1);
+      days = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
+    } else if (period === 'month') {
+      start = new Date(now.getFullYear(), now.getMonth(), 1);
+      end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    } else {
+      end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      start = new Date(end.getTime() - 30 * 86400000);
+      days = 30;
+    }
+    return { start: start, end: end, days: days };
+  }
+
+  function salesInPeriod(range) {
+    return state.sales.filter(function (s) {
+      var t = new Date(s.at);
+      return t >= range.start && t < range.end;
+    });
+  }
+
+  function renderMoney() {
+    var range = periodRange(state.period);
+    var sales = salesInPeriod(range);
+
+    var revenue = sales.reduce(function (a, x) { return a + x.total; }, 0);
+    var paid = sales.reduce(function (a, x) { return a + (x.paid ? x.total : 0); }, 0);
+    var due = revenue - paid;
+    var profit = sales.reduce(function (a, x) { return a + x.profit; }, 0);
+
+    el.moneyTiles.textContent = '';
+    el.moneyTiles.appendChild(tile('الدخل', money(revenue)));
+    el.moneyTiles.appendChild(tile('الربح', money(profit), profit >= 0 ? 'is-good' : 'is-warn'));
+    el.moneyTiles.appendChild(tile('غير مدفوع', money(due), due > 0 ? 'is-warn' : ''));
+    el.moneyTiles.appendChild(tile('عدد المبيعات', fmtNum(sales.length)));
+
+    // daily income bars
+    var perDay = [];
+    for (var i = 0; i < range.days; i++) perDay.push(0);
+    sales.forEach(function (s) {
+      var t = new Date(s.at);
+      var idx = Math.floor((t - range.start) / 86400000);
+      if (idx >= 0 && idx < perDay.length) perDay[idx] += s.total;
+    });
+    var max = Math.max.apply(null, perDay.concat([1]));
+
+    el.moneyChart.textContent = '';
+    perDay.forEach(function (v, idx) {
+      var bar = node('div', 'bar');
+      var fill = node('div', 'bar-fill' + (v > 0 ? '' : ' is-empty'));
+      fill.style.height = Math.max(2, Math.round((v / max) * 100)) + '%';
+      if (v > 0) fill.title = fmtDate(new Date(range.start.getTime() + idx * 86400000)) + ' · ' + money(v);
+      bar.appendChild(fill);
+      el.moneyChart.appendChild(bar);
+    });
+
+    el.moneyAxis.textContent = '';
+    el.moneyAxis.appendChild(node('span', null, '1 ' + MONTHS[range.start.getMonth()]));
+    el.moneyAxis.appendChild(node('span', null, String(Math.ceil(range.days / 2))));
+    el.moneyAxis.appendChild(node('span', null, range.days + ' ' + MONTHS[(range.start.getMonth() + (range.days > 20 ? 0 : 1)) % 12]));
+
+    var best = 0;
+    perDay.forEach(function (v) { if (v > best) best = v; });
+    el.moneyChartNote.textContent = best > 0 ? 'أعلى يوم: ' + money(best) : 'لا مبيعات في هذه الفترة.';
+
+    var byProduct = {};
+    sales.forEach(function (s) {
+      var row = byProduct[s.productId];
+      if (!row) row = byProduct[s.productId] = { name: s.name, qty: 0, total: 0, profit: 0 };
+      row.qty += s.qty;
+      row.total += s.total;
+      row.profit += s.profit;
+    });
+    var rows = Object.keys(byProduct).map(function (k) { return byProduct[k]; })
+      .sort(function (a, b) { return b.profit - a.profit; }).slice(0, 4);
+
+    el.moneyItems.textContent = '';
+    rows.forEach(function (r) {
+      var li = node('li', 'card per-item');
+      li.appendChild(node('div', 'sell-name', r.name));
+      li.appendChild(node('div', 'pill out', 'خرج ' + fmtNum(r.qty)));
+      li.appendChild(node('div', 'pill left' + (r.profit >= 0 ? '' : ' zero'), 'ربح ' + fmtNum(r.profit)));
+      el.moneyItems.appendChild(li);
+    });
+    el.moneyEmpty.hidden = rows.length > 0;
+
+    el.moneySales.textContent = '';
+    sales.slice(0, 6).forEach(function (s) {
+      var li = node('li', 'card sale');
+      li.appendChild(node('div', 'sale-name', s.name));
+      li.appendChild(node('div', 'sale-amount', money(s.total)));
+      var sub = fmtNum(s.qty) + ' × ' + money(s.unitPrice) + ' · ربح ' + money(s.profit);
+      if (s.customerName) sub += ' · ' + s.customerName;
+      if (!s.paid) sub += ' · غير مدفوع';
+      li.appendChild(node('div', 'sale-sub' + (s.paid ? '' : ' is-unpaid'), sub));
+      li.appendChild(node('div', 'sale-time', fmtTime(s.at)));
+      el.moneySales.appendChild(li);
+    });
+  }
+
+  /* ---------- بيانات تجريبية ---------- */
+
+  var SEED_FLAG = 'tissa-seeded-v1';
+
+  function seedIfEmpty() {
+    var seeded = false;
+    try { seeded = localStorage.getItem(SEED_FLAG) === '1'; } catch (e) {}
+    if (seeded) return Promise.resolve(false);
+    if (!window.TISSA_SEED || !window.TISSA_SEED.products || !window.TISSA_SEED.products.length) {
+      return Promise.resolve(false);
+    }
+    return db.listProducts().then(function (products) {
+      if (products.length) {
+        try { localStorage.setItem(SEED_FLAG, '1'); } catch (e) {}
+        return false;
+      }
+      var chain = Promise.resolve();
+      window.TISSA_SEED.products.forEach(function (p) {
+        chain = chain.then(function () {
+          return db.addProduct({ name: p.name, price: p.price, cost: p.cost, qty: p.qty, photo: p.photo });
+        });
+      });
+      return chain.then(function () {
+        try { localStorage.setItem(SEED_FLAG, '1'); } catch (e) {}
+        return true;
+      });
+    }).catch(function () { return false; });
   }
 
   /* ---------- الزبناء ---------- */
@@ -861,6 +937,15 @@
     });
 
     el.btnSettings.addEventListener('click', function () { el.dlgSettings.showModal(); });
+    Array.prototype.forEach.call(document.querySelectorAll('.period-btn'), function (btn) {
+      btn.addEventListener('click', function () {
+        state.period = btn.dataset.period;
+        Array.prototype.forEach.call(document.querySelectorAll('.period-btn'), function (b) {
+          b.classList.toggle('is-active', b === btn);
+        });
+        renderMoney();
+      });
+    });
     el.btnAdd.addEventListener('click', function () { openProductDialog(null); });
     el.btnPrintAll.addEventListener('click', function () {
       if (!state.products.length) { toast('أضف سلعة أولاً.'); return; }
@@ -960,7 +1045,7 @@
     } else if (hash === 'customer') {
       setView('customers');
     } else {
-      setView('stock');
+      setView('money');
     }
     if (hash === 'scan') {
       setView('sell');
@@ -1032,6 +1117,9 @@
       moneyItems: $('money-items'),
       moneyEmpty: $('money-empty'),
       moneySales: $('money-sales'),
+      moneyChart: $('money-chart'),
+      moneyAxis: $('money-axis'),
+      moneyChartNote: $('money-chart-note'),
       saleProfit: $('sale-profit'),
       fQty: $('f-qty'),
       productError: $('product-error'),
@@ -1071,7 +1159,11 @@
 
     wire();
     routeFromHash();
-    refresh();
+    seedIfEmpty().then(function (didSeed) {
+      return refresh().then(function () {
+        if (didSeed) toast('ست سلع تجريبية جاهزة للتجربة');
+      });
+    });
     registerServiceWorker();
   }
 
