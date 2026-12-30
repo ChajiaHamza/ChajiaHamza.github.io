@@ -52,12 +52,19 @@
   function init() {
     var params = new URLSearchParams(location.search);
     var only = params.get('code');
+    var copies = Math.max(1, Math.min(30, Math.round(Number(params.get('copies')) || 1)));
     var sheet = document.getElementById('sheet');
     var count = document.getElementById('sheet-count');
     var empty = document.getElementById('empty');
     var printBtn = document.getElementById('btn-print');
 
-    printBtn.addEventListener('click', function () { window.print(); });
+    var rendered = [];
+    printBtn.addEventListener('click', function () {
+      var mark = window.TissaDb && window.TissaDb.markLabelsPrinted
+        ? window.TissaDb.markLabelsPrinted(rendered)
+        : Promise.resolve();
+      mark.catch(function () {}).then(function () { window.print(); });
+    });
 
     window.TissaDb.listProducts().then(function (products) {
       var items = products;
@@ -71,9 +78,14 @@
         printBtn.disabled = true;
         return;
       }
-      items.forEach(function (p) { sheet.appendChild(label(p)); });
-      var pages = Math.ceil(items.length / 8);
-      count.textContent = items.length + ' ملصق · ' + pages + (pages === 1 ? ' صفحة' : ' صفحات');
+      items.forEach(function (p) {
+        var times = only ? copies : 1;
+        for (var i = 0; i < times; i++) sheet.appendChild(label(p));
+        rendered.push({ id: p.id });
+      });
+      var totalLabels = only ? items.length * copies : items.length;
+      var pages = Math.ceil(totalLabels / 8);
+      count.textContent = totalLabels + ' ملصق · ' + pages + (pages === 1 ? ' صفحة' : ' صفحات');
     }).catch(function () {
       empty.hidden = false;
       empty.textContent = 'تعذّر قراءة المخزون على هذا الجهاز.';

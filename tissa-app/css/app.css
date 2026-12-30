@@ -28,7 +28,7 @@ body {
   font-family: system-ui, "Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Kufi Arabic", Arial, sans-serif;
   font-size: 17px;
   line-height: 1.55;
-  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -594,3 +594,53 @@ dialog.sheet::backdrop { background: rgba(9, 20, 16, .45); }
 .bar-fill.is-empty { background: #e3e9e5; }
 .chart-axis { display: flex; justify-content: space-between; margin-top: 6px; color: var(--muted); font-size: 12px; }
 .chart-note { margin: 6px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+
+/* ---------- نموذج مضغوط + تحذيرات ---------- */
+.photo-field .photo-pick { min-height: 54px; padding: 8px; font-size: 14px; }
+.photo-pick img { max-height: 88px; }
+.field { margin-bottom: 10px; }
+.field input, .field-inline input, .field-inline select { min-height: 50px; }
+.sheet-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--card);
+  padding-top: 10px;
+  margin-top: 10px;
+  box-shadow: 0 -10px 14px -12px rgba(16, 22, 20, .35);
+}
+.field-inline select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfcfb;
+  font-size: 16px;
+  color: var(--ink);
+}
+.warn-line {
+  margin: -2px 0 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 14px;
+  font-weight: 600;
+}
+.due-line {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--amber);
+}
+.btn-warn { background: var(--amber-soft); color: var(--amber); }
+.stock-alert {
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--amber-soft);
+  border: 1px solid #f0dcbd;
+  color: var(--amber);
+  font-size: 14px;
+}
+.stock-alert[hidden] { display: none; }

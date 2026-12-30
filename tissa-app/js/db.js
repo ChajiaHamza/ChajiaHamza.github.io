@@ -87,6 +87,43 @@
     });
   }
 
+  var DEVICE_KEY = 'tissa-device';
+
+  function deviceId() {
+    var id = null;
+    try { id = global.localStorage.getItem(DEVICE_KEY); } catch (e) {}
+    if (!id) {
+      var rnd = '';
+      var chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+      for (var i = 0; i < 4; i++) rnd += chars[Math.floor(Math.random() * chars.length)];
+      id = 'H-' + rnd;
+      try { global.localStorage.setItem(DEVICE_KEY, id); } catch (e) {}
+    }
+    return id;
+  }
+
+  function markLabelsPrinted(items) {
+    return listProducts().then(function (products) {
+      var byId = {};
+      products.forEach(function (p) { byId[p.id] = p; });
+      var chain = Promise.resolve();
+      (items || []).forEach(function (item) {
+        chain = chain.then(function () {
+          var p = byId[item.id];
+          if (!p) return null;
+          var next = normalizeProduct({
+            id: p.id, code: p.code, name: p.name, price: p.price, cost: p.cost,
+            photo: p.photo, lowAt: p.lowAt, qty: p.qty,
+            labelPrice: p.price,
+            createdAt: p.createdAt, updatedAt: new Date().toISOString()
+          });
+          return run('products', 'readwrite', function (store) { store.put(next); return next; });
+        });
+      });
+      return chain;
+    });
+  }
+
   function uid() {
     if (global.crypto && typeof global.crypto.randomUUID === 'function') return global.crypto.randomUUID();
     return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
@@ -123,6 +160,8 @@
       price: Number(row.price) || 0,
       cost: Number(row.cost) || 0,
       photo: row.photo || null,
+      lowAt: row.lowAt === undefined || row.lowAt === null ? 3 : Math.max(0, Math.round(Number(row.lowAt) || 0)),
+      labelPrice: row.labelPrice === undefined ? null : row.labelPrice,
       qty: Math.max(0, Math.round(Number(row.qty) || 0)),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt
@@ -173,6 +212,8 @@
         price: data.price,
         cost: data.cost,
         photo: data.photo || null,
+        lowAt: data.lowAt,
+        labelPrice: null,
         qty: data.qty,
         createdAt: now,
         updatedAt: now
@@ -194,6 +235,8 @@
         price: patch.price !== undefined ? patch.price : current.price,
         cost: patch.cost !== undefined ? patch.cost : current.cost,
         photo: patch.photo !== undefined ? patch.photo : current.photo,
+        lowAt: patch.lowAt !== undefined ? patch.lowAt : current.lowAt,
+        labelPrice: patch.labelPrice !== undefined ? patch.labelPrice : current.labelPrice,
         qty: patch.qty !== undefined ? patch.qty : current.qty,
         createdAt: current.createdAt,
         updatedAt: new Date().toISOString()
@@ -229,9 +272,14 @@
       source: row.source === 'scan' ? 'scan' : 'manual',
       customerId: row.customerId || null,
       customerName: row.customerName || null,
-      paid: row.paid !== false,
-      paidAt: row.paidAt || null
+      paidAmount: row.paidAmount !== undefined && row.paidAmount !== null
+        ? Number(row.paidAmount)
+        : (row.paid === false ? 0 : Number(row.total) || 0),
+      deviceId: row.deviceId || null
     };
+    sale.paid = sale.paidAmount >= sale.total - 0.005;
+    sale.remaining = Math.max(0, Math.round((sale.total - sale.paidAmount) * 100) / 100);
+    sale.paidAt = row.paidAt || null;
     return sale;
   }
 
@@ -252,7 +300,7 @@
         req.onsuccess = function () {
           var sale = req.result;
           if (!sale) { reject(new Error('البيعة غير موجودة.')); return; }
-          sale.paid = !!paid;
+          sale.paidAmount = paid ? sale.total : 0;
           sale.paidAt = paid ? new Date().toISOString() : null;
           store.put(sale);
         };
@@ -301,8 +349,9 @@
         source: input.source === 'scan' ? 'scan' : 'manual',
         customerId: input.customerId || null,
         customerName: input.customerName || null,
-        paid: input.paid !== false,
-        paidAt: input.paid !== false ? at : null
+        paidAmount: Math.max(0, Math.min(product.price * qty, Number(input.paidAmount !== undefined ? input.paidAmount : product.price * qty))),
+        deviceId: deviceId(),
+        paidAt: null
       };
       var updated = normalizeProduct({
         id: product.id,
@@ -311,6 +360,8 @@
         price: product.price,
         cost: product.cost,
         photo: product.photo,
+        lowAt: product.lowAt,
+        labelPrice: product.labelPrice,
         qty: product.qty - qty,
         createdAt: product.createdAt,
         updatedAt: at
@@ -407,6 +458,8 @@
     listPayments: listPayments,
     addPayment: addPayment,
     setSalePaid: setSalePaid,
+    markLabelsPrinted: markLabelsPrinted,
+    deviceId: deviceId,
     updateCustomer: updateCustomer
   };
 })(window);

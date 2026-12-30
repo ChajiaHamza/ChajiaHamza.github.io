@@ -70,13 +70,13 @@
     </section>
     <section class="view" id="view-money" hidden>
       <div class="period" id="money-period">
+        <button class="period-btn" data-period="today" type="button">اليوم</button>
         <button class="period-btn is-active" data-period="month" type="button">هذا الشهر</button>
-        <button class="period-btn" data-period="prev" type="button">الشهر الماضي</button>
-        <button class="period-btn" data-period="all" type="button">آخر 30 يوماً</button>
+        <button class="period-btn" data-period="all" type="button">الكل</button>
       </div>
       <div class="cust-tiles" id="money-tiles"></div>
-      <h3 class="section-title">الدخل حسب اليوم</h3>
-      <div class="chart-wrap">
+      <h3 class="section-title" id="money-chart-title">الدخل حسب اليوم</h3>
+      <div class="chart-wrap" id="money-chart-wrap">
         <div class="chart" id="money-chart"></div>
         <div class="chart-axis" id="money-axis"></div>
         <p class="chart-note" id="money-chart-note"></p>
@@ -179,6 +179,11 @@
         <span>الكمية في المخزون</span>
         <input id="f-qty" type="number" inputmode="numeric" min="0" step="1" required>
       </label>
+      <label class="field">
+        <span>التنبيه عند بقاء (الكمية)</span>
+        <input id="f-low" type="number" inputmode="numeric" min="0" step="1" value="3" required>
+      </label>
+      <p class="warn-line" id="price-warn" hidden>ثمن البيع أقل من ثمن الشراء: كل بيعة فيها خسارة.</p>
       <p class="form-error" id="product-error" hidden></p>
       <div class="sheet-actions">
         <button type="button" class="btn btn-ghost" data-close>إلغاء</button>
@@ -199,6 +204,12 @@
       </div>
       <div class="customer-field">
         <label class="field-inline">
+          <span>زبون مسجّل</span>
+          <select id="sale-customer-select">
+            <option value="">بدون زبون</option>
+          </select>
+        </label>
+        <label class="field-inline">
           <span>الزبون (اختياري)</span>
           <input id="sale-customer" list="customer-names" type="text" autocomplete="off" placeholder="بدون زبون" maxlength="60">
           <datalist id="customer-names"></datalist>
@@ -218,8 +229,13 @@
         <input type="checkbox" id="sale-unpaid">
         <span>بيع بالكريدي (باقي عليه)</span>
       </label>
+      <label class="field-inline" id="sale-paid-wrap" hidden>
+        <span>دفع الآن (د.م.)</span>
+        <input id="sale-paid-now" type="number" inputmode="decimal" min="0" step="0.01" value="0">
+      </label>
       <div class="sale-total">المجموع: <strong id="sale-total">0</strong></div>
       <p class="profit-line" id="sale-profit"></p>
+      <p class="due-line" id="sale-due" hidden></p>
       <p class="form-error" id="sale-error" hidden></p>
       <div class="sheet-actions">
         <button type="button" class="btn btn-ghost" data-close>إلغاء</button>
@@ -231,6 +247,10 @@
   <dialog id="dlg-label" class="sheet">
     <h2 class="sheet-title">ملصق السلعة</h2>
     <div class="label-preview" id="label-preview"></div>
+    <label class="field-inline">
+      <span>عدد النسخ</span>
+      <input id="label-copies" type="number" inputmode="numeric" min="1" max="30" step="1" value="1">
+    </label>
     <div class="sheet-actions">
       <button type="button" class="btn btn-ghost" data-close>إغلاق</button>
       <button type="button" class="btn btn-primary" id="label-print-one">طباعة الملصق</button>
