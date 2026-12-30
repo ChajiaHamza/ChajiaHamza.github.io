@@ -122,6 +122,7 @@
       name: row.name,
       price: Number(row.price) || 0,
       cost: Number(row.cost) || 0,
+      photo: row.photo || null,
       qty: Math.max(0, Math.round(Number(row.qty) || 0)),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt
@@ -171,6 +172,7 @@
         name: String(data.name || '').trim(),
         price: data.price,
         cost: data.cost,
+        photo: data.photo || null,
         qty: data.qty,
         createdAt: now,
         updatedAt: now
@@ -191,6 +193,7 @@
         name: patch.name !== undefined ? patch.name : current.name,
         price: patch.price !== undefined ? patch.price : current.price,
         cost: patch.cost !== undefined ? patch.cost : current.cost,
+        photo: patch.photo !== undefined ? patch.photo : current.photo,
         qty: patch.qty !== undefined ? patch.qty : current.qty,
         createdAt: current.createdAt,
         updatedAt: new Date().toISOString()
@@ -307,6 +310,7 @@
         name: product.name,
         price: product.price,
         cost: product.cost,
+        photo: product.photo,
         qty: product.qty - qty,
         createdAt: product.createdAt,
         updatedAt: at

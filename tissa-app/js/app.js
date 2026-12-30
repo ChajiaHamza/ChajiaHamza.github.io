@@ -13,6 +13,7 @@
     editingId: null,
     sale: null,
     labelProduct: null,
+    photoData: null,
     openCustomerId: null,
     openSaleId: null
   };
@@ -85,6 +86,45 @@
     el.toast.hidden = false;
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.toast.hidden = true; }, 3400);
+  }
+
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var max = 600;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var cw = Math.max(1, Math.round(img.width * scale));
+        var ch = Math.max(1, Math.round(img.height * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, 0, 0, cw, ch);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('تعذّر قراءة الصورة.'));
+      };
+      img.src = url;
+    });
+  }
+
+  function showPhotoPreview(data) {
+    if (data) {
+      el.photoPreview.src = data;
+      el.photoPreview.hidden = false;
+      el.photoPickLabel.textContent = 'تغيير الصورة';
+    } else {
+      el.photoPreview.removeAttribute('src');
+      el.photoPreview.hidden = true;
+      el.photoPickLabel.textContent = 'التقاط صورة أو اختيارها من المعرض';
+    }
   }
 
   function qrSvg(text, cellSize) {
@@ -242,6 +282,13 @@
   function productCard(p) {
     var li = node('li', 'card product');
     var main = node('div');
+    if (p.photo) {
+      var thumb = document.createElement('img');
+      thumb.className = 'product-thumb';
+      thumb.src = p.photo;
+      thumb.alt = '';
+      main.appendChild(thumb);
+    }
     main.appendChild(node('div', 'product-name', p.name));
     var meta = node('div', 'product-meta');
     meta.appendChild(node('span', 'price', 'بيع ' + money(p.price)));
@@ -554,6 +601,9 @@
     el.fName.value = product ? product.name : '';
     el.fPrice.value = product ? String(product.price) : '';
     el.fCost.value = product ? String(product.cost) : '';
+    state.photoData = product && product.photo ? product.photo : null;
+    showPhotoPreview(state.photoData);
+    el.fPhoto.value = '';
     el.fQty.value = product ? String(product.qty) : '';
     el.productError.hidden = true;
     el.dlgProduct.showModal();
@@ -573,8 +623,8 @@
 
     var wasEditing = !!state.editingId;
     var action = wasEditing
-      ? db.updateProduct(state.editingId, { name: name, price: price, cost: cost, qty: Math.round(qty) })
-      : db.addProduct({ name: name, price: price, cost: cost, qty: Math.round(qty) });
+      ? db.updateProduct(state.editingId, { name: name, price: price, cost: cost, qty: Math.round(qty), photo: state.photoData })
+      : db.addProduct({ name: name, price: price, cost: cost, qty: Math.round(qty), photo: state.photoData });
 
     action.then(function (product) {
       el.dlgProduct.close();
@@ -638,6 +688,13 @@
     state.sale = { product: product, qty: 1, source: source || 'manual' };
     el.saleName.textContent = product.name;
     el.saleMeta.textContent = money(product.price) + ' · المتوفر ' + fmtNum(product.qty);
+    if (product.photo) {
+      el.salePhoto.src = product.photo;
+      el.salePhoto.hidden = false;
+    } else {
+      el.salePhoto.removeAttribute('src');
+      el.salePhoto.hidden = true;
+    }
     el.saleQty.value = '1';
     el.saleQty.max = String(product.qty);
     el.saleError.hidden = true;
@@ -844,6 +901,16 @@
     el.saleQty.addEventListener('change', updateSaleTotal);
     el.qtyMinus.addEventListener('click', function () { stepQty(-1); });
     el.qtyPlus.addEventListener('click', function () { stepQty(1); });
+    el.fPhoto.addEventListener('change', function () {
+      var file = el.fPhoto.files && el.fPhoto.files[0];
+      if (!file) return;
+      compressImage(file).then(function (data) {
+        state.photoData = data;
+        showPhotoPreview(data);
+      }).catch(function (err) {
+        showProductError(err && err.message ? err.message : 'تعذّر تحميل الصورة.');
+      });
+    });
     el.saleCustomer.addEventListener('input', updateCustomerField);
     el.saleCustomer.addEventListener('change', updateCustomerField);
     el.labelPrintOne.addEventListener('click', function () {
@@ -957,6 +1024,10 @@
       fName: $('f-name'),
       fPrice: $('f-price'),
       fCost: $('f-cost'),
+      fPhoto: $('f-photo'),
+      photoPreview: $('photo-preview'),
+      photoPickLabel: $('photo-pick-label'),
+      salePhoto: $('sale-photo'),
       moneyTiles: $('money-tiles'),
       moneyItems: $('money-items'),
       moneyEmpty: $('money-empty'),

@@ -156,6 +156,14 @@
         <span>ثمن البيع (د.م.)</span>
         <input id="f-price" type="number" inputmode="decimal" min="0" step="0.01" required>
       </label>
+      <label class="field photo-field">
+        <span>صورة السلعة (اختياري)</span>
+        <input id="f-photo" type="file" accept="image/*" hidden>
+        <span class="photo-pick" id="photo-pick">
+          <img id="photo-preview" alt="" hidden>
+          <span id="photo-pick-label">التقاط صورة أو اختيارها من المعرض</span>
+        </span>
+      </label>
       <label class="field">
         <span>الكمية في المخزون</span>
         <input id="f-qty" type="number" inputmode="numeric" min="0" step="1" required>
@@ -172,8 +180,11 @@
     <form id="form-sale" novalidate>
       <h2 class="sheet-title">تأكيد البيع</h2>
       <div class="sale-head">
-        <div class="sale-name" id="sale-name"></div>
-        <div class="sale-meta" id="sale-meta"></div>
+        <img class="sale-photo" id="sale-photo" alt="" hidden>
+        <div class="sale-head-text">
+          <div class="sale-name" id="sale-name"></div>
+          <div class="sale-meta" id="sale-meta"></div>
+        </div>
       </div>
       <div class="customer-field">
         <label class="field-inline">
