@@ -13,7 +13,8 @@
     editingId: null,
     sale: null,
     labelProduct: null,
-    openCustomerId: null
+    openCustomerId: null,
+    openSaleId: null
   };
 
   var el = {};
@@ -46,20 +47,37 @@
 
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
 
+  function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
   function fmtTime(iso) {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '';
     var now = new Date();
     var hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-    var day = function (x) { return x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate(); };
-    if (day(d) === day(now)) return 'اليوم ' + hm;
-    var yesterday = new Date(now.getTime() - 86400000);
-    if (day(d) === day(yesterday)) return 'أمس ' + hm;
-    return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() + ' · ' + hm;
+    if (sameDay(d, now)) return 'اليوم ' + hm;
+    if (sameDay(d, new Date(now.getTime() - 86400000))) return 'أمس ' + hm;
+    return fmtDate(iso) + ' · ' + hm;
+  }
+
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
   }
 
   function normalizeName(value) {
     return String(value || '').trim().replace(/\s+/g, ' ');
+  }
+
+  function waNumber(phone) {
+    var digits = String(phone || '').replace(/[^\d]/g, '');
+    if (!digits) return '';
+    if (digits.indexOf('212') === 0) return digits;
+    if (digits.charAt(0) === '0') return '212' + digits.slice(1);
+    if (digits.length === 9) return '212' + digits;
+    return digits;
   }
 
   function toast(message) {
@@ -90,7 +108,7 @@
       state.customers = res[2];
       state.payments = res[3];
       renderAll();
-      if (state.openCustomerId && el.dlgCustomer.open) fillCustomerDialog(state.openCustomerId);
+      if (state.view === 'customer' && state.openCustomerId) renderCustomerPage();
     }).catch(function (err) {
       toast('تعذّر تحميل البيانات: ' + (err && err.message ? err.message : 'خطأ غير معروف'));
     });
@@ -100,22 +118,71 @@
     renderStock();
     renderSell();
     renderArchive();
+    renderMoney();
     renderCustomers();
+  }
+
+  /* ---------- الفلوس ---------- */
+
+  function renderMoney() {
+    var revenue = state.sales.reduce(function (s, x) { return s + x.total; }, 0);
+    var paid = state.sales.reduce(function (s, x) { return s + (x.paid ? x.total : 0); }, 0);
+    var due = revenue - paid;
+    var profit = state.sales.reduce(function (s, x) { return s + x.profit; }, 0);
+    var cost = state.sales.reduce(function (s, x) { return s + x.unitCost * x.qty; }, 0);
+
+    el.moneyTiles.textContent = '';
+    el.moneyTiles.appendChild(tile('المبيعات (دخل)', money(revenue)));
+    el.moneyTiles.appendChild(tile('مدفوع', money(paid)));
+    el.moneyTiles.appendChild(tile('غير مدفوع', money(due), due > 0 ? 'is-warn' : ''));
+    el.moneyTiles.appendChild(tile('الربح', money(profit), profit >= 0 ? 'is-good' : 'is-warn'));
+
+    el.moneyItems.textContent = '';
+    var byProduct = {};
+    state.sales.forEach(function (s) {
+      var row = byProduct[s.productId];
+      if (!row) row = byProduct[s.productId] = { name: s.name, qty: 0, total: 0, profit: 0 };
+      row.qty += s.qty;
+      row.total += s.total;
+      row.profit += s.profit;
+    });
+    var rows = Object.keys(byProduct).map(function (k) { return byProduct[k]; })
+      .sort(function (a, b) { return b.profit - a.profit; });
+    rows.forEach(function (r) {
+      var li = node('li', 'card per-item');
+      li.appendChild(node('div', 'sell-name', r.name));
+      li.appendChild(node('div', 'pill out', 'خرج ' + fmtNum(r.qty)));
+      li.appendChild(node('div', 'pill left' + (r.profit >= 0 ? '' : ' zero'), 'ربح ' + fmtNum(r.profit)));
+      el.moneyItems.appendChild(li);
+    });
+    el.moneyEmpty.hidden = state.sales.length > 0;
+
+    el.moneySales.textContent = '';
+    state.sales.slice(0, 12).forEach(function (s) {
+      var li = node('li', 'card sale');
+      li.appendChild(node('div', 'sale-name', s.name));
+      li.appendChild(node('div', 'sale-amount', money(s.total)));
+      var sub = fmtNum(s.qty) + ' × ' + money(s.unitPrice) + ' · ربح ' + money(s.profit);
+      if (!s.paid) sub += ' · غير مدفوع';
+      li.appendChild(node('div', 'sale-sub' + (s.paid ? '' : ' is-unpaid'), sub));
+      li.appendChild(node('div', 'sale-time', fmtTime(s.at)));
+      el.moneySales.appendChild(li);
+    });
   }
 
   function customerTotals() {
     var map = {};
     state.customers.forEach(function (c) {
-      map[c.id] = { total: 0, count: 0, paid: 0 };
+      map[c.id] = { total: 0, count: 0, paid: 0, unpaid: 0, last: null };
     });
     state.sales.forEach(function (s) {
-      if (s.customerId && map[s.customerId]) {
-        map[s.customerId].total += s.total;
-        map[s.customerId].count += 1;
-      }
-    });
-    state.payments.forEach(function (p) {
-      if (map[p.customerId]) map[p.customerId].paid += p.amount;
+      var t = s.customerId ? map[s.customerId] : null;
+      if (!t) return;
+      t.total += s.total;
+      t.count += 1;
+      if (s.paid) t.paid += s.total;
+      else t.unpaid += s.total;
+      if (!t.last || String(s.at) > String(t.last)) t.last = s.at;
     });
     return map;
   }
@@ -177,7 +244,8 @@
     var main = node('div');
     main.appendChild(node('div', 'product-name', p.name));
     var meta = node('div', 'product-meta');
-    meta.appendChild(node('span', 'price', money(p.price)));
+    meta.appendChild(node('span', 'price', 'بيع ' + money(p.price)));
+    meta.appendChild(node('span', 'price is-cost', 'شراء ' + money(p.cost)));
     meta.appendChild(node('span', 'code', p.code));
     main.appendChild(meta);
     li.appendChild(main);
@@ -230,12 +298,12 @@
 
   function renderArchive() {
     var total = state.sales.reduce(function (s, x) { return s + x.total; }, 0);
-    var pieces = state.sales.reduce(function (s, x) { return s + x.qty; }, 0);
+    var unpaid = state.sales.reduce(function (s, x) { return s + (x.paid ? 0 : x.total); }, 0);
 
     el.archiveStats.textContent = '';
     el.archiveStats.appendChild(stat('مجموع المبيعات (د.م.)', fmtNum(total)));
+    el.archiveStats.appendChild(stat('غير مدفوع (د.م.)', fmtNum(unpaid)));
     el.archiveStats.appendChild(stat('عدد المبيعات', fmtNum(state.sales.length)));
-    el.archiveStats.appendChild(stat('القطع المباعة', fmtNum(pieces)));
 
     el.salesList.textContent = '';
     state.sales.forEach(function (s) {
@@ -244,7 +312,8 @@
       li.appendChild(node('div', 'sale-amount', money(s.total)));
       var sub = fmtNum(s.qty) + ' × ' + money(s.unitPrice) + (s.source === 'scan' ? ' · بالمسح' : ' · يدوياً');
       if (s.customerName) sub += ' · ' + s.customerName;
-      li.appendChild(node('div', 'sale-sub', sub));
+      if (!s.paid) sub += ' · غير مدفوع';
+      li.appendChild(node('div', 'sale-sub' + (s.paid ? '' : ' is-unpaid'), sub));
       li.appendChild(node('div', 'sale-time', fmtTime(s.at)));
       el.salesList.appendChild(li);
     });
@@ -277,6 +346,11 @@
 
   /* ---------- الزبناء ---------- */
 
+  function avatar(name) {
+    var letter = normalizeName(name).charAt(0) || '؟';
+    return node('div', 'avatar', letter);
+  }
+
   function renderCustomers() {
     var totals = customerTotals();
     var bought = 0;
@@ -284,7 +358,7 @@
     state.customers.forEach(function (c) {
       var t = totals[c.id];
       bought += t.total;
-      owed += Math.max(0, t.total - t.paid);
+      owed += t.unpaid;
     });
 
     el.customersStats.textContent = '';
@@ -294,97 +368,161 @@
 
     el.customersList.textContent = '';
     state.customers.forEach(function (c) {
-      var t = totals[c.id] || { total: 0, count: 0, paid: 0 };
-      var rest = Math.round((t.total - t.paid) * 100) / 100;
-
+      var t = totals[c.id] || { total: 0, count: 0, unpaid: 0, last: null };
       var li = node('li', 'card customer-row');
+      li.appendChild(avatar(c.name));
       var info = node('div', 'sell-info');
       info.appendChild(node('div', 'sell-name', c.name));
       var sub = t.count + (t.count === 1 ? ' بيعة' : ' مبيعات') + ' · ' + money(t.total);
-      if (c.phone) sub += ' · ' + c.phone;
+      if (t.last) sub += ' · آخر بيعة ' + fmtDate(t.last);
       info.appendChild(node('div', 'sell-sub', sub));
       li.appendChild(info);
-
-      var pill = node('div', 'pill ' + (rest > 0 ? 'left' : 'out'), rest > 0 ? 'باقي ' + fmtNum(rest) + ' د.م.' : 'خلص');
-      li.appendChild(pill);
-
-      li.addEventListener('click', function () { openCustomerDialog(c.id); });
-      li.tabIndex = 0;
-      li.setAttribute('role', 'button');
+      li.appendChild(node('div', 'pill ' + (t.unpaid > 0 ? 'left' : 'out'), t.unpaid > 0 ? 'باقي ' + fmtNum(t.unpaid) + ' د.م.' : 'خلص'));
+      li.addEventListener('click', function () { openCustomerPage(c.id); });
       el.customersList.appendChild(li);
     });
     el.customersEmpty.hidden = state.customers.length > 0;
   }
 
-  function fillCustomerDialog(customerId) {
-    var customer = state.customers.filter(function (c) { return c.id === customerId; })[0];
-    if (!customer) return;
-    var totals = customerTotals()[customer.id] || { total: 0, count: 0, paid: 0 };
-    var rest = Math.round((totals.total - totals.paid) * 100) / 100;
-
-    el.customerTitle.textContent = customer.name;
-    el.customerPhone.textContent = customer.phone ? 'الهاتف: ' + customer.phone : 'بدون هاتف';
-
-    el.customerStats.textContent = '';
-    el.customerStats.appendChild(stat('مجموع الشراء (د.م.)', fmtNum(totals.total)));
-    el.customerStats.appendChild(stat('عدد المبيعات', fmtNum(totals.count)));
-    el.customerStats.appendChild(stat('باقي عليه (د.م.)', fmtNum(Math.max(0, rest))));
-
-    el.paymentAmount.value = rest > 0 ? String(rest) : '';
-    el.paymentSubmit.disabled = rest <= 0;
-    el.paymentError.hidden = true;
-
-    el.customerSales.textContent = '';
-    var sales = state.sales.filter(function (s) { return s.customerId === customer.id; });
-    if (!sales.length) {
-      el.customerSales.appendChild(node('li', 'mini-empty', 'لا توجد مبيعات مرتبطة بهذا الزبون.'));
-    }
-    sales.forEach(function (s) {
-      var li = node('li');
-      li.appendChild(node('span', 'mini-main', s.name + ' × ' + fmtNum(s.qty)));
-      li.appendChild(node('span', 'mini-amount', money(s.total)));
-      li.appendChild(node('span', 'mini-time', fmtTime(s.at)));
-      el.customerSales.appendChild(li);
-    });
-
-    el.customerPayments.textContent = '';
-    var pays = state.payments.filter(function (p) { return p.customerId === customer.id; });
-    if (!pays.length) {
-      el.customerPayments.appendChild(node('li', 'mini-empty', 'لم يسجل أي خلاص.'));
-    }
-    pays.forEach(function (p) {
-      var li = node('li');
-      li.appendChild(node('span', 'mini-main', 'خلاص'));
-      li.appendChild(node('span', 'mini-amount', money(p.amount)));
-      li.appendChild(node('span', 'mini-time', fmtTime(p.at)));
-      el.customerPayments.appendChild(li);
-    });
-  }
-
-  function openCustomerDialog(customerId) {
+  function openCustomerPage(customerId) {
     state.openCustomerId = customerId;
-    fillCustomerDialog(customerId);
-    el.dlgCustomer.showModal();
+    renderCustomerPage();
+    setView('customer');
   }
 
-  function submitPayment() {
-    if (!state.openCustomerId) return;
-    var amount = Number(el.paymentAmount.value);
-    if (!isFinite(amount) || amount <= 0) {
-      el.paymentError.textContent = 'اكتب المبلغ المدفوع.';
-      el.paymentError.hidden = false;
-      return;
+  function renderCustomerPage() {
+    var customer = state.customers.filter(function (c) { return c.id === state.openCustomerId; })[0];
+    if (!customer) { setView('customers'); return; }
+    var totals = customerTotals()[customer.id] || { total: 0, count: 0, paid: 0, unpaid: 0, last: null };
+
+    el.custAvatar.textContent = normalizeName(customer.name).charAt(0) || '؟';
+    el.custName.textContent = customer.name;
+    el.custSince.textContent = 'زبون منذ ' + fmtDate(customer.createdAt);
+
+    var phone = customer.phone || '';
+    var wa = waNumber(phone);
+    if (phone) {
+      el.custCall.href = 'tel:' + phone.replace(/\s/g, '');
+      el.custCall.classList.remove('is-off');
+      el.custCall.removeAttribute('aria-disabled');
+      if (wa) {
+        el.custWa.href = 'https://wa.me/' + wa;
+        el.custWa.classList.remove('is-off');
+      } else {
+        el.custWa.href = '#';
+        el.custWa.classList.add('is-off');
+      }
+    } else {
+      el.custCall.href = '#';
+      el.custCall.classList.add('is-off');
+      el.custWa.href = '#';
+      el.custWa.classList.add('is-off');
     }
-    el.paymentSubmit.disabled = true;
-    db.addPayment({ customerId: state.openCustomerId, amount: amount }).then(function () {
+
+    el.custTiles.textContent = '';
+    el.custTiles.appendChild(tile('مجموع الشراء', money(totals.total)));
+    el.custTiles.appendChild(tile('غير مدفوع', money(totals.unpaid), 'is-warn'));
+    el.custTiles.appendChild(tile('عدد المبيعات', fmtNum(totals.count)));
+    el.custTiles.appendChild(tile('آخر بيعة', totals.last ? fmtDate(totals.last) : '—'));
+
+    el.custInfo.textContent = '';
+    el.custInfo.appendChild(infoRow('الهاتف', phone || 'غير مسجل'));
+    el.custInfo.appendChild(infoRow('زبون منذ', fmtDate(customer.createdAt)));
+    el.custInfo.appendChild(infoRow('آخر بيعة', totals.last ? fmtDate(totals.last) : 'لا توجد'));
+    el.custInfo.appendChild(infoRow('عدد القطع', fmtNum(totals.pieces || 0)));
+
+    var sales = state.sales.filter(function (s) { return s.customerId === customer.id; });
+    el.custPurchases.textContent = '';
+    sales.forEach(function (s) {
+      var li = node('li', 'card purchase');
+      var info = node('div', 'sell-info');
+      info.appendChild(node('div', 'sell-name', s.name));
+      info.appendChild(node('div', 'sell-sub', s.code + ' · ' + fmtTime(s.at)));
+      li.appendChild(info);
+      li.appendChild(node('div', 'purchase-right', money(s.total)));
+      li.appendChild(node('div', 'badge ' + (s.paid ? 'is-paid' : 'is-due'), s.paid ? 'مدفوع' : 'غير مدفوع'));
+      li.addEventListener('click', function () { openPurchaseDialog(s.id); });
+      el.custPurchases.appendChild(li);
+    });
+    el.custPurchasesEmpty.hidden = sales.length > 0;
+  }
+
+  function tile(label, value, cls) {
+    var box = node('div', 'tile' + (cls ? ' ' + cls : ''));
+    box.appendChild(node('span', 'tile-label', label));
+    box.appendChild(node('span', 'tile-value', value));
+    return box;
+  }
+
+  function infoRow(label, value) {
+    var row = node('div', 'info-row');
+    row.appendChild(node('span', 'info-label', label));
+    row.appendChild(node('span', 'info-value', value));
+    return row;
+  }
+
+  /* ---------- تفاصيل البيعة ---------- */
+
+  function openPurchaseDialog(saleId) {
+    var sale = state.sales.filter(function (s) { return s.id === saleId; })[0];
+    if (!sale) return;
+    state.openSaleId = saleId;
+    el.purName.textContent = sale.name;
+    el.purMeta.textContent = sale.customerName ? 'الزبون: ' + sale.customerName : 'بدون زبون';
+    el.purRows.textContent = '';
+    el.purRows.appendChild(infoRow('الرمز', sale.code));
+    el.purRows.appendChild(infoRow('التاريخ', fmtTime(sale.at)));
+    el.purRows.appendChild(infoRow('الكمية', fmtNum(sale.qty)));
+    el.purRows.appendChild(infoRow('ثمن الوحدة', money(sale.unitPrice)));
+    el.purRows.appendChild(infoRow('المجموع', money(sale.total)));
+    el.purRows.appendChild(infoRow('الحالة', sale.paid ? 'مدفوع' : 'غير مدفوع'));
+    el.purToggle.textContent = sale.paid ? 'إرجاع إلى غير مدفوع' : 'تسجيل خلاص';
+    el.purToggle.classList.toggle('btn-danger', !!sale.paid);
+    el.purToggle.classList.toggle('btn-primary', !sale.paid);
+    el.purError.hidden = true;
+    el.dlgPurchase.showModal();
+  }
+
+  function togglePurchasePaid() {
+    var sale = state.sales.filter(function (s) { return s.id === state.openSaleId; })[0];
+    if (!sale) return;
+    el.purToggle.disabled = true;
+    db.setSalePaid(sale.id, !sale.paid).then(function () {
+      el.dlgPurchase.close();
       return refresh().then(function () {
-        toast('تم تسجيل خلاص ' + money(amount));
+        toast(sale.paid ? 'أُعيدت البيعة إلى غير مدفوع' : 'تم تسجيل خلاص ' + money(sale.total));
       });
     }).catch(function (err) {
-      el.paymentError.textContent = err && err.message ? err.message : 'تعذّر تسجيل الخلاص.';
-      el.paymentError.hidden = false;
+      el.purError.textContent = err && err.message ? err.message : 'تعذّر الحفظ.';
+      el.purError.hidden = false;
     }).then(function () {
-      el.paymentSubmit.disabled = false;
+      el.purToggle.disabled = false;
+    });
+  }
+
+  function openCustomerEdit() {
+    var customer = state.customers.filter(function (c) { return c.id === state.openCustomerId; })[0];
+    if (!customer) return;
+    el.ceName.value = customer.name;
+    el.cePhone.value = customer.phone || '';
+    el.ceError.hidden = true;
+    el.dlgCustomerEdit.showModal();
+  }
+
+  function submitCustomerEdit(ev) {
+    ev.preventDefault();
+    var name = normalizeName(el.ceName.value);
+    if (!name) {
+      el.ceError.textContent = 'اكتب اسم الزبون.';
+      el.ceError.hidden = false;
+      return;
+    }
+    db.updateCustomer(state.openCustomerId, { name: name, phone: el.cePhone.value }).then(function () {
+      el.dlgCustomerEdit.close();
+      return refresh().then(function () { toast('تم حفظ بيانات الزبون'); });
+    }).catch(function (err) {
+      el.ceError.textContent = err && err.message ? err.message : 'تعذّر الحفظ.';
+      el.ceError.hidden = false;
     });
   }
 
@@ -396,13 +534,14 @@
       el.views[key].hidden = key !== view;
     });
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (tab) {
-      var active = tab.dataset.view === view;
+      var active = tab.dataset.view === view || (view === 'customer' && tab.dataset.view === 'customers');
       tab.classList.toggle('is-active', active);
       if (active) tab.setAttribute('aria-current', 'page');
       else tab.removeAttribute('aria-current');
     });
-    if (location.hash !== '#' + view) {
-      try { history.replaceState(null, '', '#' + view); } catch (e) {}
+    var hash = view === 'customer' ? '#customer' : '#' + view;
+    if (location.hash !== hash) {
+      try { history.replaceState(null, '', hash); } catch (e) {}
     }
     window.scrollTo(0, 0);
   }
@@ -414,6 +553,7 @@
     el.productTitle.textContent = product ? 'تعديل السلعة' : 'إضافة سلعة';
     el.fName.value = product ? product.name : '';
     el.fPrice.value = product ? String(product.price) : '';
+    el.fCost.value = product ? String(product.cost) : '';
     el.fQty.value = product ? String(product.qty) : '';
     el.productError.hidden = true;
     el.dlgProduct.showModal();
@@ -424,15 +564,17 @@
     ev.preventDefault();
     var name = el.fName.value.trim();
     var price = Number(el.fPrice.value);
+    var cost = Number(el.fCost.value);
     var qty = Number(el.fQty.value);
     if (!name) return showProductError('اكتب اسم السلعة.');
-    if (!isFinite(price) || price < 0 || el.fPrice.value === '') return showProductError('اكتب ثمن السلعة بالأرقام.');
+    if (!isFinite(cost) || cost < 0 || el.fCost.value === '') return showProductError('اكتب ثمن الشراء بالأرقام.');
+    if (!isFinite(price) || price < 0 || el.fPrice.value === '') return showProductError('اكتب ثمن البيع بالأرقام.');
     if (!isFinite(qty) || qty < 0 || el.fQty.value === '') return showProductError('اكتب الكمية بالأرقام.');
 
     var wasEditing = !!state.editingId;
     var action = wasEditing
-      ? db.updateProduct(state.editingId, { name: name, price: price, qty: Math.round(qty) })
-      : db.addProduct({ name: name, price: price, qty: Math.round(qty) });
+      ? db.updateProduct(state.editingId, { name: name, price: price, cost: cost, qty: Math.round(qty) })
+      : db.addProduct({ name: name, price: price, cost: cost, qty: Math.round(qty) });
 
     action.then(function (product) {
       el.dlgProduct.close();
@@ -479,9 +621,8 @@
     var existing = matchedCustomer(name);
     el.salePhoneWrap.hidden = !name || !!existing;
     if (existing) {
-      var totals = customerTotals()[existing.id] || { total: 0, paid: 0 };
-      var rest = Math.round((totals.total - totals.paid) * 100) / 100;
-      el.saleCustomerHint.textContent = rest > 0 ? 'زبون مسجّل · باقي عليه ' + money(rest) : 'زبون مسجّل · لا باقي عليه';
+      var totals = customerTotals()[existing.id] || { unpaid: 0 };
+      el.saleCustomerHint.textContent = totals.unpaid > 0 ? 'زبون مسجّل · باقي عليه ' + money(totals.unpaid) : 'زبون مسجّل · لا باقي عليه';
       el.saleCustomerHint.hidden = false;
     } else if (name) {
       el.saleCustomerHint.textContent = 'زبون جديد، سيُسجَّل مع هذه البيعة.';
@@ -505,6 +646,7 @@
     el.saleCustomerPhone.value = '';
     el.saleCustomerHint.hidden = true;
     el.salePhoneWrap.hidden = true;
+    el.saleUnpaid.checked = false;
     refreshCustomerDatalist();
     if (product.qty <= 0) {
       el.saleError.textContent = 'هذه السلعة نفدت من المخزون.';
@@ -523,7 +665,9 @@
   function updateSaleTotal() {
     if (!state.sale) return;
     var qty = currentSaleQty();
-    el.saleTotal.textContent = money(state.sale.product.price * qty);
+    var p = state.sale.product;
+    el.saleTotal.textContent = money(p.price * qty);
+    el.saleProfit.textContent = 'الربح: ' + money((p.price - p.cost) * qty);
   }
 
   function stepQty(delta) {
@@ -551,6 +695,7 @@
     var name = normalizeName(el.saleCustomer.value);
     var phone = el.saleCustomerPhone.value.trim();
     var existing = matchedCustomer(name);
+    var paid = !el.saleUnpaid.checked;
 
     var customerStep;
     if (!name) {
@@ -566,6 +711,7 @@
         productId: product.id,
         qty: qty,
         source: state.sale.source,
+        paid: paid,
         customerId: customer ? customer.id : null,
         customerName: customer ? customer.name : null
       });
@@ -575,6 +721,7 @@
       return refresh().then(function () {
         var message = 'تم البيع: ' + res.sale.name + ' × ' + fmtNum(res.sale.qty) + ' — المتبقي ' + fmtNum(res.product.qty);
         if (res.sale.customerName) message += ' · ' + res.sale.customerName;
+        if (!res.sale.paid) message += ' · غير مدفوع';
         toast(message);
       });
     }).catch(function (err) {
@@ -656,6 +803,7 @@
       tab.addEventListener('click', function () { setView(tab.dataset.view); });
     });
 
+    el.btnSettings.addEventListener('click', function () { el.dlgSettings.showModal(); });
     el.btnAdd.addEventListener('click', function () { openProductDialog(null); });
     el.btnPrintAll.addEventListener('click', function () {
       if (!state.products.length) { toast('أضف سلعة أولاً.'); return; }
@@ -701,7 +849,26 @@
     el.labelPrintOne.addEventListener('click', function () {
       if (state.labelProduct) openPrint(state.labelProduct.code);
     });
-    el.paymentSubmit.addEventListener('click', submitPayment);
+
+    el.custBack.addEventListener('click', function () {
+      state.openCustomerId = null;
+      setView('customers');
+    });
+    el.custEdit.addEventListener('click', openCustomerEdit);
+    el.custCall.addEventListener('click', function (ev) {
+      if (el.custCall.classList.contains('is-off')) {
+        ev.preventDefault();
+        toast('لا يوجد هاتف لهذا الزبون. أضفه من زر التعديل.');
+      }
+    });
+    el.custWa.addEventListener('click', function (ev) {
+      if (el.custWa.classList.contains('is-off')) {
+        ev.preventDefault();
+        toast('لا يوجد هاتف لهذا الزبون. أضفه من زر التعديل.');
+      }
+    });
+    el.purToggle.addEventListener('click', togglePurchasePaid);
+    el.formCustomerEdit.addEventListener('submit', submitCustomerEdit);
 
     Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (btn) {
       btn.addEventListener('click', function () {
@@ -712,7 +879,7 @@
 
     el.dlgProduct.addEventListener('close', function () { state.editingId = null; });
     el.dlgSale.addEventListener('close', function () { state.sale = null; });
-    el.dlgCustomer.addEventListener('close', function () { state.openCustomerId = null; });
+    el.dlgPurchase.addEventListener('close', function () { state.openSaleId = null; });
 
     document.addEventListener('visibilitychange', function () {
       if (document.hidden && !el.scanner.hidden) closeScanner();
@@ -721,8 +888,10 @@
 
   function routeFromHash() {
     var hash = (location.hash || '').replace('#', '');
-    if (hash === 'sell' || hash === 'archive' || hash === 'customers' || hash === 'stock') {
+    if (hash === 'sell' || hash === 'archive' || hash === 'customers' || hash === 'stock' || hash === 'money') {
       setView(hash);
+    } else if (hash === 'customer') {
+      setView('customers');
     } else {
       setView('stock');
     }
@@ -740,7 +909,14 @@
 
   function init() {
     el = {
-      views: { stock: $('view-stock'), sell: $('view-sell'), archive: $('view-archive'), customers: $('view-customers') },
+      views: {
+        stock: $('view-stock'),
+        sell: $('view-sell'),
+        archive: $('view-archive'),
+        money: $('view-money'),
+        customers: $('view-customers'),
+        customer: $('view-customer')
+      },
       stockStats: $('stock-stats'),
       stockList: $('stock-list'),
       stockEmpty: $('stock-empty'),
@@ -754,8 +930,21 @@
       customersStats: $('customers-stats'),
       customersList: $('customers-list'),
       customersEmpty: $('customers-empty'),
+      custBack: $('cust-back'),
+      custEdit: $('cust-edit'),
+      custAvatar: $('cust-avatar'),
+      custName: $('cust-name'),
+      custSince: $('cust-since'),
+      custCall: $('cust-call'),
+      custWa: $('cust-wa'),
+      custTiles: $('cust-tiles'),
+      custInfo: $('cust-info'),
+      custPurchases: $('cust-purchases'),
+      custPurchasesEmpty: $('cust-purchases-empty'),
       btnAdd: $('btn-add'),
       btnPrintAll: $('btn-print-all'),
+      btnSettings: $('btn-settings'),
+      dlgSettings: $('dlg-settings'),
       btnScan: $('btn-scan'),
       scanner: $('scanner'),
       scannerVideo: $('scanner-video'),
@@ -767,6 +956,12 @@
       productTitle: $('product-title'),
       fName: $('f-name'),
       fPrice: $('f-price'),
+      fCost: $('f-cost'),
+      moneyTiles: $('money-tiles'),
+      moneyItems: $('money-items'),
+      moneyEmpty: $('money-empty'),
+      moneySales: $('money-sales'),
+      saleProfit: $('sale-profit'),
       fQty: $('f-qty'),
       productError: $('product-error'),
       productSubmit: $('product-submit'),
@@ -778,6 +973,7 @@
       saleTotal: $('sale-total'),
       saleError: $('sale-error'),
       saleSubmit: $('sale-submit'),
+      saleUnpaid: $('sale-unpaid'),
       qtyMinus: $('qty-minus'),
       qtyPlus: $('qty-plus'),
       saleCustomer: $('sale-customer'),
@@ -785,15 +981,17 @@
       salePhoneWrap: $('sale-phone-wrap'),
       saleCustomerHint: $('sale-customer-hint'),
       customerNames: $('customer-names'),
-      dlgCustomer: $('dlg-customer'),
-      customerTitle: $('customer-title'),
-      customerPhone: $('customer-phone'),
-      customerStats: $('customer-stats'),
-      paymentAmount: $('payment-amount'),
-      paymentSubmit: $('payment-submit'),
-      paymentError: $('payment-error'),
-      customerSales: $('customer-sales'),
-      customerPayments: $('customer-payments'),
+      dlgPurchase: $('dlg-purchase'),
+      purName: $('pur-name'),
+      purMeta: $('pur-meta'),
+      purRows: $('pur-rows'),
+      purToggle: $('pur-toggle'),
+      purError: $('pur-error'),
+      dlgCustomerEdit: $('dlg-customer-edit'),
+      formCustomerEdit: $('form-customer-edit'),
+      ceName: $('ce-name'),
+      cePhone: $('ce-phone'),
+      ceError: $('ce-error'),
       dlgLabel: $('dlg-label'),
       labelPreview: $('label-preview'),
       labelPrintOne: $('label-print-one'),

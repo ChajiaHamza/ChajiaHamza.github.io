@@ -16,7 +16,7 @@
   'use strict';
 
   var DB_NAME = 'tissa-stock';
-  var DB_VERSION = 2;
+  var DB_VERSION = 4;
   var dbPromise = null;
 
   var CODE_PREFIX = 'TSA-';
@@ -121,6 +121,7 @@
       code: row.code,
       name: row.name,
       price: Number(row.price) || 0,
+      cost: Number(row.cost) || 0,
       qty: Math.max(0, Math.round(Number(row.qty) || 0)),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt
@@ -169,6 +170,7 @@
         code: code,
         name: String(data.name || '').trim(),
         price: data.price,
+        cost: data.cost,
         qty: data.qty,
         createdAt: now,
         updatedAt: now
@@ -188,6 +190,7 @@
         code: current.code,
         name: patch.name !== undefined ? patch.name : current.name,
         price: patch.price !== undefined ? patch.price : current.price,
+        cost: patch.cost !== undefined ? patch.cost : current.cost,
         qty: patch.qty !== undefined ? patch.qty : current.qty,
         createdAt: current.createdAt,
         updatedAt: new Date().toISOString()
@@ -208,10 +211,67 @@
 
   /* ---------- المبيعات ---------- */
 
+  function normalizeSale(row) {
+    var sale = {
+      id: row.id,
+      productId: row.productId,
+      code: row.code,
+      name: row.name,
+      unitPrice: Number(row.unitPrice) || 0,
+      unitCost: Number(row.unitCost) || 0,
+      profit: Number(row.profit) || 0,
+      qty: Number(row.qty) || 0,
+      total: Number(row.total) || 0,
+      at: row.at,
+      source: row.source === 'scan' ? 'scan' : 'manual',
+      customerId: row.customerId || null,
+      customerName: row.customerName || null,
+      paid: row.paid !== false,
+      paidAt: row.paidAt || null
+    };
+    return sale;
+  }
+
   function listSales() {
     return getAll('sales').then(function (rows) {
-      return rows.sort(function (a, b) {
+      return rows.map(normalizeSale).sort(function (a, b) {
         return String(a.at) < String(b.at) ? 1 : -1;
+      });
+    });
+  }
+
+  function setSalePaid(saleId, paid) {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('sales', 'readwrite');
+        var store = tx.objectStore('sales');
+        var req = store.get(saleId);
+        req.onsuccess = function () {
+          var sale = req.result;
+          if (!sale) { reject(new Error('البيعة غير موجودة.')); return; }
+          sale.paid = !!paid;
+          sale.paidAt = paid ? new Date().toISOString() : null;
+          store.put(sale);
+        };
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    });
+  }
+
+  function updateCustomer(id, patch) {
+    return listCustomers().then(function (customers) {
+      var current = customers.filter(function (c) { return c.id === id; })[0];
+      if (!current) throw new Error('الزبون غير موجود.');
+      var next = {
+        id: current.id,
+        name: normalizeName(patch.name !== undefined ? patch.name : current.name),
+        phone: String(patch.phone !== undefined ? patch.phone : current.phone || '').trim(),
+        createdAt: current.createdAt
+      };
+      return run('customers', 'readwrite', function (store) {
+        store.put(next);
+        return next;
       });
     });
   }
@@ -230,18 +290,23 @@
         code: product.code,
         name: product.name,
         unitPrice: product.price,
+        unitCost: product.cost,
         qty: qty,
         total: Math.round(product.price * qty * 100) / 100,
+        profit: Math.round((product.price - product.cost) * qty * 100) / 100,
         at: at,
         source: input.source === 'scan' ? 'scan' : 'manual',
         customerId: input.customerId || null,
-        customerName: input.customerName || null
+        customerName: input.customerName || null,
+        paid: input.paid !== false,
+        paidAt: input.paid !== false ? at : null
       };
       var updated = normalizeProduct({
         id: product.id,
         code: product.code,
         name: product.name,
         price: product.price,
+        cost: product.cost,
         qty: product.qty - qty,
         createdAt: product.createdAt,
         updatedAt: at
@@ -336,6 +401,8 @@
     findCustomerByName: findCustomerByName,
     addCustomer: addCustomer,
     listPayments: listPayments,
-    addPayment: addPayment
+    addPayment: addPayment,
+    setSalePaid: setSalePaid,
+    updateCustomer: updateCustomer
   };
 })(window);
