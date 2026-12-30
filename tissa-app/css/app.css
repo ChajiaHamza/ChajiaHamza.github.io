@@ -644,3 +644,20 @@ dialog.sheet::backdrop { background: rgba(9, 20, 16, .45); }
   font-size: 14px;
 }
 .stock-alert[hidden] { display: none; }
+
+/* ---------- نافذة البيع مضغوطة لتبقى الأزرار والمجموع في الشاشة ---------- */
+dialog.sheet { padding: 16px 14px calc(14px + env(safe-area-inset-bottom)); }
+.sheet-title { font-size: 19px; margin-bottom: 10px; }
+.sale-head { padding: 8px 12px; margin-bottom: 10px; }
+.customer-field { gap: 8px; margin-bottom: 10px; }
+.field-inline span { margin-bottom: 4px; font-size: 13.5px; }
+.field-inline input, .field-inline select { min-height: 46px; padding: 8px 12px; font-size: 16px; }
+.qty-row { margin-bottom: 8px; gap: 10px; }
+.qty-row input { min-height: 52px; font-size: 22px; }
+.btn-step { min-height: 52px; width: 52px; font-size: 22px; }
+.switch { padding: 8px 12px; margin-bottom: 8px; }
+.sale-total { font-size: 16px; }
+.sale-total strong { font-size: 20px; }
+.profit-line, .due-line { font-size: 14px; margin-top: 2px; }
+.sheet-actions { margin-top: 8px; padding-top: 8px; }
+.sheet-actions .btn { min-height: 48px; }
