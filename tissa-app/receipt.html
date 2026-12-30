@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>وصل البيع — حانوتي</title>
+  <meta name="theme-color" content="#0f7b4f">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192">
+  <link rel="stylesheet" href="css/receipt.css">
+</head>
+<body>
+  <div class="bar no-print">
+    <div class="bar-info">
+      <strong>وصل البيع</strong>
+      <span id="receipt-sub"></span>
+    </div>
+    <div class="bar-actions">
+      <a class="btn btn-ghost" href="index.html#archive">رجوع</a>
+      <button class="btn btn-primary" id="btn-print" type="button">طباعة</button>
+    </div>
+  </div>
+
+  <main class="paper" id="paper"></main>
+  <p class="empty no-print" id="empty" hidden>لم أجد هذه البيعة.</p>
+
+  <script src="js/db.js"></script>
+  <script src="js/receipt.js"></script>
+</body>
+</html>

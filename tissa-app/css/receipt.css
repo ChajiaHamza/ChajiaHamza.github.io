@@ -1,0 +1,27 @@
+:root { --ink:#101614; --muted:#5c6b66; --line:#dde5df; --accent:#0f7b4f; --accent-dark:#0b5c3b; --amber:#9a5b00; }
+* { box-sizing: border-box; }
+body { margin:0; background:#e9ede9; color:var(--ink); font-family: system-ui, "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif; }
+.bar { position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; background:var(--accent); color:#fff; }
+.bar-info { display:grid; } .bar-info strong { font-size:17px; } .bar-info span { font-size:13px; opacity:.9; }
+.bar-actions { display:flex; gap:8px; }
+.btn { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:10px 18px; border:0; border-radius:12px; font-size:16px; font-weight:600; text-decoration:none; cursor:pointer; }
+.btn-primary { background:#fff; color:var(--accent-dark); }
+.btn-ghost { background:rgba(255,255,255,.18); color:#fff; }
+.paper { width: 80mm; max-width:100%; margin:18px auto; padding:14px 12px; background:#fff; border-radius:6px; box-shadow:0 8px 30px rgba(16,22,20,.12); }
+.rhead { text-align:center; padding-bottom:10px; border-bottom:2px dashed var(--line); margin-bottom:10px; }
+.rhead h1 { margin:0; font-size:20px; }
+.rhead p { margin:2px 0 0; color:var(--muted); font-size:13px; }
+.rlines { display:grid; gap:8px; }
+.rrow { display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:14px; }
+.rrow.strong { font-weight:700; font-size:16px; padding-top:8px; border-top:1px dashed var(--line); }
+.rrow.due { color:var(--amber); font-weight:700; }
+.rlabel { color:var(--muted); }
+.rvalue { font-weight:600; text-align:left; }
+.rfoot { margin:12px 0 0; padding-top:10px; border-top:2px dashed var(--line); text-align:center; font-size:13px; color:var(--muted); }
+.empty { text-align:center; color:var(--muted); }
+@media print {
+  body { background:#fff; }
+  .no-print { display:none !important; }
+  .paper { margin:0; box-shadow:none; width:auto; }
+  @page { size: 80mm auto; margin: 4mm; }
+}

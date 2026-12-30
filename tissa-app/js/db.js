@@ -16,7 +16,7 @@
   'use strict';
 
   var DB_NAME = 'tissa-stock';
-  var DB_VERSION = 5;
+  var DB_VERSION = 7;
   var dbPromise = null;
 
   var CODE_PREFIX = 'TSA-';
@@ -43,6 +43,14 @@
           var customers = db.createObjectStore('customers', { keyPath: 'id' });
           customers.createIndex('name', 'name');
           customers.createIndex('createdAt', 'createdAt');
+        }
+        if (!db.objectStoreNames.contains('codes')) {
+          db.createObjectStore('codes', { keyPath: 'code' });
+        }
+        if (!db.objectStoreNames.contains('restocks')) {
+          var restocks = db.createObjectStore('restocks', { keyPath: 'id' });
+          restocks.createIndex('at', 'at');
+          restocks.createIndex('productId', 'productId');
         }
         if (!db.objectStoreNames.contains('team')) {
           var team = db.createObjectStore('team', { keyPath: 'id' });
@@ -152,13 +160,21 @@
     return CODE_PREFIX + code;
   }
 
-  function uniqueCode() {
-    return listProducts().then(function (products) {
+  function usedCodes() {
+    return getAll('codes').then(function (rows) {
       var used = {};
-      products.forEach(function (p) { used[p.code] = true; });
+      rows.forEach(function (r) { used[r.code] = true; });
+      return used;
+    });
+  }
+
+  function uniqueCode() {
+    return Promise.all([listProducts(), usedCodes()]).then(function (res) {
+      var used = res[1];
+      res[0].forEach(function (p) { used[p.code] = true; });
       var code = randomCode();
       var guard = 0;
-      while (used[code] && guard++ < 50) code = randomCode();
+      while (used[code] && guard++ < 200) code = randomCode();
       return code;
     });
   }
@@ -173,6 +189,7 @@
       photo: row.photo || null,
       lowAt: row.lowAt === undefined || row.lowAt === null ? 3 : Math.max(0, Math.round(Number(row.lowAt) || 0)),
       labelPrice: row.labelPrice === undefined ? null : row.labelPrice,
+      supplier: row.supplier || '',
       qty: Math.max(0, Math.round(Number(row.qty) || 0)),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt
@@ -224,14 +241,21 @@
         cost: data.cost,
         photo: data.photo || null,
         lowAt: data.lowAt,
+        supplier: data.supplier || '',
         labelPrice: null,
         qty: data.qty,
         createdAt: now,
         updatedAt: now
       });
-      return run('products', 'readwrite', function (store) {
-        store.add(product);
-        return product;
+      return openDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(['products', 'codes'], 'readwrite');
+          tx.objectStore('products').add(product);
+          // الرمز يُسجَّل نهائياً هنا: لا يُعاد استعماله حتى لو حُذفت السلعة
+          tx.objectStore('codes').put({ code: product.code, productId: product.id, at: new Date().toISOString() });
+          tx.oncomplete = function () { resolve(product); };
+          tx.onerror = function () { reject(tx.error); };
+        });
       });
     });
   }
@@ -247,6 +271,7 @@
         cost: patch.cost !== undefined ? patch.cost : current.cost,
         photo: patch.photo !== undefined ? patch.photo : current.photo,
         lowAt: patch.lowAt !== undefined ? patch.lowAt : current.lowAt,
+        supplier: patch.supplier !== undefined ? patch.supplier : current.supplier,
         labelPrice: patch.labelPrice !== undefined ? patch.labelPrice : current.labelPrice,
         qty: patch.qty !== undefined ? patch.qty : current.qty,
         createdAt: current.createdAt,
@@ -261,7 +286,7 @@
 
   function deleteProduct(id) {
     return run('products', 'readwrite', function (store) {
-      store.delete(id);
+      store.delete(id); // الرمز يبقى في مخزن codes ولا يُستعمل مرة أخرى
       return true;
     });
   }
@@ -285,6 +310,9 @@
       customerName: row.customerName || null,
       sellerId: row.sellerId || null,
       sellerName: row.sellerName || null,
+      cancelled: !!row.cancelled,
+      cancelledAt: row.cancelledAt || null,
+      cancelledBy: row.cancelledBy || null,
       paidAmount: row.paidAmount !== undefined && row.paidAmount !== null
         ? Number(row.paidAmount)
         : (row.paid === false ? 0 : Number(row.total) || 0),
@@ -376,6 +404,7 @@
         cost: product.cost,
         photo: product.photo,
         lowAt: product.lowAt,
+        supplier: product.supplier,
         labelPrice: product.labelPrice,
         qty: product.qty - qty,
         createdAt: product.createdAt,
@@ -394,6 +423,129 @@
     });
   }
 
+
+  /* ---------- إلغاء بيعة ---------- */
+
+  function cancelSale(saleId, member) {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(['sales', 'products'], 'readwrite');
+        var sales = tx.objectStore('sales');
+        var products = tx.objectStore('products');
+        var getSale = sales.get(saleId);
+        getSale.onsuccess = function () {
+          var sale = getSale.result;
+          if (!sale) { reject(new Error('البيعة غير موجودة.')); return; }
+          if (sale.cancelled) { reject(new Error('هذه البيعة ملغاة.')); return; }
+          sale.cancelled = true;
+          sale.cancelledAt = new Date().toISOString();
+          sale.cancelledBy = member ? member.name : null;
+          sales.put(sale);
+          var getProduct = products.get(sale.productId);
+          getProduct.onsuccess = function () {
+            var product = getProduct.result;
+            if (product) {
+              product.qty = (Number(product.qty) || 0) + (Number(sale.qty) || 0);
+              product.updatedAt = new Date().toISOString();
+              products.put(product);
+            }
+          };
+        };
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { reject(tx.error); };
+        tx.onabort = function () { reject(tx.error || new Error('أُلغيت العملية.')); };
+      });
+    });
+  }
+
+  /* ---------- التوريد ---------- */
+
+  function listRestocks() {
+    return getAll('restocks').then(function (rows) {
+      return rows.sort(function (a, b) { return String(a.at) < String(b.at) ? 1 : -1; });
+    });
+  }
+
+  function addRestock(input) {
+    var qty = Math.max(1, Math.round(Number(input.qty) || 0));
+    var cost = Math.max(0, Number(input.cost) || 0);
+    var at = input.at || new Date().toISOString();
+    return getProduct(input.productId).then(function (product) {
+      if (!product) throw new Error('السلعة غير موجودة.');
+      var row = {
+        id: uid(),
+        productId: product.id,
+        productName: product.name,
+        qty: qty,
+        cost: cost,
+        supplier: String(input.supplier || product.supplier || '').trim(),
+        at: at,
+        memberName: input.memberName || ''
+      };
+      var updated = normalizeProduct({
+        id: product.id, code: product.code, name: product.name,
+        price: product.price, cost: cost > 0 ? cost : product.cost,
+        photo: product.photo, lowAt: product.lowAt, supplier: row.supplier || product.supplier,
+        labelPrice: product.labelPrice,
+        qty: product.qty + qty,
+        createdAt: product.createdAt, updatedAt: new Date().toISOString()
+      });
+      return openDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(['products', 'restocks'], 'readwrite');
+          tx.objectStore('products').put(updated);
+          tx.objectStore('restocks').add(row);
+          tx.oncomplete = function () { resolve({ restock: row, product: updated }); };
+          tx.onerror = function () { reject(tx.error); };
+        });
+      });
+    });
+  }
+
+  /* ---------- النسخ الاحتياطي ---------- */
+
+  var BACKUP_STORES = ['products', 'sales', 'customers', 'payments', 'team', 'log', 'settings', 'restocks', 'codes'];
+
+  function exportAll() {
+    return openDb().then(function (db) {
+      var out = { app: 'hanouti', version: DB_VERSION, exportedAt: new Date().toISOString(), data: {} };
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(BACKUP_STORES, 'readonly');
+        BACKUP_STORES.forEach(function (name) {
+          var req = tx.objectStore(name).getAll();
+          req.onsuccess = function () { out.data[name] = req.result || []; };
+        });
+        tx.oncomplete = function () { resolve(out); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    });
+  }
+
+  function importAll(payload) {
+    if (!payload || !payload.data) return Promise.reject(new Error('الملف غير صالح.'));
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(BACKUP_STORES, 'readwrite');
+        BACKUP_STORES.forEach(function (name) {
+          var store = tx.objectStore(name);
+          store.clear();
+          var rows = payload.data[name];
+          if (Array.isArray(rows)) {
+            rows.forEach(function (row) {
+              if (name === 'settings') {
+                if (row && row.key !== undefined) store.put(row);
+              } else {
+                store.put(row);
+              }
+            });
+          }
+        });
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { reject(tx.error); };
+        tx.onabort = function () { reject(tx.error || new Error('تعذّر الاستيراد.')); };
+      });
+    });
+  }
 
   /* ---------- الفريق والسجل ---------- */
 
@@ -534,6 +686,11 @@
     setSalePaid: setSalePaid,
     markLabelsPrinted: markLabelsPrinted,
     deviceId: deviceId,
+    cancelSale: cancelSale,
+    listRestocks: listRestocks,
+    addRestock: addRestock,
+    exportAll: exportAll,
+    importAll: importAll,
     listTeam: listTeam,
     addMember: addMember,
     removeMember: removeMember,

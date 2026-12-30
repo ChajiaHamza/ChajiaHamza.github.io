@@ -30,8 +30,9 @@
   <main>
     <section class="view" id="view-stock">
       <div class="stats" id="stock-stats"></div>
-      <div class="search-wrap">
+      <div class="search-wrap search-row">
         <input id="stock-search" class="search" type="search" placeholder="ابحث باسم السلعة أو رمزها" autocomplete="off" enterkeyhint="search">
+        <button class="btn btn-sm btn-secondary" id="btn-suppliers" type="button">الموردون</button>
       </div>
       <ul class="list" id="stock-list"></ul>
       <p class="empty" id="stock-empty" hidden>لا توجد سلع بعد. أضف أول سلعة لتحصل على رمز QR خاص بها.</p>
@@ -63,6 +64,9 @@
     <section class="view" id="view-archive" hidden>
       <div class="stats" id="archive-stats"></div>
       <h2 class="section-title">المبيعات</h2>
+      <div class="search-wrap">
+        <input id="archive-search" class="search" type="search" placeholder="ابحث بسلعة أو زبون" autocomplete="off" enterkeyhint="search">
+      </div>
       <ul class="list" id="sales-list"></ul>
       <p class="empty" id="sales-empty" hidden>لا توجد مبيعات مسجلة بعد.</p>
       <h2 class="section-title">حسب السلعة</h2>
@@ -102,8 +106,25 @@
     <section class="view" id="view-customers" hidden>
       <div class="stats" id="customers-stats"></div>
       <p class="hint">كل زبون: شحال شرا، شحال باقي عليه، وآخر بيعة.</p>
+      <div class="search-wrap">
+        <input id="customers-search" class="search" type="search" placeholder="ابحث باسم الزبون أو هاتفه" autocomplete="off" enterkeyhint="search">
+      </div>
       <ul class="list" id="customers-list"></ul>
       <p class="empty" id="customers-empty" hidden>لا يوجد زبناء بعد. يُسجَّل الزبون عند ربطه ببيعة من صفحة البيع.</p>
+    </section>
+
+    <section class="view" id="view-suppliers" hidden>
+      <div class="cust-topbar">
+        <button class="icon-btn" id="sup-back" type="button" aria-label="رجوع">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <h2 class="section-title">الموردون</h2>
+      <ul class="list" id="suppliers-list"></ul>
+      <p class="empty" id="suppliers-empty" hidden>لا يوجد موردون بعد. اكتب اسم المورّد عند إضافة سلعة أو عند التوريد.</p>
+      <h2 class="section-title">آخر التوريدات</h2>
+      <ul class="list" id="restocks-list"></ul>
+      <p class="empty" id="restocks-empty" hidden>لا يوجد توريد مسجل بعد.</p>
     </section>
 
     <section class="view" id="view-customer" hidden>
@@ -194,6 +215,11 @@
         <span>التنبيه عند بقاء (الكمية)</span>
         <input id="f-low" type="number" inputmode="numeric" min="0" step="1" value="3" required>
       </label>
+      <label class="field">
+        <span>المورّد (اختياري)</span>
+        <input id="f-supplier" list="supplier-names" type="text" maxlength="60" autocomplete="off" placeholder="اسم المورّد">
+        <datalist id="supplier-names"></datalist>
+      </label>
       <p class="warn-line" id="price-warn" hidden>ثمن البيع أقل من ثمن الشراء: كل بيعة فيها خسارة.</p>
       <p class="form-error" id="product-error" hidden></p>
       <div class="sheet-actions">
@@ -268,6 +294,33 @@
     </div>
   </dialog>
 
+  <dialog id="dlg-restock" class="sheet">
+    <form id="form-restock" novalidate>
+      <h2 class="sheet-title" id="restock-title">توريد</h2>
+      <div class="field-inline">
+        <span>الكمية الواردة</span>
+        <input id="r-qty" type="number" inputmode="numeric" min="1" step="1" required>
+      </div>
+      <div class="field-inline">
+        <span>ثمن الشراء للوحدة (د.م.)</span>
+        <input id="r-cost" type="number" inputmode="decimal" min="0" step="0.01">
+      </div>
+      <div class="field-inline">
+        <span>المورّد</span>
+        <input id="r-supplier" list="supplier-names" type="text" maxlength="60" autocomplete="off">
+      </div>
+      <div class="field-inline">
+        <span>التاريخ</span>
+        <input id="r-date" type="date">
+      </div>
+      <p class="form-error" id="restock-error" hidden></p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" data-close>إلغاء</button>
+        <button type="submit" class="btn btn-primary">تسجيل التوريد</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="dlg-purchase" class="sheet">
     <h2 class="sheet-title">تفاصيل البيعة</h2>
     <div class="sale-head">
@@ -278,7 +331,13 @@
     <p class="form-error" id="pur-error" hidden></p>
     <div class="sheet-actions">
       <button type="button" class="btn btn-ghost" data-close>إغلاق</button>
+      <button type="button" class="btn btn-secondary" id="pur-receipt">وصل</button>
+    </div>
+    <div class="sheet-actions">
       <button type="button" class="btn btn-primary" id="pur-toggle">تسجيل خلاص</button>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-danger" id="pur-cancel">إلغاء البيعة</button>
     </div>
   </dialog>
 
@@ -324,10 +383,13 @@
     </div>
   </div>
 
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+
   <div class="toast" id="toast" hidden></div>
 
   <script src="js/vendor/qrcode.js"></script>
   <script src="js/vendor/jsQR.js"></script>
+  <script src="js/tiers.js"></script>
   <script src="js/seed.js"></script>
   <script src="js/db.js"></script>
   <script src="js/scan.js"></script>

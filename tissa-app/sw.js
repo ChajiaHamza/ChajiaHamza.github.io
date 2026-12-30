@@ -1,12 +1,16 @@
 /* عامل الخدمة: يخزّن التطبيق على الجهاز ليفتح بلا إنترنت */
-const CACHE = 'tissa-app-v15';
+const CACHE = 'tissa-app-v17';
 const ASSETS = [
   './',
   './index.html',
   './print.html',
+  './receipt.html',
+  './css/receipt.css',
+  './js/receipt.js',
   './css/app.css',
   './css/print.css',
   './js/app.js',
+  './js/tiers.js',
   './js/seed.js',
   './js/db.js',
   './js/scan.js',
