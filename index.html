@@ -93,6 +93,72 @@
 @font-face{font-family:'Kanit';font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/kanit-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 @font-face{font-family:'Kanit';font-style:normal;font-weight:900;font-display:swap;src:url(assets/fonts/kanit-900-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 @font-face{font-family:'Tajawal';font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/tajawal-800-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+      /* ---------- demo: two samples, not client work ---------- */
+      .demo {
+        padding: 64px 0 96px;
+      }
+      #demo-h {
+        font-size: clamp(2.4rem, 9vw, 104px);
+        letter-spacing: 0.02em;
+      }
+      .demo-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        max-width: 1160px;
+        margin: 34px auto 0;
+        padding-inline: var(--pad);
+      }
+      .demo-card .proj-card {
+        height: 100%;
+        padding: 16px;
+        border-radius: 34px;
+      }
+      .demo-card .proj-role {
+        align-self: flex-start;
+        padding: 3px 12px;
+        border: 1px solid var(--edge);
+        border-radius: 999px;
+        opacity: 1;
+        letter-spacing: 0.12em;
+        text-transform: lowercase;
+      }
+      .demo-card .proj-num {
+        font-size: clamp(2rem, 4.6vw, 52px);
+      }
+      .demo-card .proj-name {
+        font-size: clamp(0.95rem, 1.7vw, 1.3rem);
+      }
+      .demo-card .btn-live {
+        height: 42px;
+        padding: 10px 22px;
+        font-size: 12px;
+      }
+      .demo-card .proj-media {
+        margin-top: 16px;
+      }
+      .demo-card .proj-media img {
+        border-radius: 12px;
+      }
+      @media (min-width: 900px) {
+        .demo {
+          padding: 88px 0 120px;
+        }
+        .demo-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 32px;
+          margin-top: 46px;
+        }
+        .demo-card .proj-card {
+          padding: 24px;
+          border-radius: 40px;
+        }
+        .demo-card .btn-live {
+          height: 48px;
+          padding: 12px 28px;
+          font-size: 13px;
+        }
+      }
     </style>
     <link rel="stylesheet" href="assets/styles.css?v=99988db5" />
   </head>
@@ -414,6 +480,90 @@
                   alt="Home page of DAR LBEN, a coffee shop in Casablanca"
                   data-alt-en="Home page of DAR LBEN, a coffee shop in Casablanca"
                   data-alt-ar="الصفحة الرئيسية لموقع دار البن، محل قهوة بالدار البيضاء"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- DEMO -->
+      <section class="demo" id="demo" aria-labelledby="demo-h">
+        <div class="wrap">
+          <h2 class="display-2" id="demo-h">demo</h2>
+          <p class="sub">
+            <span data-lang="ar">جوج نماذج صايبتهم بيدي، باش تشوف الشكل ديال متجر وديال عيادة. ماشي خدمة ديال شي زبون.</span>
+            <span data-lang="en">Two samples I built myself, so you can see the shape of a store and of a clinic. Not client work.</span>
+          </p>
+        </div>
+
+        <div class="demo-grid">
+          <article class="demo-card">
+            <div class="proj-card">
+              <header class="proj-head">
+                <div class="proj-id">
+                  <span class="proj-num" aria-hidden="true">01</span>
+                  <div class="proj-meta">
+                    <span class="proj-role">demo</span>
+                    <h3 class="proj-name">TECHNO STORE — PHONE SHOP</h3>
+                  </div>
+                </div>
+                <a
+                  class="btn-live"
+                  href="https://chajiahamza.github.io/store/"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Demo: Techno Store, phone and accessories shop (opens in a new tab)"
+                  ><span data-lang="ar">شوف النموذج</span><span data-lang="en">Open demo</span></a
+                >
+              </header>
+              <div class="proj-media">
+                <img
+                  src="assets/work/store-hero-1120.webp"
+                  srcset="assets/work/store-hero-840.webp 840w, assets/work/store-hero-1120.webp 1120w"
+                  sizes="(min-width: 1160px) 520px, (min-width: 900px) calc(50vw - 60px), calc(100vw - 80px)"
+                  width="1120"
+                  height="578"
+                  alt="Home page of the Techno Store demo, a phone and accessories shop"
+                  data-alt-en="Home page of the Techno Store demo, a phone and accessories shop"
+                  data-alt-ar="الصفحة الرئيسية لنموذج متجر تكنو ستور للهواتف والإكسسوارات"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+          </article>
+          <article class="demo-card">
+            <div class="proj-card">
+              <header class="proj-head">
+                <div class="proj-id">
+                  <span class="proj-num" aria-hidden="true">02</span>
+                  <div class="proj-meta">
+                    <span class="proj-role">demo</span>
+                    <h3 class="proj-name">AL SHIFA — MEDICAL CENTER</h3>
+                  </div>
+                </div>
+                <a
+                  class="btn-live"
+                  href="https://chajiahamza.github.io/clinic/"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Demo: Al Shifa medical center clinic site (opens in a new tab)"
+                  ><span data-lang="ar">شوف النموذج</span><span data-lang="en">Open demo</span></a
+                >
+              </header>
+              <div class="proj-media">
+                <img
+                  src="assets/work/clinic-hero-1120.webp"
+                  srcset="assets/work/clinic-hero-840.webp 840w, assets/work/clinic-hero-1120.webp 1120w"
+                  sizes="(min-width: 1160px) 520px, (min-width: 900px) calc(50vw - 60px), calc(100vw - 80px)"
+                  width="1120"
+                  height="578"
+                  alt="Home page of the Al Shifa medical center demo, a clinic site"
+                  data-alt-en="Home page of the Al Shifa medical center demo, a clinic site"
+                  data-alt-ar="الصفحة الرئيسية لنموذج مركز الشفاء الطبي"
                   loading="lazy"
                   decoding="async"
                 />
