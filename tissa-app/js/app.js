@@ -12,6 +12,7 @@
     query: '',
     editingId: null,
     sale: null,
+    cart: [],
     labelProduct: null,
     photoData: null,
     openCustomerId: null,
@@ -402,18 +403,17 @@
     var q = state.archiveQuery.trim().toLowerCase();
     var rows = state.sales.filter(function (s) {
       if (!q) return true;
-      return (s.name || '').toLowerCase().indexOf(q) !== -1
-        || (s.customerName || '').toLowerCase().indexOf(q) !== -1
-        || (s.sellerName || '').toLowerCase().indexOf(q) !== -1
-        || (s.code || '').toLowerCase().indexOf(q) !== -1;
+      var hay = [s.name || '', s.title || '', s.customerName || '', s.sellerName || '', s.code || ''];
+      saleLines(s).forEach(function (l) { hay.push(l.name || '', l.code || ''); });
+      return hay.join(' ').toLowerCase().indexOf(q) !== -1;
     });
 
     el.salesList.textContent = '';
     rows.forEach(function (s) {
       var li = node('li', 'card sale' + (s.cancelled ? ' is-cancelled' : ''));
-      li.appendChild(node('div', 'sale-name', s.name));
+      li.appendChild(node('div', 'sale-name', saleTitle(s)));
       li.appendChild(node('div', 'sale-amount', s.cancelled ? 'ملغاة' : money(s.total)));
-      var sub = fmtNum(s.qty) + ' × ' + money(s.unitPrice) + (s.source === 'scan' ? ' · بالمسح' : ' · يدوياً');
+      var sub = saleSubline(s) + (s.source === 'scan' ? ' · بالمسح' : ' · يدوياً');
       if (s.sellerName) sub += ' · ' + s.sellerName;
       if (s.customerName) sub += ' · ' + s.customerName;
       if (!s.paid && !s.cancelled) sub += s.paidAmount > 0 ? ' · باقي ' + fmtNum(s.remaining) + ' د.م.' : ' · غير مدفوع';
@@ -426,7 +426,9 @@
 
     var sold = {};
     activeSales().forEach(function (s) {
-      sold[s.productId] = (sold[s.productId] || 0) + s.qty;
+      saleLines(s).forEach(function (l) {
+        sold[l.productId] = (sold[l.productId] || 0) + l.qty;
+      });
     });
 
     el.perItemList.textContent = '';
@@ -434,11 +436,12 @@
       return { name: p.name, out: sold[p.id] || 0, left: p.qty };
     });
     activeSales().forEach(function (s) {
-      if (!state.products.some(function (p) { return p.id === s.productId; })) {
-        if (!rows.some(function (r) { return r.name === s.name; })) {
-          rows.push({ name: s.name, out: sold[s.productId] || 0, left: 0 });
+      saleLines(s).forEach(function (l) {
+        if (state.products.some(function (p) { return p.id === l.productId; })) return;
+        if (!rows.some(function (r) { return r.name === l.name; })) {
+          rows.push({ name: l.name, out: sold[l.productId] || 0, left: 0 });
         }
-      }
+      });
     });
     rows.forEach(function (r) {
       var li = node('li', 'card per-item');
@@ -542,11 +545,13 @@
 
     var byProduct = {};
     sales.forEach(function (s) {
-      var row = byProduct[s.productId];
-      if (!row) row = byProduct[s.productId] = { name: s.name, qty: 0, total: 0, profit: 0 };
-      row.qty += s.qty;
-      row.total += s.total;
-      row.profit += s.profit;
+      saleLines(s).forEach(function (l) {
+        var row = byProduct[l.productId];
+        if (!row) row = byProduct[l.productId] = { name: l.name, qty: 0, total: 0, profit: 0 };
+        row.qty += l.qty;
+        row.total += l.total;
+        row.profit += l.profit;
+      });
     });
     var rows = Object.keys(byProduct).map(function (k) { return byProduct[k]; })
       .sort(function (a, b) { return b.profit - a.profit; }).slice(0, 4);
@@ -564,9 +569,9 @@
     el.moneySales.textContent = '';
     sales.slice(0, 6).forEach(function (s) {
       var li = node('li', 'card sale');
-      li.appendChild(node('div', 'sale-name', s.name));
+      li.appendChild(node('div', 'sale-name', saleTitle(s)));
       li.appendChild(node('div', 'sale-amount', money(s.total)));
-      var sub = fmtNum(s.qty) + ' × ' + money(s.unitPrice) + ' · ربح ' + money(s.profit);
+      var sub = saleSubline(s) + ' · ربح ' + money(s.profit);
       if (s.customerName) sub += ' · ' + s.customerName;
       if (!s.paid) sub += s.paidAmount > 0 ? ' · باقي ' + fmtNum(s.remaining) + ' د.م.' : ' · غير مدفوع';
       li.appendChild(node('div', 'sale-sub' + (s.paid ? '' : ' is-unpaid'), sub));
@@ -608,6 +613,33 @@
 
   function activeSales() {
     return state.sales.filter(function (s) { return !s.cancelled; });
+  }
+
+  function saleLines(s) {
+    if (Array.isArray(s.lines) && s.lines.length) return s.lines;
+    return [{
+      productId: s.productId,
+      code: s.code,
+      name: s.name,
+      unitPrice: s.unitPrice,
+      unitCost: s.unitCost,
+      qty: s.qty,
+      total: s.total,
+      profit: s.profit
+    }];
+  }
+
+  function saleTitle(s) {
+    if (s.title) return s.title;
+    var lines = saleLines(s);
+    if (lines.length === 1) return lines[0].name;
+    return lines[0].name + ' +' + (lines.length - 1);
+  }
+
+  function saleSubline(s) {
+    var lines = saleLines(s);
+    if (lines.length > 1) return fmtNum(lines.length) + ' سلع · ' + fmtNum(s.qty) + ' قطعة';
+    return fmtNum(lines[0].qty) + ' × ' + money(lines[0].unitPrice);
   }
 
   function customerTotals() {
@@ -730,8 +762,8 @@
     sales.forEach(function (s) {
       var li = node('li', 'card purchase');
       var info = node('div', 'sell-info');
-      info.appendChild(node('div', 'sell-name', s.name));
-      info.appendChild(node('div', 'sell-sub', s.code + ' · ' + fmtTime(s.at)));
+      info.appendChild(node('div', 'sell-name', saleTitle(s)));
+      info.appendChild(node('div', 'sell-sub', saleSubline(s) + ' · ' + fmtTime(s.at)));
       li.appendChild(info);
       li.appendChild(node('div', 'purchase-right', money(s.total)));
       li.appendChild(node('div', 'badge ' + (s.paid ? 'is-paid' : 'is-due'), s.paid ? 'مدفوع' : 'غير مدفوع'));
@@ -761,13 +793,21 @@
     var sale = state.sales.filter(function (s) { return s.id === saleId; })[0];
     if (!sale) return;
     state.openSaleId = saleId;
-    el.purName.textContent = sale.name;
+    el.purName.textContent = saleTitle(sale);
     el.purMeta.textContent = sale.customerName ? 'الزبون: ' + sale.customerName : 'بدون زبون';
     el.purRows.textContent = '';
-    el.purRows.appendChild(infoRow('الرمز', sale.code));
     el.purRows.appendChild(infoRow('التاريخ', fmtTime(sale.at)));
-    el.purRows.appendChild(infoRow('الكمية', fmtNum(sale.qty)));
-    el.purRows.appendChild(infoRow('ثمن الوحدة', money(sale.unitPrice)));
+    var lines = saleLines(sale);
+    if (lines.length === 1) {
+      el.purRows.appendChild(infoRow('الرمز', lines[0].code));
+      el.purRows.appendChild(infoRow('الكمية', fmtNum(lines[0].qty)));
+      el.purRows.appendChild(infoRow('ثمن الوحدة', money(lines[0].unitPrice)));
+    } else {
+      lines.forEach(function (l) {
+        el.purRows.appendChild(infoRow(l.name + ' × ' + fmtNum(l.qty), money(l.total)));
+      });
+      el.purRows.appendChild(infoRow('عدد القطع', fmtNum(sale.qty)));
+    }
     el.purRows.appendChild(infoRow('المجموع', money(sale.total)));
     el.purRows.appendChild(infoRow('دفع', money(sale.paidAmount)));
     if (!sale.paid) el.purRows.appendChild(infoRow('الباقي', money(sale.remaining)));
@@ -789,9 +829,9 @@
     if (!window.confirm('إلغاء هذه البيعة؟ ترجع الكمية إلى المخزون وتبقى في الأرشيف كملغاة.')) return;
     db.cancelSale(sale.id, state.member).then(function () {
       el.dlgPurchase.close();
-      logAction('إلغاء بيعة', sale.name + ' × ' + fmtNum(sale.qty) + ' · ' + money(sale.total));
+      logAction('إلغاء بيعة', saleTitle(sale) + ' · ' + money(sale.total));
       return refresh().then(function () {
-        toast('أُلغيت البيعة ورجعت ' + fmtNum(sale.qty) + ' إلى المخزون');
+        toast('أُلغيت البيعة ورجعت ' + fmtNum(sale.qty) + ' قطعة إلى المخزون');
       });
     }).catch(function (err) {
       el.purError.textContent = err && err.message ? err.message : 'تعذّر الإلغاء.';
@@ -1272,8 +1312,7 @@
   }
 
   function updateDueLine() {
-    if (!state.sale) return;
-    var total = state.sale.product.price * currentSaleQty();
+    var total = cartTotal();
     if (!el.saleUnpaid.checked) {
       el.saleDue.hidden = true;
       return;
@@ -1312,22 +1351,128 @@
     }
   }
 
-  function openSaleDialog(product, source) {
-    if (!product) return;
-    state.sale = { product: product, qty: 1, source: source || 'manual' };
-    el.saleName.textContent = product.name;
-    el.saleMeta.textContent = money(product.price) + ' · المتوفر ' + fmtNum(product.qty);
-    if (product.photo) {
-      el.salePhoto.src = product.photo;
-      el.salePhoto.hidden = false;
-    } else {
-      el.salePhoto.removeAttribute('src');
-      el.salePhoto.hidden = true;
+  function cartQtyOf(productId) {
+    var line = state.cart.filter(function (l) { return l.productId === productId; })[0];
+    return line ? line.qty : 0;
+  }
+
+  function cartTotal() {
+    return Math.round(state.cart.reduce(function (a, l) { return a + l.price * l.qty; }, 0) * 100) / 100;
+  }
+
+  function cartProfit() {
+    return Math.round(state.cart.reduce(function (a, l) { return a + (l.price - l.cost) * l.qty; }, 0) * 100) / 100;
+  }
+
+  function cartCount() {
+    return state.cart.reduce(function (a, l) { return a + l.qty; }, 0);
+  }
+
+  function addToCart(product) {
+    if (!product) return false;
+    var line = state.cart.filter(function (l) { return l.productId === product.id; })[0];
+    var inCart = line ? line.qty : 0;
+    if (inCart + 1 > product.qty) {
+      toast('«' + product.name + '»: المتوفر ' + fmtNum(product.qty) + ' فقط');
+      return false;
     }
-    el.saleQty.value = '1';
-    el.saleQty.max = String(product.qty);
+    if (line) {
+      line.qty += 1;
+    } else {
+      state.cart.push({
+        productId: product.id,
+        code: product.code,
+        name: product.name,
+        photo: product.photo,
+        price: product.price,
+        cost: product.cost,
+        qty: 1,
+        stock: product.qty
+      });
+    }
+    renderCart();
+    return true;
+  }
+
+  function renderCart() {
+    if (!el.cartLines) return;
+    el.cartLines.textContent = '';
+    state.cart.forEach(function (line, idx) {
+      var li = node('li', 'cart-line');
+      if (line.photo) {
+        var img = document.createElement('img');
+        img.className = 'cart-photo';
+        img.src = line.photo;
+        img.alt = '';
+        li.appendChild(img);
+      }
+      var info = node('div', 'cart-info');
+      info.appendChild(node('div', 'cart-name', line.name));
+      info.appendChild(node('div', 'cart-sub', money(line.price) + ' · ' + money(line.price * line.qty)));
+      li.appendChild(info);
+      var stepper = node('div', 'cart-stepper');
+      var minus = node('button', 'btn btn-step btn-step-sm', '−');
+      minus.type = 'button';
+      minus.setAttribute('aria-label', 'تقليل');
+      minus.addEventListener('click', function () {
+        line.qty -= 1;
+        if (line.qty < 1) state.cart.splice(idx, 1);
+        renderCart();
+      });
+      var qty = node('span', 'cart-qty', fmtNum(line.qty));
+      var plus = node('button', 'btn btn-step btn-step-sm', '+');
+      plus.type = 'button';
+      plus.setAttribute('aria-label', 'زيادة');
+      plus.addEventListener('click', function () {
+        if (line.qty + 1 > line.stock) {
+          toast('المتوفر ' + fmtNum(line.stock) + ' فقط');
+          return;
+        }
+        line.qty += 1;
+        renderCart();
+      });
+      stepper.appendChild(minus);
+      stepper.appendChild(qty);
+      stepper.appendChild(plus);
+      li.appendChild(stepper);
+      var del = node('button', 'cart-remove', '×');
+      del.type = 'button';
+      del.setAttribute('aria-label', 'حيد من البيعة');
+      del.addEventListener('click', function () {
+        state.cart.splice(idx, 1);
+        renderCart();
+      });
+      li.appendChild(del);
+      el.cartLines.appendChild(li);
+    });
+    el.cartEmpty.hidden = state.cart.length > 0;
+    el.saleSubmit.disabled = state.cart.length === 0;
+    el.saleSubmit.textContent = state.cart.length > 1 ? 'تأكيد (' + fmtNum(state.cart.length) + ' سلع)' : 'تأكيد البيع';
+    updateSaleTotal();
+  }
+
+  function fillCartPicker() {
+    if (!el.cartProduct) return;
+    var current = el.cartProduct.value;
+    el.cartProduct.textContent = '';
+    var first = document.createElement('option');
+    first.value = '';
+    first.textContent = 'زيد سلعة…';
+    el.cartProduct.appendChild(first);
+    state.products.forEach(function (p) {
+      if (p.qty <= 0) return;
+      var opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name + ' · ' + money(p.price) + ' · ' + fmtNum(p.qty);
+      el.cartProduct.appendChild(opt);
+    });
+    el.cartProduct.value = current || '';
+  }
+
+  function openSaleDialog(product, source) {
+    state.sale = { source: source || 'manual' };
+    if (product) addToCart(product);
     el.saleError.hidden = true;
-    el.saleSubmit.disabled = product.qty <= 0;
     el.saleCustomer.value = '';
     el.saleCustomerPhone.value = '';
     el.saleCustomerHint.hidden = true;
@@ -1337,72 +1482,65 @@
     el.salePaidWrap.hidden = true;
     el.saleDue.hidden = true;
     el.saleCustomerSelect.value = '';
+    fillCartPicker();
     refreshCustomerDatalist();
-    if (product.qty <= 0) {
+    renderCart();
+    if (!state.cart.length) {
       el.saleError.textContent = 'هذه السلعة نفدت من المخزون.';
       el.saleError.hidden = false;
     }
-    updateSaleTotal();
     el.dlgSale.showModal();
   }
 
-  function currentSaleQty() {
-    var n = Math.round(Number(el.saleQty.value));
-    if (!isFinite(n) || n < 1) n = 1;
-    return n;
-  }
-
   function updateSaleTotal() {
-    if (!state.sale) return;
-    var qty = currentSaleQty();
-    var p = state.sale.product;
-    el.saleTotal.textContent = money(p.price * qty);
-    el.saleProfit.textContent = canSeeMoney() ? 'الربح: ' + money((p.price - p.cost) * qty) : '';
-    el.saleProfit.hidden = !canSeeMoney();
+    var total = cartTotal();
+    el.saleTotal.textContent = money(total);
+    if (canSeeMoney()) {
+      el.saleProfit.textContent = 'الربح: ' + money(cartProfit());
+      el.saleProfit.hidden = false;
+    } else {
+      el.saleProfit.textContent = '';
+      el.saleProfit.hidden = true;
+    }
     updateDueLine();
-  }
-
-  function stepQty(delta) {
-    if (!state.sale) return;
-    var max = state.sale.product.qty;
-    var next = currentSaleQty() + delta;
-    if (next < 1) next = 1;
-    if (next > max) next = Math.max(1, max);
-    el.saleQty.value = String(next);
-    updateSaleTotal();
   }
 
   function submitSale(ev) {
     ev.preventDefault();
-    if (!state.sale) return;
-    var product = state.sale.product;
-    var qty = currentSaleQty();
-    if (qty > product.qty) {
-      el.saleError.textContent = 'الكمية المتوفرة ' + fmtNum(product.qty) + ' فقط.';
+    if (!state.cart.length) {
+      el.saleError.textContent = 'زيد سلعة وحدة على الأقل.';
       el.saleError.hidden = false;
       return;
     }
-    el.saleSubmit.disabled = true;
-
+    var total = cartTotal();
     var name = normalizeName(el.saleCustomer.value);
     var phone = el.saleCustomerPhone.value.trim();
     var existing = matchedCustomer(name);
     var credit = el.saleUnpaid.checked;
-    var total = product.price * qty;
     var paidNow = credit ? Math.max(0, Math.min(total, Number(el.salePaidNow.value) || 0)) : total;
 
     if (credit && !name) {
       el.saleError.textContent = 'بيع بالكريدي يحتاج اسم الزبون.';
       el.saleError.hidden = false;
-      el.saleSubmit.disabled = false;
       return;
     }
     if (credit && !phone && !(existing && existing.phone)) {
       el.saleError.textContent = 'بيع بالكريدي يحتاج رقم هاتف الزبون.';
       el.saleError.hidden = false;
-      el.saleSubmit.disabled = false;
       return;
     }
+    for (var i = 0; i < state.cart.length; i++) {
+      var line = state.cart[i];
+      var fresh = state.products.filter(function (p) { return p.id === line.productId; })[0];
+      if (!fresh || fresh.qty < line.qty) {
+        el.saleError.textContent = '«' + line.name + '»: المتوفر ' + fmtNum(fresh ? fresh.qty : 0) + ' فقط.';
+        el.saleError.hidden = false;
+        return;
+      }
+    }
+
+    el.saleSubmit.disabled = true;
+    var lines = state.cart.map(function (l) { return { productId: l.productId, qty: l.qty }; });
 
     var customerStep;
     if (!name) {
@@ -1419,9 +1557,8 @@
 
     customerStep.then(function (customer) {
       return db.addSale({
-        productId: product.id,
-        qty: qty,
-        source: state.sale.source,
+        lines: lines,
+        source: state.sale ? state.sale.source : 'manual',
         paidAmount: paidNow,
         customerId: customer ? customer.id : null,
         customerName: customer ? customer.name : null,
@@ -1430,12 +1567,16 @@
       });
     }).then(function (res) {
       el.dlgSale.close();
+      state.cart = [];
       state.sale = null;
       return refresh().then(function () {
-        logAction('بيعة', res.sale.name + ' × ' + fmtNum(res.sale.qty) + ' · ' + money(res.sale.total) + (res.sale.customerName ? ' · ' + res.sale.customerName : ''));
-        var message = 'تم البيع: ' + res.sale.name + ' × ' + fmtNum(res.sale.qty) + ' — المتبقي ' + fmtNum(res.product.qty);
-        if (res.sale.customerName) message += ' · ' + res.sale.customerName;
-        if (!res.sale.paid) message += ' · غير مدفوع';
+        var sale = res.sale;
+        logAction('بيعة', saleTitle(sale) + ' · ' + fmtNum(sale.qty) + ' قطعة · ' + money(sale.total) + (sale.customerName ? ' · ' + sale.customerName : ''));
+        var message = sale.lines.length > 1
+          ? 'تم البيع: ' + fmtNum(sale.lines.length) + ' سلع · ' + money(sale.total)
+          : 'تم البيع: ' + sale.name + ' × ' + fmtNum(sale.qty) + ' — المتبقي ' + fmtNum(res.product.qty);
+        if (sale.customerName) message += ' · ' + sale.customerName;
+        if (!sale.paid) message += ' · غير مدفوع';
         toast(message);
       });
     }).catch(function (err) {
@@ -1503,6 +1644,10 @@
           setScannerStatus('وجّه الكاميرا نحو الملصق');
           openScanner();
         }, 1600);
+        return;
+      }
+      if (el.dlgSale.open) {
+        if (addToCart(product)) toast('تزادت: ' + product.name);
         return;
       }
       closeScanner();
@@ -1606,10 +1751,18 @@
     });
     el.formProduct.addEventListener('submit', submitProduct);
     el.formSale.addEventListener('submit', submitSale);
-    el.saleQty.addEventListener('input', updateSaleTotal);
-    el.saleQty.addEventListener('change', updateSaleTotal);
-    el.qtyMinus.addEventListener('click', function () { stepQty(-1); });
-    el.qtyPlus.addEventListener('click', function () { stepQty(1); });
+    el.cartAddBtn.addEventListener('click', function () {
+      var id = el.cartProduct.value;
+      if (!id) { el.cartProduct.focus(); return; }
+      var product = state.products.filter(function (p) { return p.id === id; })[0];
+      if (addToCart(product)) el.cartProduct.value = '';
+    });
+    el.cartProduct.addEventListener('change', function () {
+      var id = el.cartProduct.value;
+      if (!id) return;
+      var product = state.products.filter(function (p) { return p.id === id; })[0];
+      if (addToCart(product)) el.cartProduct.value = '';
+    });
     el.fPhoto.addEventListener('change', function () {
       var file = el.fPhoto.files && el.fPhoto.files[0];
       if (!file) return;
@@ -1770,7 +1923,10 @@
       fPhoto: $('f-photo'),
       photoPreview: $('photo-preview'),
       photoPickLabel: $('photo-pick-label'),
-      salePhoto: $('sale-photo'),
+      cartLines: $('cart-lines'),
+      cartEmpty: $('cart-empty'),
+      cartProduct: $('cart-product'),
+      cartAddBtn: $('cart-add-btn'),
       fSupplier: $('f-supplier'),
       supplierNames: $('supplier-names'),
       btnSuppliers: $('btn-suppliers'),
@@ -1805,15 +1961,10 @@
       productSubmit: $('product-submit'),
       dlgSale: $('dlg-sale'),
       formSale: $('form-sale'),
-      saleName: $('sale-name'),
-      saleMeta: $('sale-meta'),
-      saleQty: $('sale-qty'),
       saleTotal: $('sale-total'),
       saleError: $('sale-error'),
       saleSubmit: $('sale-submit'),
       saleUnpaid: $('sale-unpaid'),
-      qtyMinus: $('qty-minus'),
-      qtyPlus: $('qty-plus'),
       saleCustomer: $('sale-customer'),
       saleCustomerPhone: $('sale-customer-phone'),
       salePhoneWrap: $('sale-phone-wrap'),

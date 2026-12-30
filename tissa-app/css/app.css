@@ -715,3 +715,41 @@ dialog.sheet { padding: 16px 14px calc(14px + env(safe-area-inset-bottom)); }
 .sale.is-cancelled .sale-name { text-decoration: line-through; }
 .sale.is-cancelled .sale-amount { color: var(--danger); }
 .sale { cursor: pointer; }
+
+/* ---------- سلة البيعة ---------- */
+.cart-lines { list-style: none; display: grid; gap: 8px; margin: 0 0 10px; padding: 0; max-height: 40vh; overflow-y: auto; }
+.cart-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfcfb;
+}
+.cart-photo { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: #eef1ef; }
+.cart-info { min-width: 0; }
+.cart-name { font-weight: 700; font-size: 15px; line-height: 1.25; }
+.cart-sub { color: var(--muted); font-size: 13px; }
+.cart-stepper { display: flex; align-items: center; gap: 6px; }
+.btn-step-sm { width: 34px; min-height: 34px; font-size: 18px; padding: 0; }
+.cart-qty { min-width: 22px; text-align: center; font-weight: 700; font-size: 16px; }
+.cart-remove {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--card);
+  color: var(--danger); font-size: 20px; line-height: 1;
+  cursor: pointer;
+}
+.cart-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 12px; }
+.cart-add select {
+  width: 100%; min-height: 48px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: #fbfcfb; font-size: 15px; color: var(--ink);
+}
+.cart-empty {
+  margin: 0 0 12px; padding: 14px; text-align: center;
+  border: 1px dashed var(--line); border-radius: 14px;
+  color: var(--muted); font-size: 14px;
+}
+.cart-empty[hidden] { display: none !important; }

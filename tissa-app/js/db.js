@@ -304,6 +304,20 @@
       profit: Number(row.profit) || 0,
       qty: Number(row.qty) || 0,
       total: Number(row.total) || 0,
+      title: row.title || null,
+      itemCount: Number(row.itemCount) || (Array.isArray(row.lines) ? row.lines.length : 1),
+      lines: Array.isArray(row.lines) ? row.lines.map(function (l) {
+        return {
+          productId: l.productId,
+          code: l.code,
+          name: l.name,
+          unitPrice: Number(l.unitPrice) || 0,
+          unitCost: Number(l.unitCost) || 0,
+          qty: Number(l.qty) || 0,
+          total: Number(l.total) || 0,
+          profit: Number(l.profit) || 0
+        };
+      }) : [],
       at: row.at,
       source: row.source === 'scan' ? 'scan' : 'manual',
       customerId: row.customerId || null,
@@ -369,56 +383,116 @@
   }
 
   function addSale(input) {
-    return getProduct(input.productId).then(function (product) {
-      if (!product) throw new Error('السلعة غير موجودة.');
-      var qty = Math.max(1, Math.round(Number(input.qty) || 1));
-      if (product.qty < qty) {
-        throw new Error('الكمية المتوفرة ' + product.qty + ' فقط.');
-      }
-      var at = new Date().toISOString();
-      var sale = {
-        id: uid(),
-        productId: product.id,
-        code: product.code,
-        name: product.name,
-        unitPrice: product.price,
-        unitCost: product.cost,
-        qty: qty,
-        total: Math.round(product.price * qty * 100) / 100,
-        profit: Math.round((product.price - product.cost) * qty * 100) / 100,
-        at: at,
-        source: input.source === 'scan' ? 'scan' : 'manual',
-        customerId: input.customerId || null,
-        customerName: input.customerName || null,
-        sellerId: input.sellerId || null,
-        sellerName: input.sellerName || null,
-        paidAmount: Math.max(0, Math.min(product.price * qty, Number(input.paidAmount !== undefined ? input.paidAmount : product.price * qty))),
-        deviceId: deviceId(),
-        paidAt: null
-      };
-      var updated = normalizeProduct({
-        id: product.id,
-        code: product.code,
-        name: product.name,
-        price: product.price,
-        cost: product.cost,
-        photo: product.photo,
-        lowAt: product.lowAt,
-        supplier: product.supplier,
-        labelPrice: product.labelPrice,
-        qty: product.qty - qty,
-        createdAt: product.createdAt,
-        updatedAt: at
-      });
-      return openDb().then(function (db) {
-        return new Promise(function (resolve, reject) {
-          var tx = db.transaction(['products', 'sales'], 'readwrite');
-          tx.objectStore('sales').add(sale);
-          tx.objectStore('products').put(updated);
-          tx.oncomplete = function () { resolve({ sale: sale, product: updated }); };
-          tx.onerror = function () { reject(tx.error); };
-          tx.onabort = function () { reject(tx.error || new Error('أُلغيت العملية.')); };
+    var linesIn = Array.isArray(input.lines) && input.lines.length
+      ? input.lines.map(function (l) {
+          return { productId: l.productId, qty: Math.max(1, Math.round(Number(l.qty) || 1)) };
+        })
+      : [{ productId: input.productId, qty: Math.max(1, Math.round(Number(input.qty) || 1)) }];
+
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(['products', 'sales'], 'readwrite');
+        var products = tx.objectStore('products');
+        var sales = tx.objectStore('sales');
+        var got = [];
+        var pending = linesIn.length;
+        var aborted = false;
+
+        function finish() {
+          try {
+            var at = new Date().toISOString();
+            var lines = [];
+            var updates = [];
+            var total = 0;
+            var profit = 0;
+            var qtyTotal = 0;
+            for (var i = 0; i < got.length; i++) {
+              var product = got[i].product;
+              var qty = got[i].qty;
+              if (!product) throw new Error('السلعة غير موجودة.');
+              if (product.qty < qty) {
+                throw new Error('«' + product.name + '»: الكمية المتوفرة ' + product.qty + ' فقط.');
+              }
+              var lineTotal = Math.round(product.price * qty * 100) / 100;
+              var lineProfit = Math.round((product.price - product.cost) * qty * 100) / 100;
+              lines.push({
+                productId: product.id,
+                code: product.code,
+                name: product.name,
+                unitPrice: product.price,
+                unitCost: product.cost,
+                qty: qty,
+                total: lineTotal,
+                profit: lineProfit
+              });
+              total += lineTotal;
+              profit += lineProfit;
+              qtyTotal += qty;
+              updates.push(normalizeProduct({
+                id: product.id,
+                code: product.code,
+                name: product.name,
+                price: product.price,
+                cost: product.cost,
+                photo: product.photo,
+                lowAt: product.lowAt,
+                supplier: product.supplier,
+                labelPrice: product.labelPrice,
+                qty: product.qty - qty,
+                createdAt: product.createdAt,
+                updatedAt: at
+              }));
+            }
+            var first = lines[0];
+            total = Math.round(total * 100) / 100;
+            profit = Math.round(profit * 100) / 100;
+            var title = lines.length === 1 ? first.name : first.name + ' +' + (lines.length - 1);
+            var paid = input.paidAmount !== undefined ? Number(input.paidAmount) : total;
+            var sale = {
+              id: uid(),
+              productId: first.productId,
+              code: first.code,
+              name: first.name,
+              title: title,
+              unitPrice: first.unitPrice,
+              unitCost: first.unitCost,
+              qty: qtyTotal,
+              itemCount: lines.length,
+              lines: lines,
+              total: total,
+              profit: profit,
+              at: at,
+              source: input.source === 'scan' ? 'scan' : 'manual',
+              customerId: input.customerId || null,
+              customerName: input.customerName || null,
+              sellerId: input.sellerId || null,
+              sellerName: input.sellerName || null,
+              paidAmount: Math.max(0, Math.min(total, Number(paid) || 0)),
+              deviceId: deviceId(),
+              paidAt: null
+            };
+            sales.add(sale);
+            updates.forEach(function (u) { products.put(u); });
+            tx.oncomplete = function () { resolve({ sale: sale, products: updates, product: updates[0] }); };
+          } catch (err) {
+            aborted = true;
+            try { tx.abort(); } catch (e) {}
+            reject(err);
+          }
+        }
+
+        linesIn.forEach(function (line, i) {
+          var req = products.get(line.productId);
+          req.onsuccess = function () {
+            if (aborted) return;
+            got[i] = { product: req.result, qty: line.qty };
+            pending--;
+            if (pending === 0) finish();
+          };
+          req.onerror = function () { reject(req.error); };
         });
+        tx.onerror = function () { if (!aborted) reject(tx.error); };
+        tx.onabort = function () { if (!aborted) reject(tx.error || new Error('أُلغيت العملية.')); };
       });
     });
   }
@@ -441,15 +515,20 @@
           sale.cancelledAt = new Date().toISOString();
           sale.cancelledBy = member ? member.name : null;
           sales.put(sale);
-          var getProduct = products.get(sale.productId);
-          getProduct.onsuccess = function () {
-            var product = getProduct.result;
-            if (product) {
-              product.qty = (Number(product.qty) || 0) + (Number(sale.qty) || 0);
-              product.updatedAt = new Date().toISOString();
-              products.put(product);
-            }
-          };
+          var lines = Array.isArray(sale.lines) && sale.lines.length
+            ? sale.lines
+            : [{ productId: sale.productId, qty: sale.qty }];
+          lines.forEach(function (line) {
+            var getProduct = products.get(line.productId);
+            getProduct.onsuccess = function () {
+              var product = getProduct.result;
+              if (product) {
+                product.qty = (Number(product.qty) || 0) + (Number(line.qty) || 0);
+                product.updatedAt = new Date().toISOString();
+                products.put(product);
+              }
+            };
+          });
         };
         tx.oncomplete = function () { resolve(true); };
         tx.onerror = function () { reject(tx.error); };

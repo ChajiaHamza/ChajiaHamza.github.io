@@ -231,13 +231,12 @@
 
   <dialog id="dlg-sale" class="sheet">
     <form id="form-sale" novalidate>
-      <h2 class="sheet-title">تأكيد البيع</h2>
-      <div class="sale-head">
-        <img class="sale-photo" id="sale-photo" alt="" hidden>
-        <div class="sale-head-text">
-          <div class="sale-name" id="sale-name"></div>
-          <div class="sale-meta" id="sale-meta"></div>
-        </div>
+      <h2 class="sheet-title">بيعة جديدة</h2>
+      <ul class="cart-lines" id="cart-lines"></ul>
+      <p class="cart-empty" id="cart-empty">ما كاين حتى سلعة فالبيعة. زيد سلعة باش تكمل.</p>
+      <div class="cart-add">
+        <select id="cart-product" aria-label="زيد سلعة للبيعة"></select>
+        <button type="button" class="btn btn-secondary" id="cart-add-btn">زيد</button>
       </div>
       <div class="customer-field">
         <label class="field-inline">
@@ -256,11 +255,6 @@
           <input id="sale-customer-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="06XXXXXXXX" maxlength="20">
         </label>
         <p class="customer-hint" id="sale-customer-hint" hidden></p>
-      </div>
-      <div class="qty-row">
-        <button type="button" class="btn btn-step" id="qty-minus" aria-label="تقليل الكمية">−</button>
-        <input id="sale-qty" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="الكمية المباعة">
-        <button type="button" class="btn btn-step" id="qty-plus" aria-label="زيادة الكمية">+</button>
       </div>
       <label class="switch">
         <input type="checkbox" id="sale-unpaid">

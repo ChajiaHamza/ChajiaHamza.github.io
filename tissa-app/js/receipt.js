@@ -71,9 +71,19 @@
 
       var lines = document.createElement('div');
       lines.className = 'rlines';
-      lines.appendChild(row('السلعة', sale.name));
-      lines.appendChild(row('الكمية', fmtNum(sale.qty)));
-      lines.appendChild(row('ثمن الوحدة', money(sale.unitPrice)));
+      var saleLines = Array.isArray(sale.lines) && sale.lines.length
+        ? sale.lines
+        : [{ name: sale.name, qty: sale.qty, unitPrice: sale.unitPrice, total: sale.total }];
+      if (saleLines.length === 1) {
+        lines.appendChild(row('السلعة', saleLines[0].name));
+        lines.appendChild(row('الكمية', fmtNum(saleLines[0].qty)));
+        lines.appendChild(row('ثمن الوحدة', money(saleLines[0].unitPrice)));
+      } else {
+        saleLines.forEach(function (l) {
+          lines.appendChild(row(l.name + ' × ' + fmtNum(l.qty), money(l.total)));
+        });
+        lines.appendChild(row('عدد القطع', fmtNum(sale.qty)));
+      }
       lines.appendChild(row('المجموع', money(sale.total), 'strong'));
       lines.appendChild(row('المدفوع', money(sale.paidAmount)));
       lines.appendChild(row('الباقي', money(sale.remaining || 0), sale.remaining > 0 ? 'due' : ''));
