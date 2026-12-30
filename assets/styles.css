@@ -268,6 +268,31 @@ html[lang="ar"] .btn-sm {
 .btn-wide {
   width: 100%;
 }
+/* WhatsApp sits beside the main contact button: one tap, no form. */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.hero-actions .btn {
+  flex: 1 1 auto;
+}
+.btn-wa {
+  background: #25d366;
+  border-color: #25d366;
+  color: #062611;
+}
+.btn-wa:hover {
+  background: #1fbe5b;
+  border-color: #1fbe5b;
+}
+.btn-wa .wa-ico {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
 
 :focus-visible {
   outline: 2px solid #fff;
@@ -586,6 +611,16 @@ html[lang="ar"] #projects-h {
 html[lang="ar"] .proj-role {
   letter-spacing: 0;
   font-size: 14px;
+}
+/* the same "demo" pill the demo block uses, for a sample inside the works list */
+.proj-role.is-demo {
+  align-self: flex-start;
+  padding: 3px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  opacity: 1;
+  letter-spacing: 0.12em;
+  text-transform: lowercase;
 }
 .proj-name {
   margin: 0;
@@ -988,23 +1023,31 @@ html[dir="rtl"] .field select {
   .proj-stack {
     padding-top: 56px;
   }
-  /* desktop cards are taller than the viewport allows to pin; no runway */
+  /* No pinning on desktop: a pinned slot is shorter than these cards, so the
+     next card used to land on the previous card's preview image. Each slot now
+     takes its card's own height and the cards stack with a gap. */
   .proj-stack::after {
     height: 0;
   }
   .proj-slot {
-    top: 128px;
-    height: 85vh;
+    position: static;
+    display: block;
+    height: auto;
+  }
+  .proj-slot + .proj-slot {
+    margin-top: 32px;
   }
   .proj-card {
     padding: 32px;
     border-radius: 60px;
   }
-  .proj-slot:nth-child(2) .proj-card {
-    top: 28px;
+  .proj-slot:nth-child(2) .proj-card,
+  .proj-slot:nth-child(3) .proj-card,
+  .proj-slot:nth-child(4) .proj-card {
+    top: 0;
   }
-  .proj-slot:nth-child(3) .proj-card {
-    top: 56px;
+  .proj-slot:last-child {
+    padding-bottom: 0;
   }
   .proj-head {
     gap: 16px;
@@ -1043,13 +1086,13 @@ html[dir="rtl"] .field select {
   }
   .hero-foot {
     flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 40px;
-    padding: 0 var(--pad) 26px;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    padding: 0 var(--pad) 22px;
   }
   .hero-lead {
-    max-width: 260px;
+    max-width: 300px;
   }
   .hero-foot .btn {
     flex: none;
